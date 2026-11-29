@@ -13,6 +13,9 @@ In this page:
 - [CI expectations](#ci-expectations)
 - [Releases](#releases) — versioning and the release routine
 
+Before changing or removing a skill's rule, check [Steering](steering.md)
+for the eval that shows why it exists, and add a row there for a new rule.
+
 Read the [decision records](decisions/index.md) before changing how evals,
 CI, pinning, releases, or skill names work, and add one for a new lasting
 decision.

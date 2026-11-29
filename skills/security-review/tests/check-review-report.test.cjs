@@ -11,11 +11,11 @@ const report = verdict => `**Verdict:** \`${verdict}\`
 
 ## Findings
 
-| Severity | Location | Evidence | Suggested direction |
-| --- | --- | --- | --- |
-| major | R-1 | "every user" | Name the roles. |
-| question | R-2 | "fast" | How fast? |
-| minor | AC-2 | no Then | Add a Then. |
+| Severity | Category | Location | Evidence | Suggested direction |
+| --- | --- | --- | --- | --- |
+| major | CWE-89, A03 Injection | src/a.js:4 | "SELECT ... " + q | Use a parameter. |
+| question | | src/b.js:9 | "middleware?" | Is it protected? |
+| minor | CWE-532, A09 Logging | src/c.js:2 | logger.info(email) | Log the user id. |
 `;
 
 test('a well-formed report passes, with a question anywhere in the order', async () => {
@@ -30,8 +30,10 @@ test('a missing or wrong verdict, missing columns, bad severities, and bad order
   assert.deepEqual(rules(report(FAIL).replace(/^\*\*Verdict[^\n]*\n/, '')), ['verdict']);
   assert.deepEqual(rules(report(FAIL).replace('| Evidence |', '| Notes |')), ['columns']);
   assert.deepEqual(rules(report(FAIL).replace('| minor |', '| urgent |')), ['severity']);
-  assert.deepEqual(rules(report(FAIL).replace('| minor | AC-2', '| blocker | AC-2')), ['order']);
+  assert.deepEqual(rules(report(FAIL).replace('| minor | CWE-532', '| blocker | CWE-532')), ['order']);
   assert.deepEqual(rules('No findings here.'), ['verdict', 'findings']);
+  assert.deepEqual(rules(report(FAIL).replace('CWE-532, A09 Logging', 'logging')), ['category']);
+  assert.deepEqual(rules(report(FAIL).replace('| Category ', '| Kind ')), ['columns']);
 });
 
 test('the command exits 2 on bad usage', () => {

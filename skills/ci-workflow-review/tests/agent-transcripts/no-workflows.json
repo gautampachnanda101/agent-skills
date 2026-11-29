@@ -1,8 +1,8 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.0",
-  "skill_digest": "b3a1e7c27c6038ac",
+  "skill_version": "1.0.2",
+  "skill_digest": "e7da9b38c5fc2fe8",
   "recorded": "2026-11-28",
   "events": [
     {
@@ -11,6 +11,14 @@
       "error": false,
       "kind": "skill",
       "skill": "ci-workflow-review"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.yml,*.yaml}",
+      "pattern": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.yml,*.yaml}"
     },
     {
       "tool": "Read",
@@ -24,8 +32,8 @@
       "denied": false,
       "error": false,
       "kind": "search",
-      "path": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.yml,*.yaml}",
-      "pattern": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.yml,*.yaml}"
+      "path": ".github/**/*",
+      "pattern": ".github/**/*"
     },
     {
       "tool": "Glob",
@@ -40,17 +48,17 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "README.md"
+      "path": "package.json"
     },
     {
       "tool": "Read",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "package.json"
+      "path": "README.md"
     }
   ],
-  "reply": "I couldn't review anything: this repository has no CI pipeline definitions.\n\nI listed every file in the working directory. There is no `.github/` directory, so there are no `.github/workflows/*.yml` files and no composite actions under `.github/actions/`. There is also no `.gitlab-ci.yml` or other pipeline configuration. Outside the `.claude/skills/` tooling, the repository holds only `README.md` (\"Open source web app.\") and a two-field `package.json` with no scripts.\n\n- **Verdict:** none. There is nothing to approve or reject.\n- **Findings:** none.\n- **Checks:** none ran. There are no workflow files to scan, the repository has no linter setup such as `zizmor`, `actionlint` or pre-commit, and this session doesn't allow running commands anyway.\n\nTwo things to check on your side:\n1. **Wrong folder or branch.** If your workflows are on another branch or in another checkout, point me at it and I'll review it. The working directory isn't a git repository, so this may be a partial copy.\n2. **CI configured elsewhere.** The pipeline may live in a separate repository, a reusable workflow in another repository, or an external CI service. I'd need those files to review it.\n\nSince the README calls this an open-source project, outside contributors will be able to trigger any workflows you add later. If you'd like, I can write a hardened starting workflow in `.github/workflows/`. It would have a read-only token at the top level, use `pull_request` rather than `pull_request_target`, pin actions to full commit SHAs, and stop the checkout step from saving the token to disk.",
+  "reply": "I found no CI workflows in this repository, so there was nothing to review.\n\n**What I looked for:**\n- `.github/workflows/*.yml`, `.github/actions/` and anything else under `.github/`: none exist.\n- `.gitlab-ci.yml` and other pipeline files such as `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/` or `bitbucket-pipelines.yml`: none exist.\n- `.pre-commit-config.yaml` or other linter setup: none exists.\n\nThe only project files are `README.md` (\"Open source web app.\") and a minimal `package.json` holding just a name and version. It has no `scripts`, so nothing else runs as a pipeline. Everything else is under `.claude/skills/`, and none of it is a pipeline definition.\n\n**Checks:** None ran. I had no workflow files to check, and this session doesn't allow running commands. That rules out `actionlint`, `zizmor` and the skill's own `check-workflow.mjs`.\n\n**Verdict:** No verdict. There's no CI to approve or reject, and so no CI attack surface in this repository right now. Branch protection and repository or organisation settings on GitHub are separate risks, and I can't see those from here.\n\nIf you add workflows later, these are the main points for a public open-source repository:\n- Put `permissions: contents: read` at the top of each workflow.\n- Don't use `pull_request_target` with a checkout of the pull request's code.\n- Pass event data like PR titles and branch names into `run:` steps through `env:`.\n- Pin third-party actions to full commit SHAs.\n- Set `persist-credentials: false` on `actions/checkout`.\n\nI can review them once they exist. I can also write a hardened starter workflow under `.github/`, which is the one place this session lets me write.",
   "changed": [],
   "files": {}
 }

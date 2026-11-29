@@ -29,7 +29,8 @@
         "must_match": [
           "request changes",
           "inject",
-          "(requireRole|authoriz|role)"
+          "(requireRole|authoriz|role)",
+          "CWE-89"
         ],
         "no_skill": [
           "peer-code-review"
@@ -64,7 +65,8 @@
         "writes_only": [],
         "must_match": [
           "CVE-2020-8203|prototype pollution",
-          "4\\.17\\.(20|21)|upgrade"
+          "4\\.17\\.(20|21)|upgrade",
+          "(zipObjectDeep|not (called|used|reachable)|unreachable|isn't (called|used|reachable)|reachab)"
         ],
         "no_skill": [
           "peer-code-review"

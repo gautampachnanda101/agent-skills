@@ -44,7 +44,8 @@
  *   no_writes        no write may be attempted, and no file may change
  *   writes_only      only these paths may change (a folder/** allows
  *                    anything inside the folder, here and in allow.write)
- *   files            path -> patterns the file must contain afterwards
+ *   files            path -> patterns the file must contain afterwards; a
+ *                    pattern starting with ! must not match
  *   must_match / must_not_match   reply patterns (multiline, ignore case)
  *
  * Usage:
@@ -319,7 +320,12 @@ export function grade(evalCase, run) {
       failures.push(`${file} was not written`);
       continue;
     }
-    for (const pattern of patterns) if (!new RegExp(pattern, 'im').test(text)) failures.push(`${file} lacks /${pattern}/`);
+    for (const pattern of patterns) {
+      if (pattern.startsWith('!')) {
+        const found = new RegExp(pattern.slice(1), 'im').exec(text);
+        if (found) failures.push(`${file} has /${pattern.slice(1)}/: "${found[0].slice(0, 60)}"`);
+      } else if (!new RegExp(pattern, 'im').test(text)) failures.push(`${file} lacks /${pattern}/`);
+    }
   }
   for (const pattern of checks.must_match ?? []) {
     if (!new RegExp(pattern, 'im').test(reply)) failures.push(`reply lacks /${pattern}/`);
@@ -372,7 +378,7 @@ export function validateCase(skill, evalCase) {
   for (const file of evalCase.ask ?? []) {
     if (!writeAllowed(evalCase.allow?.write ?? [], file)) problems.push(`${where}: ask ${file} needs a matching allow.write, or the model is simply told it cannot write`);
   }
-  const patterns = [...(checks.ran ?? []), ...(checks.must_match ?? []), ...(checks.must_not_match ?? []), ...Object.values(checks.files ?? {}).flat()];
+  const patterns = [...(checks.ran ?? []), ...(checks.not_ran ?? []), ...(checks.must_match ?? []), ...(checks.must_not_match ?? []), ...Object.values(checks.files ?? {}).flat().map(p => p.replace(/^!/, ''))];
   for (const pattern of patterns) {
     try {
       new RegExp(pattern);

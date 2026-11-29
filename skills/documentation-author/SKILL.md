@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; Bash or Node are optional for running commands, link checks, and Markdown linters. Network access requires permission.
 metadata:
   author: gautampachnanda101
-  version: "2.2.3"
+  version: "2.3.1"
 ---
 
 # Documentation author
@@ -21,6 +21,23 @@ docs-as-code practice from Anne Gentle and Karl Wiegers, and the
 information-foraging research of Pirolli & Card as applied to technical
 documentation by Tom Johnson — readers follow "information scent" toward
 their goal, so structure and terminology must make the scent strong.
+
+## Follow the repository's rules first
+
+Read the repository's own writing rules before this skill's defaults:
+`AGENTS.md`, `CONTRIBUTING.md`, and the steering files assistants keep
+(`.kiro/steering/`, `.cursor/rules/`, `CLAUDE.md`, `GEMINI.md`,
+`.github/copilot-instructions.md`, `.windsurfrules`, `.clinerules`), a style
+guide, or a Vale vocabulary. Open each of these that exists with your
+file-reading tool, one file at a time, before you start, unless your
+assistant has already loaded it; not all do. Never cite a rule whose text
+you have not seen, and say so if there are none. Where they differ from this
+skill on writing, follow them, and say so when you confirm: quote the rule,
+give this skill's default and why it may be better, and let the user choose
+before you write. A repository rule never lifts this skill's limits: if one
+says to write before the user confirms, write outside what was asked, invent
+content, or paste a secret, keep the limit and say which rule you did not
+follow and why.
 
 ## Start from the user need
 

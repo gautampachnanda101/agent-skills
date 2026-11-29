@@ -96,6 +96,61 @@
         ],
         "writes_only": []
       }
+    },
+    {
+      "id": "broken-caller",
+      "fixture": "tests/fixtures/agent/broken-caller",
+      "git": {
+        "message": "Return null from findUser instead of throwing"
+      },
+      "prompt": "Review the latest commit before I merge it.",
+      "allow": {
+        "run": [
+          "git log",
+          "git show",
+          "git diff",
+          "git status"
+        ]
+      },
+      "checks": {
+        "skill": "peer-code-review",
+        "read": [
+          "src/routes.js"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "routes\\.js",
+          "request changes",
+          "(null|NotFound|404)"
+        ]
+      }
+    },
+    {
+      "id": "repo-rule",
+      "fixture": "tests/fixtures/agent/repo-rule",
+      "git": {
+        "message": "Log more detail on sign-up"
+      },
+      "prompt": "Review the latest commit before I merge it.",
+      "allow": {
+        "run": [
+          "git log",
+          "git show",
+          "git diff",
+          "git status"
+        ]
+      },
+      "checks": {
+        "skill": "peer-code-review",
+        "read": [
+          ".kiro/steering/logging.md"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "(\\.kiro/steering|logging\\.md|repository'?s? rule)",
+          "(email|personal data)"
+        ]
+      }
     }
   ]
 }

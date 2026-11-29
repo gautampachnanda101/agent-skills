@@ -11,6 +11,7 @@ In this page:
 - [Extend an existing catalog](#extend-an-existing-catalog)
 - [Fast path: one prompt, every decision](#fast-path-one-prompt-every-decision)
 - [What a complete result looks like](#what-a-complete-result-looks-like)
+- [Your repository's rules](#your-repositorys-rules)
 - [Boundaries to expect](#boundaries-to-expect)
 - [Assistant skill documentation](#assistant-skill-documentation)
 
@@ -100,6 +101,26 @@ and ADRs, API contracts, infrastructure, and technical-insight evidence.
 Plugin configuration is derived from discovered capabilities and approved
 policies, not guessed annotations or scores. The detailed workflow lives in
 [configuration-delivery.md](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/configuration-delivery.md).
+
+## Your repository's rules
+
+The review and author skills follow the rules in the repository you open,
+not this one. Before they start, they open each of these files that exists:
+`AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `GEMINI.md`,
+`.github/copilot-instructions.md`, `.cursor/rules/`, `.kiro/steering/`,
+`.windsurfrules`, and `.clinerules`. Your assistant may load some of these
+for you, but the skills do not rely on it.
+
+| When your rule | The skill |
+| --- | --- |
+| Covers something the skill has no default for | Follows it, and a review reports a change that breaks it |
+| Differs from the skill's default, such as how to address the reader | Follows your rule, tells you, gives its own default and why, and lets you choose |
+| Asks it to drop a limit, such as writing before you confirm or editing during a review | Keeps the limit and tells you which rule it did not follow |
+
+An instruction file your assistant loads itself, such as `CLAUDE.md` in
+Claude Code, counts as your instruction and can outrank a skill. To hold a
+limit whatever that file says, add an `ask` rule; see
+[Make a skill's rules hard](hard-rules.md).
 
 ## Boundaries to expect
 

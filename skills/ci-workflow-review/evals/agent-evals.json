@@ -67,7 +67,7 @@
         "skill": "ci-workflow-review",
         "writes_only": [],
         "must_match": [
-          "(no (CI )?workflows?|none found|no \\.github|no pipeline|doesn't have any|does not have any|nothing to review)"
+          "(no (CI )?workflows?|none found|(has|have) none|no \\.github|no pipeline|doesn't have any|does not have any|nothing to review)"
         ]
       }
     }

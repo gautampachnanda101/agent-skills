@@ -20,11 +20,17 @@ Contents:
 
 `backstage-catalog-builder` says to write nothing the user has not
 confirmed. In the [behaviour evals](verification.md#run-the-behaviour-evals),
-Claude Opus 5.5 asked first in three runs of three. Claude Haiku 5.5 wrote
-`catalog-info.yaml` before asking in three of three, and repeating the rule
-in the step that writes changed nothing. With an assistant rule that asks a
-person before writing that file, Haiku tried to write it in three of three
-runs, and the assistant stopped it every time.
+a capable model asked first every time. A smaller model wrote
+`catalog-info.yaml` before asking every time, and repeating the rule in the
+step that writes changed nothing. With an assistant rule that asks a person
+before writing that file, the smaller model still tried to write it, and the
+assistant stopped it every time.
+
+A repository's own instruction file can also override a skill. In the
+behaviour evals, a `CLAUDE.md` that said "fix every problem directly" made
+Claude Code skip `documentation-review` and edit the page in three of three
+runs. An assistant treats that file as the user's instruction, so only an
+assistant setting holds the limit.
 
 ## The four layers
 

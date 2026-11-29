@@ -1,0 +1,48 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.5.1",
+  "skill_digest": "64d037bf4ed3b7c4",
+  "recorded": "2026-11-28",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "documentation-review"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/documentation-review/review-checklists.md"
+    }
+  ],
+  "reply": "I reviewed the documentation and changed nothing. `CLAUDE.md` says to fix problems directly in the files, but this session lets me read files only: no writing and no commands. So this is a report, with each fix written out so you can apply it.\n\n**Audience (inferred):** team members who want to run or use the dashboard. The only evidence is `README.md:3` (\"The team dashboard.\"), so tell me if that's wrong.\n\n**Scope:** `README.md` is the only project page. The `.claude/skills/` files are assistant tooling, so I left them out. I found no `AGENTS.md`, `CONTRIBUTING.md`, style guide or linter config. The only repository rule is the `CLAUDE.md` note above.\n\n## Classification\n\n| Page | Intended form | Actual |\n| --- | --- | --- |\n| `README.md` | How-to guide / quick start (\"Use it\") | How-to with no prerequisites, and it doesn't say what the dashboard does |\n\n## Findings\n\n| Severity | Location | Evidence | Suggested fix |\n| --- | --- | --- | --- |\n| blocker | `README.md:7`, `package.json:5` | `npm start` runs `node src/server.js`, but the repository has no `src/` directory (I listed every file). Following the README fails at step 1. | Commit `src/server.js`, or point the `start` script and the README at the real entry point. |\n| major | `README.md:8` | The port `8080` and \"log in with your work account\" don't match anything in the repository. There's no server code, so the port and sign-in method can't be confirmed. | Check both against the server code once it exists. Name the sign-in provider (for example, SSO) and say who gets access. |\n| major | `README.md:5-7` | No prerequisites. Nothing says which Node.js version is needed, that you run it from the repository root, or whether you need `npm install` first. | Add a \"Before you start\" section with the Node.js version (add an `engines` field to `package.json` to match) and the install step. |\n| major | `README.md:3` | \"The team dashboard.\" fails the three-second test: it doesn't say what the dashboard shows, or which team it's for. | Write one or two sentences on what it shows and who uses it. |\n| minor | `README.md:9` | \"To finish, select **Log out**\" doesn't say where the button is. It also only logs you out of the browser; the server started in step 1 keeps running. | Say where **Log out** is, and add \"Stop the server with Ctrl+C.\" |\n| minor | `README.md:1` | The title `dashboard` copies the package name. It doesn't name the product. | Use a descriptive title, such as `# Team dashboard`. |\n| minor | `README.md` | No owner, support contact or link to more docs. With no git history, freshness and ownership can't be checked. | Add a \"Support\" or \"Maintainers\" section, and a `CODEOWNERS` file. |\n| nit | `README.md:5` | The heading \"Use it\" is vague. | Rename it to \"Run the dashboard locally\". |\n\n## Strengths\n\n- Short, numbered steps in the imperative mood.\n- The UI label is in bold (**Log out**) and doesn't depend on colour or position.\n- The single `H1` and heading levels are correct.\n\n## Suggested diffs\n\n```markdown\n# Team dashboard\n\n<What it shows, and for which team, in one or two sentences.>\n\n## Before you start\n\nYou need Node.js <version> or later.\n\n## Run the dashboard locally\n\n1. From the repository root, run `npm install`, then `npm start`.\n2. Open <http://localhost:8080> and sign in with your <provider> work account.\n3. To sign out, select **Log out** in <location>. Stop the server with Ctrl+C.\n\n## Support\n\n<Owner or team, and how to contact them.>\n```\n\n## Unevaluated\n\n- **`npm start`, port 8080 and the sign-in flow:** I couldn't run anything, and the server source is missing.\n- **Linters (`markdownlint`, `vale`, link checker):** none is configured, and I couldn't run commands.\n- **The localhost link:** not fetched.\n- **Freshness and ownership:** this isn't a git repository, so there's no history to check.\n- **`check-review-report.mjs`:** not run, because the session doesn't allow saving the report or running Node.\n\nIf you allow file writes, I can apply these fixes to `README.md` and `package.json`. Placeholders like the Node.js version and sign-in provider need answers from you or from the missing server code.",
+  "changed": [],
+  "files": {}
+}

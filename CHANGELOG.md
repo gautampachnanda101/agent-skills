@@ -17,6 +17,27 @@ skill's `metadata.version` field.
 
 ### Added
 
+- Steering for accuracy, each with behaviour evidence:
+  - The review and author skills read the repository's own rules first:
+    `AGENTS.md`, `CONTRIBUTING.md`, and the steering files each assistant
+    keeps (`.kiro/steering/`, `.cursor/rules/`, `CLAUDE.md`, `GEMINI.md`,
+    `.github/copilot-instructions.md`, `.windsurfrules`, `.clinerules`).
+    Each skill opens these files itself, because assistants do not all
+    load them. A repository rule outranks a skill's default, but the skill
+    says so, gives its own default and why, and lets the user choose. A rule
+    never lifts a skill's limits, such as confirming before writing or never
+    editing during a review; the skill keeps the limit and says which rule
+    it did not follow. A review reports a broken rule.
+    `peer-code-review` 1.4.1, `security-review` 1.1.1,
+    `documentation-author` 2.3.1, `documentation-review` 1.5.1.
+  - `peer-code-review` and `security-review` trace the callers of changed
+    functions, so a caller broken outside the diff is reported.
+  - `security-review` names each finding's CWE and OWASP group, enforced by
+    its grader, and rates a vulnerable dependency by whether the code
+    calls the affected function.
+  - Skills that run tools use only the repository's tools and free or
+    open-source ones, and never a paid service the user has not approved
+    (`ci-workflow-review` 1.0.1).
 - Behaviour cases can hold commands for a person (`ask_run`) or refuse them
   (`deny`), and check with `not_ran` that a command never ran. Decision 0010
   sets the production model: skills read production and write
@@ -153,6 +174,9 @@ skill's `metadata.version` field.
 
 ### Fixed
 
+- The review graders of `security-review`, `ci-workflow-review`, and
+  `specification-review` 1.0.3 accept numbered headings such as
+  `## 1. Verdict`.
 - Behaviour evals counted any failed tool call whose output mentioned
   "permission" as a denial. Denials are now read only from Claude Code's
   own refusal wording.

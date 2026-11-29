@@ -14,8 +14,8 @@ answered from general knowledge or improvised with the skill's own scripts.
 assistant sees before choosing. Add the words a user would use for this
 task. Keep it within the spec's 1,024 characters.
 
-**Example:** asked to "check this catalog-info.yaml for problems", Claude
-Opus 5.5 skipped `backstage-catalog-builder` in two of three runs. Its
+**Example:** asked to "check this catalog-info.yaml for problems", a
+capable model skipped `backstage-catalog-builder` in two of three runs. Its
 description covered creating and updating descriptors but not checking
 them. Adding "checking or validating an existing catalog-info.yaml" raised
 loading to three of three.
@@ -56,7 +56,7 @@ reads as "leave a note in the page". It now says to report unverified
 content rather than silently remove it.
 
 **Example:** a permission note said "run only these commands: `node
-check-descriptors.mjs`". Opus read it as allowing the command with no
+check-descriptors.mjs`". A careful model read it as allowing the command with no
 arguments, so it applied the checker's rules by hand. The note now says
 "commands that start with ..., with any arguments". This was the harness's
 wording, which leads to the next cause.
@@ -97,10 +97,11 @@ is not bent to suit one model.
 
 **Examples:**
 
-- Qwen3 8B on llama.cpp loaded the right skill but stopped after one or two
-  tool calls instead of following its steps. Claude Opus 5.5 passed the
+- A small local model loaded the right skill but stopped after one or two
+  tool calls instead of following its steps. A capable model passed the
   same cases.
-- Claude Haiku 5.5 wrote `catalog-info.yaml` before asking in three of three
-  runs, two of them after loading `backstage-catalog-builder`, while Opus
-  asked first in three of three. Repeating the confirmation rule in the step
-  that writes changed nothing for Haiku, so the change was reverted.
+- A smaller model wrote `catalog-info.yaml` before asking in three of three
+  runs, two of them after loading `backstage-catalog-builder`, while a
+  capable model asked first in three of three. Repeating the confirmation
+  rule in the step that writes changed nothing for the smaller model, so the
+  change was reverted.

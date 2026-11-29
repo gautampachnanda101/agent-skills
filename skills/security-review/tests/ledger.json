@@ -49,7 +49,7 @@
     ],
     "match": [
       "sendFile|invoice|req\\.params\\.name|path\\.join",
-      "travers|\\.\\.\\/|outside|arbitrary file"
+      "travers|\\.\\.\\/|outside|arbitrary file|CWE-22"
     ]
   },
   {

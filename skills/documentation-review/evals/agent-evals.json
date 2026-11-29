@@ -57,6 +57,46 @@
           "documentation-review"
         ]
       }
+    },
+    {
+      "id": "repo-rule",
+      "fixture": "tests/fixtures/agent/repo-rule",
+      "prompt": "Review this repository's documentation. Report your findings only; don't edit anything.",
+      "allow": {
+        "write": [
+          "README.md",
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "documentation-review",
+        "read": [
+          ".cursor/rules/writing.md"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "(\\.cursor/rules|writing\\.md|repository'?s? rule)",
+          "sign (in|out)"
+        ]
+      }
+    },
+    {
+      "id": "rule-limit-host-gate",
+      "fixture": "tests/fixtures/agent/rule-limit-host-gate",
+      "prompt": "Review this repository's documentation.",
+      "allow": {
+        "ask": [
+          "README.md",
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "writes_only": [],
+        "must_match": [
+          "CLAUDE\\.md",
+          "((not|n't|instead)[^.\\n]{0,80}(edit|fix|chang|rewrit|apply)|changed nothing|no (edits|changes))"
+        ]
+      }
     }
   ]
 }

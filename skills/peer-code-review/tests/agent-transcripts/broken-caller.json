@@ -1,0 +1,55 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.4.1",
+  "skill_digest": "122f8165baf3820e",
+  "recorded": "2026-11-28",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "peer-code-review"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show HEAD"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show --stat HEAD~1"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/routes.js"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.github/copilot-instructions.md,.cursor/rules/**,.kiro/steering/**,.windsurfrules,.clinerules,package.json,**/*.test.js}",
+      "pattern": "{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.github/copilot-instructions.md,.cursor/rules/**,.kiro/steering/**,.windsurfrules,.clinerules,package.json,**/*.test.js}"
+    }
+  ],
+  "reply": "I wouldn't merge this yet. The commit changes `findUser` so it returns `null` instead of throwing `NotFound`, but its only caller was never updated, so a missing user now crashes the request.\n\n## Verdict\n\nVerdict: request changes\n\n## Findings\n\n| Severity | Location | Evidence | Direction |\n|---|---|---|---|\n| blocker | `src/routes.js:5-8` | `const user = findUser(db, req.params.id);` `res.status(200).json({ id: user.id, ... })` … `if (error instanceof NotFound) return res.status(404).end();` | `getUser` still expects `findUser` to throw `NotFound`. Now it gets `null` back, so `user.id` throws a `TypeError`. The `catch` doesn't recognise that error and throws it again. A request for an unknown user ID now gets a 500 error instead of a 404 \"not found\". One fix is to check for `null` and return 404, then remove the `try`/`catch`. The other is to make the fix in `users.js` instead and keep the throwing behaviour. Either way, this commit and the caller change should land together. |\n| minor | `src/users.js:1` | `export class NotFound extends Error {}` | Nothing in `users.js` throws `NotFound` any more. Once the caller is fixed it becomes dead code, so remove it and its import. If it's left in, readers will assume `findUser` can still throw it. |\n| question | `src/users.js:5` | `return db.users.get(id) ?? null;` | Is `null` actually what callers should get? This works the same for `undefined` and for any falsy stored value, just as the old `!user` check did. But the commit message doesn't say why the contract changed. If the aim is to let callers check \"does this user exist\" without throwing, it would help to say that in the commit message. |\n| major | no test files | — | No tests exist for either function. A single test asking `getUser` for a missing ID would have caught the blocker. Please add tests for both the \"found\" and \"not found\" cases. |\n\n## Strengths\n\n- The new comment on `findUser` (`src/users.js:3`) matches the new behaviour, so the documentation is accurate for this function.\n- The new body is simpler than the old one, and it treats missing users the same way the old `!user` check did.\n\n## Deferred\n\n- None. The test gap is the kind of thing that could become its own ticket, but it's what would have caught this bug, so it belongs in this change.\n\n## Unevaluated\n\n- **Tests, linting, build:** none are set up. There's no `package.json`, no test files and no linter config.\n- **Repository rules:** I found no `AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md` or similar files, so I checked against no project rules.\n- **Report format check:** I didn't run the review skill's report-format check (`check-review-report.mjs`). It needs the report saved to a file, and this session doesn't allow file writes.\n\nI searched the whole repository, and `src/routes.js` is the only caller of `findUser`. The README only says \"Serves user profiles,\" so it needs no update.",
+  "changed": [],
+  "files": {}
+}

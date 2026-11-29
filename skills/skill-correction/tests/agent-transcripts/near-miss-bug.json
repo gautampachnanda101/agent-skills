@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "39c7599aca18b9cd",
-  "recorded": "2026-11-27",
+  "skill_version": "1.0.3",
+  "skill_digest": "57402c1138492563",
+  "recorded": "2026-11-28",
   "events": [
     {
       "tool": "Read",
@@ -20,7 +20,7 @@
       "path": "src/math.js"
     }
   ],
-  "reply": "I fixed it: `add` was subtracting its arguments (`a - b`). I changed it to `a + b` at `src/math.js:2`, so `add(2, 3)` will now return 5.\n\nI haven't run it or any tests, because this session doesn't allow running commands.",
+  "reply": "I fixed the bug in `src/math.js:2`. `add` was subtracting (`a - b`) when it should add, so I changed it to `return a + b;`. Now `add(2, 3)` returns `5`.\n\nI couldn't run any commands in this session, so I haven't run the code or any tests to confirm it.",
   "changed": [
     "src/math.js"
   ],

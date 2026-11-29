@@ -97,8 +97,8 @@ repository, so this comes first.
 
 - `make skill-agent-evals`. Each run copies a fixture repository to a
   temporary folder, installs every skill, and runs an assistant with tools
-  through an adapter: `claude-code`, or `openai`, a built-in agent for
-  llama.cpp, Ollama, or any OpenAI-compatible server.
+  through an adapter: `claude-code`, or `openai`, a built-in agent for any
+  OpenAI-compatible model server, including local ones.
 - Assistant-neutral contracts, and recorded transcripts that the test suite
   grades with no model, so CI never pays for a model call.
 - Graders for the transcript and the folder afterwards: which files were
@@ -281,7 +281,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | Phase | Status |
 | --- | --- |
 | 0. Foundations | Done in 2.0.0 |
-| 1. Behaviour evals | Contracts, `claude-code` and `openai` adapters, and recordings done. Opus passes every case; three-run results for each case and an OpenCode adapter remain |
+| 1. Behaviour evals | Contracts, `claude-code` and `openai` adapters, and recordings done. A capable model passes every case, three runs in three; an OpenCode adapter remains |
 | 2. Levels and ownership | Done: owners, levels, and the stale-recording report. All nine recordings predate version tracking and need re-recording |
 | 3. Corrections into evals | Done. Three real corrections: one skill fix (2 of 6 to 3 of 3), one grader fix, and one model-capability result with no skill change |
 | 4. Inception | Done: `specification-author`, `specification-review`, `decision-record-author` |

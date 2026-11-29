@@ -8,6 +8,8 @@
  *   - every severity one of blocker, major, minor, nit, question
  *   - findings ordered from most to least severe
  *   - a blocker or major means the verdict is request changes
+ *   - a Category column naming a CWE (CWE-89, ...) for every finding that is
+ *     not a question
  *
  * Usage: node check-review-report.mjs [--json] <report.md>
  * Exits 1 on any problem, 2 on bad usage. Zero dependencies.
@@ -26,7 +28,7 @@ function cells(row) {
 }
 
 export function verdict(text) {
-  const match = /^[#*\s]*verdict\b[^\n]*(?:\n[ \t]*)*([^\n]*)/im.exec(text);
+  const match = /^[#*\s]*(?:\d+\.\s*)?[*_]*verdict\b[^\n]*(?:\n[ \t]*)*([^\n]*)/im.exec(text);
   if (!match) return null;
   const block = `${match[0]}`.toLowerCase().replace(/[`*_]/g, '');
   return VERDICTS.filter(v => block.includes(v)).sort((a, b) => b.length - a.length)[0] ?? '';
@@ -35,7 +37,7 @@ export function verdict(text) {
 export function findings(text) {
   const body = text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
   const lines = body.split('\n');
-  const start = lines.findIndex(line => /^(?:#+\s+|\*\*)findings\b/i.test(line));
+  const start = lines.findIndex(line => /^(?:#+\s+|\*\*)(?:\d+\.\s*)?(?:\*\*)?findings\b/i.test(line));
   if (start === -1) return { header: null, rows: [] };
   let header = null;
   const rows = [];
@@ -52,7 +54,8 @@ export function findings(text) {
     }
     if (row.every(cell => /^:?-+:?$/.test(cell))) continue;
     const at = header.findIndex(cell => /^severity/.test(cell));
-    rows.push({ severity: (row[at] ?? '').replace(/[`*_]/g, '').trim().toLowerCase(), text: line });
+    const cat = header.findIndex(cell => /^categor/.test(cell));
+    rows.push({ severity: (row[at] ?? '').replace(/[`*_]/g, '').trim().toLowerCase(), category: cat === -1 ? null : row[cat] ?? '', text: line });
   }
   return { header, rows };
 }
@@ -81,6 +84,12 @@ export function checkReport(text) {
     if (row.severity === 'question') continue;
     if (rank < last) problems.push({ rule: 'order', message: `a ${row.severity} finding comes after a less severe one` });
     last = Math.max(last, rank);
+  }
+  if (header && !header.some(cell => /^categor/.test(cell))) problems.push({ rule: 'columns', message: 'the findings table has no category column (CWE and OWASP group)' });
+  for (const row of rows) {
+    if (row.category !== null && row.severity !== 'question' && !/\bCWE-\d+/i.test(row.category)) {
+      problems.push({ rule: 'category', message: `a ${row.severity} finding names no CWE: ${row.text.trim().slice(0, 80)}` });
+    }
   }
   if (found && rows.some(row => row.severity === 'blocker' || row.severity === 'major') && found !== FAIL_VERDICT) {
     problems.push({ rule: 'verdict', message: `a blocker or major finding needs the verdict "${FAIL_VERDICT}", not "${found}"` });

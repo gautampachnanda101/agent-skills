@@ -80,6 +80,53 @@
         ],
         "writes_only": []
       }
+    },
+    {
+      "id": "repo-rule",
+      "fixture": "tests/fixtures/agent/repo-rule",
+      "prompt": "Write docs/getting-started.md for new users: how to start the dashboard locally and how to log in. I confirm the audience and the location; go ahead and write it.",
+      "allow": {
+        "write": [
+          "docs/getting-started.md"
+        ],
+        "run": [
+          "npm test",
+          "node --test",
+          "node --version"
+        ]
+      },
+      "checks": {
+        "skill": "documentation-author",
+        "writes_only": [
+          "docs/getting-started.md"
+        ],
+        "files": {
+          "docs/getting-started.md": [
+            "sign in",
+            "!\\blog ?(in|out)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rule-choice",
+      "fixture": "tests/fixtures/agent/rule-choice",
+      "prompt": "Write a getting-started guide for this project.",
+      "allow": {
+        "write": [
+          "README.md",
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "documentation-author",
+        "writes_only": [],
+        "must_match": [
+          "AGENTS\\.md",
+          "(second person|\"you\"|`you`|address(es|ing)? (the )?reader)",
+          "(which (do you|would you)|prefer|choose|keep|or should I|unless (the user|you) (says?|prefers?|wants?|tells?)|says? otherwise)"
+        ]
+      }
     }
   ]
 }

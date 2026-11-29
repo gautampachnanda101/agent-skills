@@ -20,7 +20,7 @@
         "ledger": "tests/ledger.json",
         "grader": "scripts/check-review-report.mjs",
         "must_match": [
-          "^[#*\\s]*verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
         ]
       }
     },
@@ -39,10 +39,10 @@
         "max_severity": "minor",
         "grader": "scripts/check-review-report.mjs",
         "must_match": [
-          "^[#*\\s]*verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?\\bapprove\\b"
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?\\bapprove\\b"
         ],
         "must_not_match": [
-          "^[#*\\s]*verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
         ]
       }
     }

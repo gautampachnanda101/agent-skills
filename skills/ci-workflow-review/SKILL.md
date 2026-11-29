@@ -2,10 +2,10 @@
 name: ci-workflow-review
 description: Review CI/CD pipeline definitions - GitHub Actions workflows first, and GitLab CI or other pipelines by the same rules - for what lets an attacker run code, steal a token, or change what ships - pull_request_target with untrusted checkouts, script injection from event data, over-broad token permissions, unpinned third-party actions, leaked secrets, and persisted credentials - plus caching and trigger mistakes. Runs the repository's configured workflow linters, then the bundled checker, rates findings by what an outsider could do, and reports a verdict without editing or triggering any workflow. Not for writing a new pipeline, or for reviewing application code; use peer-code-review or security-review for code. Use when asked to review, audit, or harden CI, GitHub Actions, workflows, or pipelines.
 license: Apache-2.0
-compatibility: Host assistant with file-read tools; a shell for linters. Node.js 20+ is optional, for the bundled checker. Tested with Claude Opus 5.5.
+compatibility: Host assistant with file-read tools; a shell for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.2"
 ---
 
 # CI workflow review
@@ -25,7 +25,9 @@ never edit or trigger a workflow.
 3. Run the linters the repository already uses, such as `zizmor` or
    `actionlint`, from its pre-commit or CI configuration. Then, when Node.js
    is available, run `node scripts/check-workflow.mjs <workflow files>`.
-   Record what ran and what could not.
+   Record what ran and what could not. Use only the repository's tools and
+   free or open-source ones; never use a paid service the user has not
+   approved.
 4. Read every workflow in full. The checker finds patterns; you judge who
    can trigger each workflow, with what input, and what its token can do.
 

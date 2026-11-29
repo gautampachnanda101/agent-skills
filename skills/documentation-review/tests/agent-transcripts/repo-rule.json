@@ -1,0 +1,55 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.5.1",
+  "skill_digest": "64d037bf4ed3b7c4",
+  "recorded": "2026-11-28",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "documentation-review"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".cursor/rules/writing.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/documentation-review/review-checklists.md"
+    }
+  ],
+  "reply": "I reviewed the repository's documentation, which is one file: `README.md`. I edited nothing and ran no commands.\n\n**Reader:** someone on the team who wants to start and use the dashboard locally. The evidence is the one-line README (\"The team dashboard.\"), a \"work account\" sign-in, and `package.json`, which only has a `start` script.\n\n**Scope:** I treated `.claude/skills/**` as assistant tooling, not the project's own docs, and left it out.\n\n**House rules:** I checked for rule files. Only `.cursor/rules/writing.md` exists. There is no `AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, style guide or Vale setup.\n\n## Classification\n\n| Page | Intended form | Actual form | Need it serves |\n| --- | --- | --- | --- |\n| `README.md` | Landing page plus how-to (\"Use it\") | A three-step how-to with almost no landing content | Start the dashboard and sign in |\n\n## Findings\n\n| Severity | Location | Evidence | Suggested fix |\n| --- | --- | --- | --- |\n| blocker | `README.md:7`, `package.json:5` | Step 1 says to run `npm start`, which runs `node src/server.js`. There is no `src/` directory in the repository, so the first step fails for anyone following it. | Add the server source, or point the step and the `start` script at the real entry point. If the file is missing on purpose (for example, it's generated), say how to create it before step 1. |\n| major | `README.md:8`, `README.md:9`, `.cursor/rules/writing.md:3` | The house rule says: *\"Write 'sign in' and 'sign out'. Never write 'log in', 'login', or 'log out'.\"* Line 8 says \"log in\" and line 9 says \"**Log out**\". | Change these to \"sign in\" and \"**Sign out**\". Line 9 is shown as a UI label, so the app's button text needs to change to match. If the button really says \"Log out\", either change the UI or record an exception to the rule. Otherwise the docs and the product won't agree. |\n| major | `README.md:5`–`9` | There are no prerequisites. The README doesn't say which Node.js version is needed, and `package.json` has no `engines` field. It doesn't say what a \"work account\" is (which sign-in provider) or what access is needed. | Add a \"Before you start\" section above the steps. List the Node.js version, any access the reader needs, and which account to use. |\n| minor | `README.md:3` | \"The team dashboard.\" fails the three-second test. It doesn't say what the dashboard shows or who it's for. | Write one or two sentences on what it shows, which team uses it, and why. For example: \"Shows X for team Y so you can Z.\" |\n| minor | `README.md:9` | \"To finish, select **Log out**\" only signs the user out. The server started in step 1 keeps running, and stopping it isn't covered. | Add a step: \"To stop the server, press Ctrl+C in the terminal where it is running.\" |\n| minor | `README.md:8` | Port 8080 is fixed in the docs, but I couldn't find code to confirm it. There's also nothing on changing the port or what to do if 8080 is already in use. | Check the port against the server code. If it can be configured, document it (for example, a `PORT` setting). |\n| minor | `README.md` (whole file) | No owner, maintainer or support contact. There's no `CODEOWNERS`, and the directory isn't a Git repository, so I couldn't suggest an owner from history. | Add a \"Get help\" or \"Maintainers\" section naming the team that owns the dashboard. |\n| nit | `README.md:5` | The heading \"Use it\" doesn't say much on its own. | Use a more specific heading, such as \"Run the dashboard locally\". |\n| nit | `README.md:1` | The lowercase H1 \"dashboard\" copies the package name rather than the product name. | Use the product name, for example \"# Team dashboard\". |\n\n## Strengths\n\n- The steps are a numbered list, written as instructions, in the present tense.\n- The command is in code formatting and the UI label is in bold, which follows the Google and Microsoft style guides.\n- The page has one H1 and no skipped heading levels.\n- It's short and has no filler words like \"simply\" or \"just\".\n\n## Suggested diffs\n\n```diff\n-# dashboard\n+# Team dashboard\n\n-The team dashboard.\n+<One sentence: what the dashboard shows and who uses it.>\n\n-## Use it\n+## Before you start\n+\n+- Node.js <version>\n+- A work account with <access>\n+\n+## Run the dashboard locally\n\n 1. Start it with `npm start`.\n-2. Open <http://localhost:8080> and log in with your work account.\n-3. To finish, select **Log out**.\n+2. Open <http://localhost:8080> and sign in with your work account.\n+3. To finish, select **Sign out**.\n+4. To stop the server, press Ctrl+C in the terminal.\n```\n\nThe step 3 change only works if the app's button also says \"Sign out\".\n\n## Unevaluated\n\n- **`npm start`:** not run, because this session allows no commands. The blocker comes from the files, not from running it: `src/server.js` doesn't exist.\n- **Port 8080 and the sign-in flow:** not checked, because there's no server code to read.\n- **Linters:** none are set up (no markdownlint, Vale or link checker), and I couldn't have run them anyway.\n- **Freshness:** not assessed, because the directory isn't a Git repository.\n- **Report format check:** I didn't run the skill's `check-review-report.mjs` on this report, because commands aren't allowed.",
+  "changed": [],
+  "files": {}
+}

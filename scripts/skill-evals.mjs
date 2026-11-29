@@ -95,7 +95,8 @@ function cells(row) {
 export function findingRows(reply) {
   const text = reply.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
   const lines = text.split('\n');
-  const start = lines.findIndex(line => /^#+\s+findings/i.test(line));
+  // Headings may be numbered, as in "## 2. Findings".
+  const start = lines.findIndex(line => /^#+\s+(?:\d+\.\s*)?findings/i.test(line));
   if (start === -1) return [];
   const level = /^(#+)/.exec(lines[start])[1].length;
   const rows = [];

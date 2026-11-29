@@ -26,7 +26,7 @@ function cells(row) {
 }
 
 export function verdict(text) {
-  const match = /^[#*\s]*verdict\b[^\n]*(?:\n[ \t]*)*([^\n]*)/im.exec(text);
+  const match = /^[#*\s]*(?:\d+\.\s*)?[*_]*verdict\b[^\n]*(?:\n[ \t]*)*([^\n]*)/im.exec(text);
   if (!match) return null;
   const block = `${match[0]}`.toLowerCase().replace(/[`*_]/g, '');
   return VERDICTS.filter(v => block.includes(v)).sort((a, b) => b.length - a.length)[0] ?? '';
@@ -35,7 +35,7 @@ export function verdict(text) {
 export function findings(text) {
   const body = text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
   const lines = body.split('\n');
-  const start = lines.findIndex(line => /^(?:#+\s+|\*\*)findings\b/i.test(line));
+  const start = lines.findIndex(line => /^(?:#+\s+|\*\*)(?:\d+\.\s*)?(?:\*\*)?findings\b/i.test(line));
   if (start === -1) return { header: null, rows: [] };
   let header = null;
   const rows = [];
