@@ -151,4 +151,4 @@ function main() {
   console.log(`check-versions: ${skills.length} skills and the plugin are consistent${changed ? ` (${changed.length} changed files)` : ''}`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();
+if (process.argv[1] && fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(process.argv[1])) main();

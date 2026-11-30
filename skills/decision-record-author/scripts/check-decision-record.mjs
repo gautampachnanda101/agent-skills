@@ -15,6 +15,7 @@
  * Exits 1 on any problem, 2 on bad usage. Zero dependencies.
  */
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const STATUSES = /\b(proposed|accepted|rejected|deprecated|superseded)\b/i;
@@ -100,4 +101,5 @@ function main() {
   process.exit(report.length ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) main();
+// Compare real paths, so a symlinked or space-containing path still runs.
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) main();

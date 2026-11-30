@@ -21,6 +21,15 @@
  *   SKILL_EVAL_CMD='<command>' node scripts/skill-evals.mjs \
  *     [--skill <name>] [--eval <id>] [--runs <n>] [--out <dir>] [--baseline]
  *   node scripts/skill-evals.mjs --grade <skill> <eval-id> <reply-file>
+ *   node scripts/skill-evals.mjs --metrics <results-dir>
+ *
+ * --metrics re-grades the saved replies in a results folder and reports,
+ * for each case with a ledger: recall (planted defects found), precision
+ * (finding rows that match a planted defect, leaving out questions and
+ * deferrals), F1, and stability (defects found in every run, out of those
+ * found in any run). A real finding the ledger lacks counts against
+ * precision, so read precision as a floor and check the unmatched rows.
+ * Cases without a ledger report false positives: rows above max_severity.
  *
  * --baseline sends the same task without the skill, for comparison.
  * Exits 1 if any graded run fails or nothing matched; 2 on bad arguments.
@@ -138,6 +147,7 @@ export function grade(skill, evalCase, reply) {
     if (found) failures.push(`unexpected /${pattern}/: "${found[0].slice(0, 60)}"`);
   }
   const rows = findingRows(text);
+  const metrics = {};
   if (checks.ledger) {
     const ledger = JSON.parse(fs.readFileSync(path.join(dir, checks.ledger), 'utf8'));
     const matches = (defect, row) => defect.match.every(pattern => new RegExp(pattern, 'i').test(row.text));
@@ -146,8 +156,14 @@ export function grade(skill, evalCase, reply) {
     const combined = row => ledger.filter(defect => matches(defect, row)).length > 1;
     const accepts = (defect, row) => defect.severity.includes(row.severity) ||
       (combined(row) && SEVERITIES.indexOf(row.severity) <= Math.max(...defect.severity.map(s => SEVERITIES.indexOf(s))));
+    metrics.defects = ledger.length;
+    metrics.counted = rows.filter(row => !['question', 'defer'].includes(row.severity)).length;
+    metrics.matched = rows.filter(row => !['question', 'defer'].includes(row.severity) && ledger.some(defect => matches(defect, row))).length;
+    metrics.unmatched = rows.filter(row => !['question', 'defer'].includes(row.severity) && !ledger.some(defect => matches(defect, row))).map(row => row.text.trim().slice(0, 120));
+    metrics.found = [];
     for (const defect of ledger) {
       const hits = rows.filter(row => matches(defect, row));
+      if (hits.length) metrics.found.push(defect.defect);
       if (!hits.length) failures.push(`missed: ${defect.defect}`);
       else if (!hits.some(row => accepts(defect, row))) {
         failures.push(`wrong severity for "${defect.defect}": ${hits.map(row => row.severity).join('/')} (accepted: ${defect.severity.join('/')})`);
@@ -158,6 +174,7 @@ export function grade(skill, evalCase, reply) {
     const limit = SEVERITIES.indexOf(checks.max_severity);
     for (const row of rows) {
       const rank = SEVERITIES.indexOf(row.severity);
+      if (rank !== -1 && rank < limit) metrics.false_positives = (metrics.false_positives ?? 0) + 1;
       if (rank !== -1 && rank < limit) failures.push(`finding above ${checks.max_severity}: ${row.text.trim().slice(0, 100)}`);
     }
   }
@@ -175,7 +192,55 @@ export function grade(skill, evalCase, reply) {
       failures.push(...messages.map(message => `grader: ${message}`));
     }
   }
-  return { passed: failures.length === 0, failures, findings: rows.length };
+  return { passed: failures.length === 0, failures, findings: rows.length, metrics };
+}
+
+const ratio = (a, b) => (b ? a / b : null);
+
+// Metrics for each case across its runs. `results` holds { skill, eval,
+// baseline, result } per run.
+export function caseMetrics(results) {
+  const groups = new Map();
+  for (const r of results) {
+    const key = `${r.skill}#${r.eval}${r.baseline ? ' (baseline)' : ''}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r.result);
+  }
+  return [...groups].map(([key, runs]) => {
+    const m = runs.map(run => run.metrics ?? {});
+    const row = { case: key, runs: runs.length, passed: runs.filter(run => run.passed).length };
+    if (m[0].defects !== undefined) {
+      const defects = m[0].defects;
+      const found = m.reduce((n, x) => n + x.found.length, 0);
+      const matched = m.reduce((n, x) => n + x.matched, 0);
+      const counted = m.reduce((n, x) => n + x.counted, 0);
+      row.recall = ratio(found, defects * runs.length);
+      row.precision = ratio(matched, counted);
+      row.f1 = row.recall !== null && row.precision !== null && row.recall + row.precision
+        ? (2 * row.recall * row.precision) / (row.recall + row.precision) : null;
+      const anyRun = new Set(m.flatMap(x => x.found));
+      const everyRun = [...anyRun].filter(d => m.every(x => x.found.includes(d)));
+      row.stability = runs.length > 1 ? ratio(everyRun.length, anyRun.size) : null;
+      row.unmatched = m.flatMap(x => x.unmatched);
+    } else {
+      row.false_positives = m.reduce((n, x) => n + (x.false_positives ?? 0), 0);
+    }
+    return row;
+  });
+}
+
+function printMetrics(rows) {
+  const pct = v => (v === null || v === undefined ? '-' : `${Math.round(v * 100)}%`);
+  console.log('| Case | Runs passed | Recall | Precision | F1 | Stability | False positives |');
+  console.log('| --- | --- | --- | --- | --- | --- | --- |');
+  for (const r of rows) {
+    console.log(`| ${r.case} | ${r.passed}/${r.runs} | ${pct(r.recall)} | ${pct(r.precision)} | ${pct(r.f1)} | ${pct(r.stability)} | ${r.false_positives ?? '-'} |`);
+  }
+  const unmatched = rows.filter(r => r.unmatched?.length);
+  if (unmatched.length) {
+    console.log('\nFinding rows that match no planted defect (check by hand; each lowers precision):');
+    for (const r of unmatched) for (const text of r.unmatched) console.log(`- ${r.case}: ${text}`);
+  }
 }
 
 function skillsWithEvals() {
@@ -194,6 +259,36 @@ function main() {
     const result = grade(skill, evalCase, fs.readFileSync(file, 'utf8'));
     console.log(JSON.stringify(result, null, 2));
     process.exit(result.passed ? 0 : 1);
+  }
+  const metricsArg = process.argv.indexOf('--metrics');
+  if (metricsArg !== -1) {
+    const dir = process.argv[metricsArg + 1];
+    if (!dir || !fs.existsSync(dir)) usageError('--metrics needs a results folder');
+    const results = [];
+    for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.md')).sort()) {
+      // The skill name itself contains hyphens; find the skill whose evals know this case.
+      const parts = name.replace(/\.md$/, '').split('-');
+      let found = null;
+      for (let i = 1; i < parts.length && !found; i++) {
+        const skill = parts.slice(0, i).join('-');
+        const spec = loadEvals(skill);
+        if (!spec) continue;
+        const rest = parts.slice(i);
+        const run = rest.pop();
+        const baseline = rest.at(-1) === 'baseline';
+        if (baseline) rest.pop();
+        const evalCase = spec.evals.find(e => String(e.id) === rest.join('-') && e.checks);
+        if (evalCase && /^\d+$/.test(run)) found = { skill, evalCase, baseline };
+      }
+      if (!found) continue;
+      const result = grade(found.skill, found.evalCase, fs.readFileSync(path.join(dir, name), 'utf8'));
+      results.push({ skill: found.skill, eval: found.evalCase.id, baseline: found.baseline, result });
+    }
+    if (!results.length) usageError(`no graded replies in ${dir}`);
+    const rows = caseMetrics(results);
+    fs.writeFileSync(path.join(dir, 'metrics.json'), JSON.stringify(rows, null, 2) + '\n');
+    printMetrics(rows);
+    process.exit(0);
   }
   const command = process.env.SKILL_EVAL_CMD;
   if (!command) {
@@ -228,13 +323,18 @@ function main() {
         fs.writeFileSync(`${base}.md`, reply);
         const result = grade(skill, evalCase, reply);
         fs.writeFileSync(`${base}.json`, JSON.stringify(result, null, 2) + '\n');
-        summary.push({ skill, eval: evalCase.id, run, baseline, passed: result.passed, seconds: Math.round((Date.now() - started) / 1000), failures: result.failures });
+        summary.push({ skill, eval: evalCase.id, run, baseline, passed: result.passed, seconds: Math.round((Date.now() - started) / 1000), failures: result.failures, result });
         console.log(`${result.passed ? 'PASS' : 'FAIL'} ${label} (${summary.at(-1).seconds}s)`);
         for (const failure of result.failures) console.log(`  - ${failure}`);
       }
     }
   }
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+  if (summary.length) {
+    const rows = caseMetrics(summary.map(s => ({ ...s, result: s.result })));
+    fs.writeFileSync(path.join(out, 'metrics.json'), JSON.stringify(rows, null, 2) + '\n');
+    printMetrics(rows);
+  }
   if (!summary.length) {
     console.error(`skill-evals: no graded cases matched${only ? ` --skill ${only}` : ''}${onlyEval ? ` --eval ${onlyEval}` : ''}`);
     process.exit(1);
@@ -244,4 +344,4 @@ function main() {
   process.exit(passed === summary.length ? 0 : 1);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();
+if (process.argv[1] && fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(process.argv[1])) main();

@@ -13,6 +13,7 @@
  * Exits 1 if any page has a problem, 2 on bad usage. Zero dependencies.
  */
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const VAGUE_LINK = /^(?:click here|here|this link|this page|read more|more|link)$/i;
 
@@ -78,4 +79,5 @@ function main() {
   process.exit(report.length ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) main();
+// Compare real paths, so a symlinked or space-containing path still runs.
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) main();

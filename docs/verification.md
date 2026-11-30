@@ -138,6 +138,25 @@ passes when the reply meets its checks:
 | `max_severity` | No finding on a clean input is more severe than this |
 | `must_match` / `must_not_match` | Required and forbidden content |
 
+After the runs, the command prints a metrics table and writes
+`metrics.json`. To compute it again from saved replies, without a model:
+
+```sh
+node scripts/skill-evals.mjs --metrics .eval-results
+```
+
+| Metric | Meaning |
+| --- | --- |
+| Recall | Planted defects found, out of all planted defects, across runs |
+| Precision | Finding rows that match a planted defect, out of all finding rows except questions and deferrals |
+| F1 | The balance of recall and precision |
+| Stability | Defects found in every run, out of those found in any run; needs two or more runs |
+| False positives | On a clean input, findings more severe than `max_severity` |
+
+Precision is a floor: a real problem the ledger does not list counts
+against it. The command lists every unmatched row, so a person can judge
+whether each is noise or a defect to add to the ledger.
+
 The review skills' planted-defect inputs are real: a pull-request diff and
 two documentation pages, each with a clean companion. CI does not run these
 evals, because they need a model account.

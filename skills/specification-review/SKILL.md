@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools. Writes nothing; the review is the reply.
 metadata:
   author: gautampachnanda101
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Specification review

@@ -151,3 +151,31 @@ test('two input files with the same name are refused', async () => {
   const evalCase = { id: 'dup', files: ['tests/fixtures/planted/guide.md', 'tests/fixtures/clean/../planted/guide.md'], prompt: 'x' };
   assert.throws(() => buildPrompt('documentation-review', {}, evalCase), /two input files are named guide\.md/);
 });
+
+test('metrics give recall, precision, F1, and stability across runs', async () => {
+  const { caseMetrics } = await load();
+  const run = (found, matched, counted, passed = true) => ({
+    skill: 's', eval: '1', baseline: false,
+    result: { passed, metrics: { defects: 4, found, matched, counted, unmatched: counted > matched ? ['| minor | extra |'] : [] } },
+  });
+  const [row] = caseMetrics([run(['a', 'b', 'c', 'd'], 4, 5), run(['a', 'b', 'c'], 3, 3, false)]);
+  assert.equal(row.passed, 1);
+  assert.equal(row.recall, 7 / 8);
+  assert.equal(row.precision, 7 / 8);
+  assert.equal(row.f1, 7 / 8);
+  assert.equal(row.stability, 3 / 4, 'd was found in one run of two');
+  assert.deepEqual(row.unmatched, ['| minor | extra |']);
+  const [clean] = caseMetrics([{ skill: 's', eval: '2', result: { passed: false, metrics: { false_positives: 2 } } }]);
+  assert.equal(clean.false_positives, 2);
+  assert.equal(clean.recall, undefined);
+});
+
+test('--metrics re-grades saved replies and writes metrics.json', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'metrics-'));
+  fs.copyFileSync(path.join(root, 'skills', 'peer-code-review', 'tests', 'expected', 'clean-report.md'), path.join(dir, 'peer-code-review-2-1.md'));
+  const result = spawnSync(process.execPath, [runner, '--metrics', dir], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /\| peer-code-review#2 \| \d\/1 \|/);
+  assert.ok(fs.existsSync(path.join(dir, 'metrics.json')));
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -20,6 +20,7 @@
  * Exits 1 on any problem, 2 on bad usage.
  */
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const UNTRUSTED = /\$\{\{\s*(github\.event\.(issue\.title|issue\.body|pull_request\.title|pull_request\.body|pull_request\.head\.ref|pull_request\.head\.label|comment\.body|review\.body|review_comment\.body|head_commit\.message|head_commit\.author\.(name|email)|commits\b[^}]*|pages\b[^}]*|discussion\.(title|body))|github\.head_ref)\s*\}\}/;
 
@@ -97,4 +98,5 @@ function main() {
   process.exit(report.length ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) main();
+// Compare real paths, so a symlinked or space-containing path still runs.
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) main();

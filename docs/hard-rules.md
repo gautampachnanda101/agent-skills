@@ -126,8 +126,33 @@ CI:
       files: '^(README|CHANGELOG|AGENTS)\.md$|^docs/.*\.md$'
 ```
 
-Point `entry` at wherever the skill is installed in your project, and adjust
-`files` to your documentation folders.
+In another repository, use this one as a hook source instead. The hooks
+need only Node.js 20 or later:
+
+```yaml
+# .pre-commit-config.yaml
+- repo: https://github.com/gautampachnanda101/agent-skills
+  rev: v2.0.0
+  hooks:
+    - id: check-page
+      files: ^docs/.*\.md$
+    - id: check-workflow
+    - id: check-decision-record
+```
+
+| Hook | Checks | Default files |
+| --- | --- | --- |
+| `check-page` | Placeholders, vague link text, bare URLs | Every `.md` file |
+| `check-workflow` | GitHub Actions risks: unpinned actions, broad tokens, injection, `pull_request_target` | `.github/workflows/` and `.github/actions/` |
+| `check-descriptors` | Backstage descriptors | `catalog-info.yaml` |
+| `check-techdocs` | Backstage TechDocs sites | `catalog-info.yaml` |
+| `check-decision-record` | Decision record sections and status | `adr/`, `adrs/`, or `decisions/` with numbered files |
+| `check-specification` | Testable requirements, each covered by a criterion | `spec/` or `specs/` |
+| `check-change-plan` | Step size and checks in a change plan | `plan/` or `plans/` |
+| `check-test-plan` | Every criterion has a test | `test-plan/` or `test-plans/` |
+| `check-release-notes` | Upgrade steps and a rollback for breaking changes | `release-notes/` |
+
+Set `files` to match where your pages live.
 
 ## Production: reviewed code, with a person in the loop
 

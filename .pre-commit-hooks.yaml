@@ -1,0 +1,48 @@
+# The skills' bundled checkers, as pre-commit hooks for other repositories.
+# Each needs Node.js 20 or later on the PATH, and nothing else. Set `files`
+# in your .pre-commit-config.yaml to match where your pages live.
+- id: check-page
+  name: Placeholders, vague link text, and bare URLs in pages
+  entry: scripts/pre-commit-hook.mjs check-page
+  language: script
+  files: \.md$
+- id: check-workflow
+  name: GitHub Actions workflow risks
+  entry: scripts/pre-commit-hook.mjs check-workflow
+  language: script
+  files: ^\.github/(workflows|actions)/.*\.ya?ml$
+- id: check-descriptors
+  name: Backstage descriptors
+  entry: scripts/pre-commit-hook.mjs check-descriptors
+  language: script
+  files: (^|/)catalog-info\.ya?ml$
+- id: check-techdocs
+  name: Backstage TechDocs sites
+  entry: scripts/pre-commit-hook.mjs check-techdocs
+  language: script
+  files: (^|/)catalog-info\.ya?ml$
+- id: check-decision-record
+  name: Architecture decision records
+  entry: scripts/pre-commit-hook.mjs check-decision-record
+  language: script
+  files: (^|/)(adr|adrs|decisions)/\d{4}-[^/]+\.md$
+- id: check-specification
+  name: Specifications
+  entry: scripts/pre-commit-hook.mjs check-specification
+  language: script
+  files: (^|/)specs?/[^/]+\.md$
+- id: check-change-plan
+  name: Change plans
+  entry: scripts/pre-commit-hook.mjs check-change-plan
+  language: script
+  files: (^|/)plans?/[^/]+\.md$
+- id: check-test-plan
+  name: Test plans
+  entry: scripts/pre-commit-hook.mjs check-test-plan
+  language: script
+  files: (^|/)test-plans?/[^/]+\.md$
+- id: check-release-notes
+  name: Release notes
+  entry: scripts/pre-commit-hook.mjs check-release-notes
+  language: script
+  files: (^|/)release-notes/[^/]+\.md$

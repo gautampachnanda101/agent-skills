@@ -1,6 +1,6 @@
 # ci-workflow-review
 
-**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/SKILL.md) · plugin name `agent-skills:ci-workflow-review`**
+**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/SKILL.md) · plugin name `agent-skills:ci-workflow-review`**
 
 Reviews CI/CD pipelines for what someone outside the team could make them
 do. GitHub Actions comes first, and other systems get the same rules. It

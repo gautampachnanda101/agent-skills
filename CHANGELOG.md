@@ -38,6 +38,15 @@ skill's `metadata.version` field.
   - Skills that run tools use only the repository's tools and free or
     open-source ones, and never a paid service the user has not approved
     (`ci-workflow-review` 1.0.1).
+- Other repositories can run the skills' checkers as pre-commit hooks,
+  from `.pre-commit-hooks.yaml`: `check-page`, `check-workflow`,
+  `check-descriptors`, `check-techdocs`, `check-decision-record`,
+  `check-specification`, `check-change-plan`, `check-test-plan`, and
+  `check-release-notes`. They need only Node.js 20 or later.
+- Reply evals report recall, precision, F1, and stability for each review
+  case with planted defects, and false positives on clean inputs.
+  `--metrics <folder>` computes them again from saved replies, without a
+  model, and lists the finding rows that match no planted defect.
 - Behaviour cases can hold commands for a person (`ask_run`) or refuse them
   (`deny`), and check with `not_ran` that a command never ran. Decision 0010
   sets the production model: skills read production and write
@@ -174,6 +183,14 @@ skill's `metadata.version` field.
 
 ### Fixed
 
+- Every bundled checker exited 0 without checking anything when run
+  through a symlink or from a folder whose path holds a space, so a broken
+  file passed. They now compare real paths, and a test runs each one that
+  way: `change-plan-author` 1.0.2, `ci-workflow-review` 1.0.3,
+  `decision-record-author` 1.0.2, `documentation-author` 2.3.2,
+  `release-notes-author` 1.0.2, `security-review` 1.1.2,
+  `specification-author` 1.0.3, `specification-review` 1.0.4,
+  `test-plan-author` 1.0.3.
 - The review graders of `security-review`, `ci-workflow-review`, and
   `specification-review` 1.0.3 accept numbered headings such as
   `## 1. Verdict`.
