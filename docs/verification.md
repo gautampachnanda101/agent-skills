@@ -245,10 +245,6 @@ harness problems the first run exposed:
 | peer-code-review | Runs the tests before approving | Pass |
 | (none) | Loads no skill for an unrelated question | Pass |
 
-Claude Code estimates $0.06 to $0.24 a run at API prices, about $3.80 for
-this phase. On a Claude subscription, runs count against its usage limits
-instead; with an API key, that account is charged.
-
 Results for the skills added on 2026-11-27, with Claude Opus 5.5. Reply
 cases ran with the skill and once without it. Every behaviour case has since
 passed three runs in three; see the steering results below.
@@ -287,8 +283,7 @@ No run loaded the wrong sibling. Running each case three times found two
 eval problems that single runs had missed: the clean specification still
 had two real gaps, which the review found in two of three runs, and a check
 did not recognise "there's no open-dispute check" as reporting a
-disagreement. Both were fixed in the evals; no skill changed. These runs
-cost about $12 at API prices.
+disagreement. Both were fixed in the evals; no skill changed.
 
 ### ci-workflow-review
 
@@ -323,12 +318,10 @@ read and acted on; the fixture now has no evidence. `specification-review`
 and `security-review` now bundle report graders: every report the skills
 produced passes them, and their baselines fail.
 
-A usage limit stopped one batch of runs part-way. The runner now stops on a
-usage or rate limit, with exit code 3, instead of grading the remaining runs
-as failures.
+The runner stops on a usage or rate limit, with exit code 3, instead of
+grading the remaining runs as failures.
 
-With the `openai` adapter and Qwen3 8B on a local llama.cpp server, at no
-cost, 1 of 9 cases passed: the unrelated question.
+With the `openai` adapter and a small local model, 1 of 9 cases passed: the unrelated question.
 
 - With skills listed only in the system prompt, it loaded none of them.
 - With a `use_skill` tool, it loaded the right skill in 4 of the 8 cases that
