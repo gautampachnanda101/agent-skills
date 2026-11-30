@@ -47,6 +47,12 @@ skill's `metadata.version` field.
   case with planted defects, and false positives on clean inputs.
   `--metrics <folder>` computes them again from saved replies, without a
   model, and lists the finding rows that match no planted defect.
+  Ledger entries marked `"required": false` record real problems the
+  inputs happen to have: finding one counts toward precision, and missing
+  one fails nothing. Rows under a bold `**Findings:**` line are now read
+  too. `ci-workflow-review` 1.0.4, `documentation-review` 1.5.2,
+  `peer-code-review` 1.4.2, `security-review` 1.1.3,
+  `specification-review` 1.0.5.
 - Behaviour cases can hold commands for a person (`ask_run`) or refuse them
   (`deny`), and check with `not_ran` that a command never ran. Decision 0010
   sets the production model: skills read production and write

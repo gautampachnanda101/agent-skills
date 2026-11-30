@@ -179,3 +179,11 @@ test('--metrics re-grades saved replies and writes metrics.json', () => {
   assert.ok(fs.existsSync(path.join(dir, 'metrics.json')));
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('finding rows are read under a bold Findings line, and stop at the next bold line', async () => {
+  const { findingRows } = await load();
+  const reply = '**Verdict:** request changes\n\n**Findings:**\n\n| Severity | Location |\n| --- | --- |\n| major | a.js:1 |\n\n**Strengths:**\n\n| Severity | Location |\n| --- | --- |\n| nit | b.js:2 |\n';
+  const rows = findingRows(reply);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].severity, 'major');
+});

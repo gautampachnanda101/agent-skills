@@ -107,5 +107,88 @@
       "reference\\.md",
       "default|type|incomplete"
     ]
+  },
+  {
+    "defect": "The how-to has no steps, prerequisites, or result",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "guide\\.md",
+      "step|prerequisite|expected|verif"
+    ]
+  },
+  {
+    "defect": "The Overview heading does not describe its section",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "Overview",
+      "heading|describ"
+    ]
+  },
+  {
+    "defect": "The reference page does not link back to the guide",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "reference\\.md",
+      "link(s)? back|back to|two-way"
+    ]
+  },
+  {
+    "defect": "One concept goes by several names",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "several names|same (concept|setting)|interchangeab|inconsistent term|one term|is called"
+    ]
+  },
+  {
+    "defect": "Reference table cells are lowercase fragments, names not code",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "reference\\.md",
+      "lower ?case|fragment|sentence case|formatted as code"
+    ]
+  },
+  {
+    "defect": "Opening sentence is over 25 words",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "guide\\.md:[1-5]",
+      "25|long sentence|words"
+    ]
   }
 ]

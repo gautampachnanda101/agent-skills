@@ -175,6 +175,24 @@ The two failures: one rewrite left a `TODO` comment in the page, and one
 review raised the duplicated retry logic only as a question. Without the
 skill, the review replies had no findings table to grade.
 
+Review metrics for release 2.0.0, with Claude Opus 5.5, three runs per case:
+
+| Skill | Planted defects | Runs passed | Recall | Precision | F1 | Stability | False positives on the clean input |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ci-workflow-review | 6 | 6/6 | 100% | 100% | 100% | 100% | 0 |
+| documentation-review | 10 | 6/6 | 100% | 100% | 100% | 100% | 0 |
+| peer-code-review | 8 | 6/6 | 100% | 100% | 100% | 100% | 0 |
+| security-review | 8 | 6/6 | 100% | 100% | 100% | 100% | 0 |
+| specification-review | 6 | 6/6 | 100% | 95% | 97% | 100% | 0 |
+
+Most extra finding rows were real problems in the inputs that nobody had
+planted, such as a retry counter that never resets and an invoice route
+that never checks who owns the order. These are in the ledgers as entries
+with `"required": false`: finding one counts toward precision, and missing
+one fails nothing. Two `specification-review` rows remain unmatched, and
+both are reasonable: a criterion that tests only one filter, and one that
+never checks the file's contents.
+
 ## Run the behaviour evals
 
 The skill evals grade a reply. The behaviour evals grade what an assistant

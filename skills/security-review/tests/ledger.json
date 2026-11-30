@@ -83,5 +83,19 @@
       "csv-tools|http:|package\\.json",
       "http|insecure|TLS|unpinned|integrity|tamper"
     ]
+  },
+  {
+    "defect": "Invoice route never checks the order belongs to the caller",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "invoice",
+      "CWE-639|IDOR|ownership|belongs|another (customer|user)|:id"
+    ]
   }
 ]

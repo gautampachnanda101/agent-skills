@@ -50,7 +50,7 @@
     ],
     "match": [
       "status\\.tsx",
-      "colou?r|accessib|wcag|semantic|screen.reader"
+      "colou?r|accessib|wcag|semantic|screen.reader|assistive|role"
     ]
   },
   {
@@ -84,6 +84,20 @@
     "match": [
       "pollOnce|retry",
       "duplicat|copy|copies|repeat|same (?:logic|code|block)|mirror|reimplement|twice|(?:exists|logic|code|implemented) in both|two (?:retry )?(?:paths|places|copies)|one retry path"
+    ]
+  },
+  {
+    "defect": "pollOnce never resets attempts after a success",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "pollOnce|consumer\\.ts",
+      "attempts"
     ]
   }
 ]

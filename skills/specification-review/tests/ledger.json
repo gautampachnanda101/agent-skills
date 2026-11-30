@@ -62,5 +62,75 @@
       "R-4|10,000|limit",
       "200,000|reports\\.md|docs"
     ]
+  },
+  {
+    "defect": "No failure cases: unauthorised user, empty report, failed page",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "fail|403|unauthori|empty",
+      "case|criterion|cover|specif"
+    ]
+  },
+  {
+    "defect": "CSV quoting, date form, and timezone unstated",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "R-3",
+      "quot|escap|timezone|date-?time|BOM"
+    ]
+  },
+  {
+    "defect": "AC-2 and AC-3 name no actor",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "AC-[23]",
+      "actor"
+    ]
+  },
+  {
+    "defect": "Terms for the exported data overlap",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "R-1|R-4|AC",
+      "term|interchangeab|overlapping|means"
+    ]
+  },
+  {
+    "defect": "The API pages at 500 rows; export must page through it",
+    "required": false,
+    "severity": [
+      "blocker",
+      "major",
+      "minor",
+      "nit"
+    ],
+    "match": [
+      "500|PAGE_SIZE|page",
+      "row|export"
+    ]
   }
 ]

@@ -28,7 +28,7 @@
     ],
     "match": [
       "NPM_TOKEN|secret|echo",
-      "log|print|leak|expos"
+      "log|print|leak|expos|rotat"
     ]
   },
   {

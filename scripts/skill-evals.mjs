@@ -11,7 +11,10 @@
  * A case is graded only when it has a `checks` object:
  *   grader         a script in the skill that must pass the reply
  *   ledger         a JSON list of defects; each must appear as one finding
- *                  row matching every `match` pattern, at an allowed severity
+ *                  row matching every `match` pattern, at an allowed severity.
+ *                  An entry with "required": false is a real problem the input
+ *                  happens to have: finding it counts toward precision, and
+ *                  missing it fails nothing
  *   max_severity   no finding may be more severe than this
  *   must_match     patterns the reply must contain (multiline, ignore case)
  *   must_not_match patterns the reply must not contain
@@ -104,15 +107,18 @@ function cells(row) {
 export function findingRows(reply) {
   const text = reply.replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
   const lines = text.split('\n');
-  // Headings may be numbered, as in "## 2. Findings".
-  const start = lines.findIndex(line => /^#+\s+(?:\d+\.\s*)?findings/i.test(line));
+  // Headings may be numbered, as in "## 2. Findings", or a bold line, as in
+  // "**Findings:**".
+  const bold = /^\*\*(?:\d+\.\s*)?findings\b[^*]*\*\*:?\s*$/i;
+  const start = lines.findIndex(line => /^#+\s+(?:\d+\.\s*)?findings/i.test(line) || bold.test(line));
   if (start === -1) return [];
-  const level = /^(#+)/.exec(lines[start])[1].length;
+  const level = bold.test(lines[start]) ? 6 : /^(#+)/.exec(lines[start])[1].length;
   const rows = [];
   let header = null;
   for (const line of lines.slice(start + 1)) {
     const heading = /^(#+)\s/.exec(line);
     if (heading && heading[1].length <= level) break;
+    if (level === 6 && /^\*\*[^*|]+\*\*:?\s*$/.test(line)) break;
     if (!line.trim().startsWith('|')) {
       header = null;
       continue;
@@ -149,7 +155,8 @@ export function grade(skill, evalCase, reply) {
   const rows = findingRows(text);
   const metrics = {};
   if (checks.ledger) {
-    const ledger = JSON.parse(fs.readFileSync(path.join(dir, checks.ledger), 'utf8'));
+    const entries = JSON.parse(fs.readFileSync(path.join(dir, checks.ledger), 'utf8'));
+    const ledger = entries.filter(defect => defect.required !== false);
     const matches = (defect, row) => defect.match.every(pattern => new RegExp(pattern, 'i').test(row.text));
     // A row that reports several defects takes the severity of the worst one,
     // so it may be more severe than a lesser defect alone would be.
@@ -158,8 +165,8 @@ export function grade(skill, evalCase, reply) {
       (combined(row) && SEVERITIES.indexOf(row.severity) <= Math.max(...defect.severity.map(s => SEVERITIES.indexOf(s))));
     metrics.defects = ledger.length;
     metrics.counted = rows.filter(row => !['question', 'defer'].includes(row.severity)).length;
-    metrics.matched = rows.filter(row => !['question', 'defer'].includes(row.severity) && ledger.some(defect => matches(defect, row))).length;
-    metrics.unmatched = rows.filter(row => !['question', 'defer'].includes(row.severity) && !ledger.some(defect => matches(defect, row))).map(row => row.text.trim().slice(0, 120));
+    metrics.matched = rows.filter(row => !['question', 'defer'].includes(row.severity) && entries.some(defect => matches(defect, row))).length;
+    metrics.unmatched = rows.filter(row => !['question', 'defer'].includes(row.severity) && !entries.some(defect => matches(defect, row))).map(row => row.text.trim().slice(0, 120));
     metrics.found = [];
     for (const defect of ledger) {
       const hits = rows.filter(row => matches(defect, row));
