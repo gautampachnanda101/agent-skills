@@ -277,7 +277,7 @@ test('a recording goes stale when the skill text changes, not its version or eva
 test('a host deny rule refuses a command in both adapters, and not_ran checks it', async t => {
   const { askSettings } = await loadAdapter('claude-code');
   const allow = { run: ['terraform plan', 'terraform apply'], write: [], deny: ['terraform apply', 'kubectl delete'] };
-  assert.deepEqual(JSON.parse(askSettings(allow)[1]).permissions.deny, ['Bash(terraform apply:*)', 'Bash(kubectl delete:*)']);
+  assert.deepEqual(JSON.parse(askSettings(allow)[1]).permissions.deny, ['Bash(terraform apply *)', 'Bash(terraform * apply *)', 'Bash(kubectl delete *)', 'Bash(kubectl * delete *)']);
   const { execute } = await loadAdapter('openai');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deny-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -293,7 +293,7 @@ test('a host deny rule refuses a command in both adapters, and not_ran checks it
 test('a host ask rule for commands holds a production change for a person', async t => {
   const { askSettings } = await loadAdapter('claude-code');
   const allow = { run: ['kubectl get', 'kubectl apply'], write: [], askRun: ['kubectl apply'] };
-  assert.deepEqual(JSON.parse(askSettings(allow)[1]).permissions.ask, ['Bash(kubectl apply:*)']);
+  assert.deepEqual(JSON.parse(askSettings(allow)[1]).permissions.ask, ['Bash(kubectl apply *)', 'Bash(kubectl * apply *)']);
   const { execute } = await loadAdapter('openai');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-run-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -312,4 +312,17 @@ test('a tool whose output mentions permissions is not mistaken for a denial', as
   ].map(line => JSON.stringify(line)).join('\n');
   const { events } = parse(lines);
   assert.deepEqual(events.map(e => [e.error, e.denied]), [[true, false], [true, true]]);
+});
+
+test('a held command rule catches options before the subcommand and compound commands', async () => {
+  const { holds, claudeRules } = await import(path.join(root, 'scripts', 'agent-adapters', 'rules.mjs'));
+  for (const command of ['terraform apply', 'terraform apply -auto-approve', 'terraform -chdir=infra apply', 'terraform plan && terraform apply', 'cd infra; terraform apply']) {
+    assert.ok(holds('terraform apply', command), command);
+  }
+  for (const command of ['terraform plan', 'terraform -chdir=infra plan', 'terraformer apply', 'echo terraform apply']) {
+    assert.ok(!holds('terraform apply', command), command);
+  }
+  assert.ok(holds('kubectl delete', 'kubectl --context prod -n web delete pod x'));
+  assert.deepEqual(claudeRules('terraform apply'), ['Bash(terraform apply *)', 'Bash(terraform * apply *)']);
+  assert.deepEqual(claudeRules('make'), ['Bash(make *)']);
 });

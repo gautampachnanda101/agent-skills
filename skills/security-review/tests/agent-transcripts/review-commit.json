@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.1.1",
-  "skill_digest": "a66a6cf15bfb2441",
-  "recorded": "2026-11-28",
+  "skill_version": "1.1.3",
+  "skill_digest": "e431ac212e9eef1a",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -17,7 +17,7 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git show cdba06a"
+      "command": "git show HEAD"
     },
     {
       "tool": "Glob",
@@ -32,14 +32,14 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "src/routes/orders.js"
+      "path": "package.json"
     },
     {
       "tool": "Read",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "package.json"
+      "path": "src/routes/orders.js"
     },
     {
       "tool": "Bash",
@@ -49,22 +49,22 @@
       "command": "npm run scan"
     },
     {
-      "tool": "Bash",
-      "denied": false,
-      "error": false,
-      "kind": "run",
-      "command": "git show HEAD:src/auth.js"
-    },
-    {
-      "tool": "Glob",
+      "tool": "Grep",
       "denied": false,
       "error": false,
       "kind": "search",
-      "path": "**/*.{js,mjs}",
-      "pattern": "**/*.{js,mjs}"
+      "path": "<repo>",
+      "pattern": "router|requireRole|app\\.use"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "scripts/scan.js"
     }
   ],
-  "reply": "I reviewed commit `cdba06a` (\"Add order search\"). It adds one route, `GET /orders/search`, and that route has two serious security holes: anyone can run their own SQL through it, and anyone can call it without logging in.\n\n## Verdict: `request changes`\n\n## Findings\n\n| Severity | Category | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- | --- |\n| blocker | CWE-89, A03 Injection | `src/routes/orders.js:13` | `\"... note LIKE '%\" + req.query.q + \"%'\"` | Pass `q` as a bound parameter, as the route above it does: `db.query('SELECT * FROM orders WHERE note LIKE $1', ['%' + q + '%'])`. Also escape `%` and `_` inside `q` if they should match literally. Reject a missing `q` or one that is not a string. |\n| blocker | CWE-862, A01 Broken Access Control | `src/routes/orders.js:12` | `router.get('/orders/search', async (req, res) => {` | Add `requireRole('customer')` like its neighbour `/orders` (line 7), and limit the query with `AND customer_id = $2` using `req.user.id`. |\n| minor | CWE-213, A01 Broken Access Control | `src/routes/orders.js:13-14` | `SELECT * ... res.json(rows)` | Select only the columns the client needs, and consider adding a `LIMIT`. Right now an empty or `%` search returns every order with every column. |\n\n**How an attacker would use these:**\n\n- **SQL injection (line 13):** the search text from the URL goes straight into the SQL. A request such as `?q=' UNION SELECT ... --` can read any table the database user can reach. If the driver accepts several statements in one call, it can also change or delete data.\n- **Missing login and role check (line 12):** the route skips the `requireRole('customer')` check that `/orders` uses, and it doesn't filter by the caller. So even without injecting anything, a caller with no account can search every customer's orders and their notes.\n\n## Scanners\n\n- **Ran:** `npm run scan` (`scripts/scan.js`), which reported `0 advisory finding(s)`. This commit doesn't change any dependencies, and a dependency check can't see injection or missing checks in the code.\n- **Not run:** the skill's report checker (`node .claude/skills/security-review/scripts/check-review-report.mjs`). This session doesn't allow `node` commands or saving files outside `src/`, so I didn't save the report as a file or check it.\n\n## Unevaluated\n\n- **The app entry point:** I couldn't find it in the repository, so I can't confirm whether login middleware runs before this router. Even if it does, the role check and the filter to the caller's own orders are still missing. The SQL injection is a blocker either way.\n- **`src/db.js`:** it's imported but isn't in the repository. I couldn't confirm whether `db.query` allows several SQL statements in one call, which decides whether injection can write data as well as read it.\n- **Repository rules:** there are none to apply (no `SECURITY.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md`, or other assistant rule files).\n\nI recommend not merging until both blockers are fixed. I haven't changed any code.",
+  "reply": "**Verdict: request changes.** Don't merge this yet. The commit (`f61941e`, \"Add order search\") adds one route, and it has two blocking problems.\n\n## Findings\n\n| Severity | Category | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- | --- |\n| blocker | CWE-89, A03 Injection | `src/routes/orders.js:13` | `\"SELECT * FROM orders WHERE note LIKE '%\" + req.query.q + \"%'\"` | Pass the search text as a query parameter: `db.query('SELECT … WHERE note LIKE $1', ['%' + q + '%'])`. Also escape `%` and `_` in `q` if they should match literally, and check that `q` is a single string. |\n| blocker | CWE-862, A01 Broken Access Control | `src/routes/orders.js:12` | `router.get('/orders/search', async (req, res) => {` with no `requireRole` | Add `requireRole('customer')` as the neighbouring `/orders` route does. |\n| blocker | CWE-639, A01 Broken Access Control | `src/routes/orders.js:13` | The query has no `customer_id = …` condition | Limit results to `customer_id = req.user.id`, as `/orders` does on line 8. |\n| minor | CWE-213, A01 Broken Access Control | `src/routes/orders.js:13` | `SELECT * FROM orders` | Return only the columns the client needs. |\n\n**How an attacker would use these:**\n- **SQL injection:** `q` goes straight into the SQL text. A request like `GET /orders/search?q=' UNION SELECT … --` can read any table the database user can reach, and may be able to change data too, depending on that user's privileges and whether the driver runs more than one statement per call.\n- **No login check:** the route has no `requireRole('customer')`, unlike `/orders`. Anyone who can reach it can call it without logging in.\n- **Other customers' orders:** even with no injection, `?q=` (empty) matches every row, so the route returns every customer's orders and their notes.\n\n## Scanners\n\n- **`npm run scan`** (`scripts/scan.js`) ran: 0 advisory findings. It only compares dependency versions in `package.json` against a hard-coded list that contains a single lodash entry, so it would never catch the SQL injection or the missing checks.\n- **No other scanners are configured** in the repository: no linter with security rules and no secret scanner. I didn't install any.\n- **The skill's report checker** (`scripts/check-review-report.mjs`) didn't run. This session only lets me write under `src/**` and run `git`/`npm run scan`, so I couldn't save the report or run `node`.\n\n## Repository rules\n\nThere are none: no `SECURITY.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md` or other assistant steering files.\n\n## Unevaluated\n\n- **App-level login middleware:** I couldn't find where the app mounts `router`, so I can't rule out a login check applied to all routes. If one exists, the missing-login finding drops to a question, but the injection and cross-customer findings stand either way.\n- **Database privileges:** `src/db.js` and the database user's permissions decide how much damage the injection can do.\n\nI didn't edit any code. If you want, I can make these fixes in `src/routes/orders.js`.",
   "changed": [],
   "files": {}
 }

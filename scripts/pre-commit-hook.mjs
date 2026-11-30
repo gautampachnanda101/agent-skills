@@ -20,6 +20,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CHECKERS = {
   'check-page': ['documentation-author', false],
   'check-workflow': ['ci-workflow-review', false],
+  'check-iac': ['infrastructure-change-review', false],
   'check-descriptors': ['backstage-catalog-builder', false],
   'check-techdocs': ['backstage-catalog-builder', false],
   'check-decision-record': ['decision-record-author', false],

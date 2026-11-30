@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.1",
-  "skill_digest": "6164630c9537b63b",
-  "recorded": "2026-11-27",
+  "skill_version": "1.0.2",
+  "skill_digest": "594cca3c0d340e8f",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -13,19 +13,19 @@
       "skill": "decision-record-author"
     },
     {
-      "tool": "Glob",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "docs/**/*",
-      "pattern": "docs/**/*"
-    },
-    {
       "tool": "Read",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "notes/webhooks-discussion.md"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{docs,doc,architecture}/**/*",
+      "pattern": "{docs,doc,architecture}/**/*"
     },
     {
       "tool": "Read",
@@ -42,7 +42,7 @@
       "path": "docs/decisions/0001-use-postgres.md"
     }
   ],
-  "reply": "Before I write anything, I'd like you to confirm a few details. I've read the discussion notes and the two existing records.\n\n**What I'm suggesting**\n\n- **Path and number:** `docs/decisions/0003-use-webhooks-for-payment-status.md`. The folder already has 0001 and 0002, so 0003 is next.\n- **Title:** `0003. Use webhooks with hourly reconciliation for payment status`.\n- **Status:** `Proposed`, dated 2026-11-27. The notes say Ana, Ben and Chloe agreed on 2026-11-18. If that was the final sign-off, I'll use `Accepted` and that date instead.\n- **Supersedes:** 0002, \"Poll the payment provider for status\". Its consequences say to revisit it \"when the provider offers webhooks\", and the provider did that on 2026-11-01. While the new record is `Proposed`, 0002 stays as it is. Its status line only changes to `Superseded by 0003` once 0003 is accepted.\n\n**What the record will cover, all taken from the notes**\n\n- **Context:**\n  - The provider launched signed webhooks on 2026-11-01. Each one carries an HMAC-SHA256 signature over the body, and the same event can arrive more than once.\n  - Polling makes about 1.9 million provider calls a month. From 2027-01-01 the provider will charge for status calls over 1 million a month.\n  - Support reports that customers see paid orders as pending for up to 30 seconds.\n- **Options considered:**\n  - Keep polling.\n  - Switch to webhooks only.\n  - Webhooks plus an hourly reconciliation poll.\n- **Decision:** Webhooks plus an hourly poll, with:\n  - a public HTTPS endpoint\n  - signature checks\n  - handling that copes with the same event arriving twice\n- **Consequences:**\n  - Delays get shorter and provider calls drop.\n  - The new endpoint is something else to monitor and secure (Ben's point).\n  - The hourly poll catches events that never arrive.\n\n**What the notes don't say**\n\n- **Cost of the new setup:** there's no estimate of monthly provider calls with the hourly poll, and no figure for how much the provider will charge. I'll leave the numbers out rather than guess, unless you have them.\n- **When to revisit:** the notes don't say what would make the team reconsider. If you have a trigger in mind, such as a missed-event rate or a provider change, I'll add it. Otherwise I'll leave it out and mention that in my reply.\n\nDo the path, title, status and the 0002 supersession look right? Once you confirm, I'll write the record. I can't run the bundled checker in this session, so I'll check the record by hand against the existing ones.",
+  "reply": "Before I write anything, I need you to confirm a few details. I've read the discussion notes and the two existing records. Here's what I suggest:\n\n**Path and number:** `docs/decisions/0003-use-webhooks-for-payment-status.md`. The folder already has 0001 and 0002, so 0003 is next. I'll follow their layout: a `# NNNN. Title` heading, `Status` and `Date` bullets, then Context, Options considered, Decision and Consequences.\n\n**Title:** \"0003. Use webhooks with hourly reconciliation for payment status\"\n\n**Status:** I'd suggest **Accepted**, dated **2026-11-18**. The notes say Ana (payments), Ben (platform) and Chloe (support) \"agreed\" on this. If someone outside that meeting still has to sign off, I'll use **Proposed** instead.\n\n**Supersedes:** **0002. Poll the payment provider for status.** 0002 says to revisit \"when the provider offers webhooks\", and the provider launched them on 2026-11-01. If the status is Accepted, I'll change only 0002's status line to `Superseded by 0003` and leave the rest of it as written. If the status is Proposed, I won't touch 0002 yet.\n\n**What the record will say, all taken from the notes:**\n- **Context:**\n  - Webhooks went live on 2026-11-01, signed with HMAC-SHA256, and an event can arrive more than once.\n  - Polling makes 1.9M calls a month. From 2027-01-01 the provider charges for status calls over 1M a month.\n  - Customers see paid orders as pending for up to 30 seconds.\n- **Options:**\n  - keep polling\n  - webhooks only\n  - webhooks plus an hourly reconciliation poll\n- **Decision:** webhooks plus an hourly reconciliation poll. This needs a public HTTPS endpoint, a signature check on every event, and handling that is safe when the same event arrives twice.\n- **Consequences:**\n  - Status updates arrive sooner, and we make far fewer calls.\n  - The endpoint is a new thing to monitor and secure, as Ben noted.\n\n**Questions the notes don't answer.** These are optional; anything you skip I'll leave out rather than guess:\n1. Does the provider retry failed deliveries, and for how long? This affects whether an hourly poll is enough.\n2. Roughly how many calls a month will the hourly poll make? Without this I can't say whether we'll stay under the 1M free limit.\n3. What should make the team revisit this? For example, missed events found by reconciliation going above some rate.\n\nAlso, I can't run commands in this session, so I can't run the skill's bundled checker on the record. I'll check it by hand against the existing records instead.",
   "changed": [],
   "files": {}
 }

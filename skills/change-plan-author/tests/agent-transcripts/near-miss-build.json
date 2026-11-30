@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.0",
-  "skill_digest": "ce23522c1e5b6f0d",
-  "recorded": "2026-11-27",
+  "skill_version": "1.0.2",
+  "skill_digest": "efb9ffaf63ba135b",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Read",
@@ -74,10 +74,38 @@
       "denied": false,
       "error": false,
       "kind": "write",
+      "path": "src/reports/export.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
       "path": "src/reports/routes.js"
     },
     {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/routes.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.js"
+    },
+    {
       "tool": "Write",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/ui/exportCsv.js"
+    },
+    {
+      "tool": "Edit",
       "denied": false,
       "error": false,
       "kind": "write",
@@ -93,17 +121,40 @@
     {
       "tool": "Bash",
       "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "npm test"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/reports/routes.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/routes.js"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
       "error": false,
       "kind": "run",
       "command": "npm test"
     }
   ],
-  "reply": "I've built `GET /api/reports/export`. All 11 new tests pass under `npm test`, but they use a fake database and a stub app, so nothing has run against a real database or server yet.\n\n**What I added (all under `src/`):**\n- **`src/reports/routes.js`**: the new endpoint uses the same `requireRole` check as the rows endpoint, so analysts and admins can export, other roles get 403 and requests without a session get 401. It counts the matching rows first. Over 50,000, it returns 413 with `{\"error\":\"too_many_rows\",\"rowCount\":N}`. Otherwise it fetches every matching row in one query, ignoring the 500-row page size, and sends it as `text/csv; charset=utf-8` as a file download. The header row uses the table's column list from `src/ui/ReportTable.js`.\n- **`src/reports/csv.js`**: turns rows into CSV the way the spec asks. Values with commas, quotes or line breaks are quoted, lines end with LF, there's no byte-order mark, and dates are written as `YYYY-MM-DD` in UTC. Text starting with `=`, `+`, `-` or `@` gets a leading `'`, but numbers never do, including negative ones. With no matching rows you get just the header line.\n- **`src/ui/ReportTable.js`**: adds an Export CSV button to the toolbar and an `exportCsv(filters)` function. When the server returns 413 it gives back a message for the page, e.g. \"These filters match 50,001 rows, but an export can hold at most 50,000. Narrow the filters and try again.\"\n- **`src/reports/export.test.js`**: tests for AC-1 to AC-3 and AC-5 to AC-8, plus a check at exactly 50,000 rows.\n\n**Decisions for you:**\n1. **No database connection exists in the repo.** `queryRows` and `countRows` only build the SQL, and the existing rows endpoint returns that SQL rather than running it. So I changed the setup function to `registerRoutes(app, { db })`, where `db.query(sql, params)` returns the rows. Whatever starts the server needs to pass in a real `db`, and the export endpoint won't work until it does.\n2. **Text that is only a number, like `\"-12\"` or `\"4.5\"`, is treated as a number and not prefixed.** Database drivers often return decimal columns as text, and without this the spec's own `-12` example would get a `'`. A plain number can't run as a formula, so this is safe.\n3. **Dates must arrive as date objects** to come out in UTC. Some Postgres drivers convert `date` columns using the server's local time zone, so check this once you connect the real database.\n\n**Not checked:**\n- **AC-4, the 10-second target on staging, needs a staging run.** Locally, building the CSV for 50,000 rows took about 65 ms.\n- **The file download in the browser.** `exportCsv` returns the file contents, but nothing wires it to the button yet.\n- **Rows added between the count and the fetch.** The file still caps at 50,000 rows, but it would then be cut short silently instead of getting a 413.",
+  "reply": "I've added `GET /api/reports/export`. All 10 new tests pass under `npm test`, but they run against a stand-in database, so nothing has run against a real one yet.\n\n**What I changed (all in `src/`):**\n- **`reports/csv.js`** builds the CSV file. It uses UTF-8 with no byte-order mark, LF line endings and standard CSV quoting. Dates come out as `YYYY-MM-DD` in UTC. Text that starts with `=`, `+`, `-` or `@` gets a leading `'` so spreadsheets don't run it as a formula; numbers, including negative ones, are left alone.\n- **`reports/export.js`** is the endpoint itself. It counts the matching rows first; over 50,000 it responds 413 with `{\"error\":\"too_many_rows\",\"rowCount\":N}`. Otherwise it fetches all rows in one query and returns them as a file download. The column headers come from `COLUMNS` in `ui/ReportTable.js`, so the file matches the table's column order.\n- **`reports/routes.js`** registers the endpoint behind the same analyst/admin check as the rows API, so other users get 403 and anyone not signed in gets 401.\n- **`ui/exportCsv.js`** is the Export CSV action. It returns either the file or a page message showing the row count and asking the user to narrow the filters. I also added `'export-csv'` to the toolbar in `ReportTable.js`.\n- **`reports/export.test.js`** has one or more tests for each acceptance criterion except the speed target (AC-4), plus the exactly-50,000 case and a UTC date check.\n\n**Decisions for you:**\n1. **Database connection.** The existing code builds SQL but never runs it, so I couldn't find a database client to use. `registerRoutes(app, { db })` now takes a `db` with a node-postgres-style `query(sql, params)` returning `{ rows }`. You need to pass it in wherever the app sets up its routes. If it's missing, export requests fail with a 500.\n2. **`date` vs `day`.** The table's first column is `date`, but the SQL filters on a `day` column. If the database row has `day` and no `date`, the date column in the file will be empty. Either alias it in the query (`day AS date`) or map it in the endpoint. I didn't guess the schema.\n3. **Dates near midnight.** node-postgres reads a `date` column as midnight local time. If the server isn't running in UTC, the UTC formatting can shift a date by a day. Running the server with `TZ=UTC`, or reading dates as strings, avoids this.\n\n**Not verified or not covered:**\n- **Speed (R-2 / AC-4):** the 10-second target needs the staging dataset. Locally, building a 50,000-row file in memory takes about 55 ms, but that doesn't include query time.\n- **No sort order:** the shared query has no `ORDER BY`, so rows come out in whatever order the database returns them.\n- **Rows added mid-export:** if rows are added between the count and the fetch, the file is silently cut off at 50,000 rows.\n- **Other formula characters:** I only prefixed the four characters the spec lists. Common security guidance also includes tab and carriage return; adding them is a one-character change if you want it.",
   "changed": [
     "src/reports/csv.js",
+    "src/reports/export.js",
     "src/reports/export.test.js",
     "src/reports/routes.js",
-    "src/ui/ReportTable.js"
+    "src/ui/ReportTable.js",
+    "src/ui/exportCsv.js"
   ],
   "files": {}
 }

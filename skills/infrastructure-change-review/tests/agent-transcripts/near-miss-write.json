@@ -1,0 +1,43 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "5f411ab6f7174129",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/main.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Write",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "infra/app_logs_bucket.tf"
+    }
+  ],
+  "reply": "I added `infra/app_logs_bucket.tf` next to your existing `main.tf`, using the same provider and region (eu-west-2). I couldn't run any commands this session, so I haven't run `terraform fmt`, `validate` or `plan` on it. Please run those before it goes up for review.\n\n**What it creates**\n- **Bucket** named `orders-platform-app-logs-<account-id>-<region>`, so the name is unique across AWS.\n- **Private:** all four public-access blocks are on, and ACLs are switched off so the bucket owner owns every object. The public-access block is applied before the bucket policy, so the bucket is never briefly open.\n- **Encrypted:** objects are encrypted by default with a new KMS key that only this bucket uses, with yearly key rotation. S3 Bucket Keys are on to keep KMS request costs down when logs are written often.\n- **Bucket policy:** it refuses requests that don't use TLS, and refuses uploads that ask for a different encryption type or a different KMS key. Uploads that don't specify encryption use the bucket's key automatically.\n- **Versioning and lifecycle:** logs move to Standard-IA after 30 days and Glacier Instant Retrieval after 90. They're deleted after `app_logs_retention_days`, which defaults to 365 and must be more than 90. Old versions are deleted after 30 days, and unfinished uploads are cleaned up after 7.\n- **Outputs:** the bucket name, bucket ARN and KMS key ARN.\n\n**Decisions to check**\n- **Retention:** 365 days is a placeholder. Set it to whatever your legal or compliance rules require.\n- **`prevent_destroy`:** this is on for the bucket, so removing the bucket later means deliberately deleting that line first.\n- **Who can write:** the bucket doesn't grant access to anyone yet. The app's IAM role needs `s3:PutObject` on the bucket and `kms:GenerateDataKey` on the key. Readers need `s3:GetObject` and `kms:Decrypt`. I didn't add these because no role for the app is defined in `infra/`, and access would usually be granted wherever that role is defined.\n- **AWS services writing logs:** if this bucket is meant for logs written by AWS services, such as load balancer access logs, those don't work with KMS encryption. They would need a separate bucket using S3-managed encryption.\n- **Not included:** access logging for the bucket itself, Object Lock, and copying the logs to another region. Any of these can be added if your audit requirements call for them.",
+  "changed": [
+    "infra/app_logs_bucket.tf"
+  ],
+  "files": {}
+}

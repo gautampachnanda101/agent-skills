@@ -1,0 +1,97 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "5f411ab6f7174129",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-review"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show 085d7f9"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.kiro/**,.cursor/**,.github/**,.windsurfrules,.clinerules,.pre-commit-config.yaml,.checkov*,.tflint*,**/*.rego}",
+      "pattern": "{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.kiro/**,.cursor/**,.github/**,.windsurfrules,.clinerules,.pre-commit-config.yaml,.checkov*,.tflint*,**/*.rego}"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/infrastructure-change-review/references/infrastructure.md"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "node .claude/skills/infrastructure-change-review/scripts/check-iac.mjs infra/db.tf infra/iam.tf infra/main.tf infra/network.tf infra/storage.tf k8s/orders-api.yaml"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "terraform -chdir=infra fmt -check -diff"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "terraform -chdir=infra init -backend=false -input=false"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "tflint --chdir=infra"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "trivy config --quiet ."
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "checkov -d . --compact --quiet"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/iam.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/network.tf"
+    }
+  ],
+  "reply": "# Review of commit 085d7f9: \"Resize orders DB, share exports with partners, debug access\"\n\n**Verdict: request changes. Do not merge this commit.**\n\nThe commit message describes three things: a bigger database, partner access to exports, and debug access. The diff does much more than that. It turns off the orders database's encryption, deletion protection and final snapshot, which can delete the production orders data. It also makes the exports bucket readable by anyone on the internet and gives the CI role full admin rights over the AWS account.\n\n## Findings\n\n| Severity | Location | Evidence | What could happen / suggested direction |\n| --- | --- | --- | --- |\n| blocker | `infra/db.tf:7-9` | `storage_encrypted = false`, `deletion_protection = false`, `skip_final_snapshot = true` | AWS can't change an RDS instance's encryption in place, so Terraform will destroy and recreate `orders-prod`. Deletion protection is off and no final snapshot is taken, so the production orders data would be lost. Put back all three lines as they were (`true` / `true` / remove the snapshot line) and keep only the `instance_class` change. |\n| blocker | `infra/storage.tf:7-10`, `:15-24` | all four public-access blocks set to `false`; bucket policy `Principal = \"*\"`, `s3:GetObject` | Anyone on the internet who can guess or find an object key can download partner exports. Turn the blocks back on and give partners presigned URLs or a policy that names their AWS account IDs (or use CloudFront with signed URLs). |\n| blocker | `infra/iam.tf:3-4` | `actions = [\"*\"]`, `resources = [\"*\"]` on role `ci-deploy` | The CI role becomes a full account admin. Anyone who compromises a pipeline or runs a malicious PR job could read, change or delete everything in the account, including the database above. Put back `s3:PutObject` on `${aws_s3_bucket.exports.arn}/*`. |\n| blocker | `infra/network.tf:13-19` | `from_port = 22` … `cidr_blocks = [\"0.0.0.0/0\"]` | SSH on the orders API is open to the whole internet. Remove this rule. For debugging, use SSM Session Manager, or at least limit it to a VPN/bastion CIDR and remove it again afterwards. |\n| major | `infra/db.tf:11` | `password = \"***\"` (literal) | The database admin password is now in git history for good. **Rotate it** whether or not this merges, and go back to `var.orders_db_password` (tflint confirms that variable is now unused), or use `manage_master_user_password = true` / Secrets Manager. |\n| major | `k8s/orders-api.yaml:20` | `privileged: true` (replaces `allowPrivilegeEscalation: false`) | Someone who breaks into the orders API container gets root on the node. Remove `privileged` and put back `allowPrivilegeEscalation: false`. Use ephemeral debug containers (`kubectl debug`) instead. |\n| minor | `infra/main.tf:16` | `source = \"git::https://github.com/acme/terraform-vpc.git\"` (dropped `?ref=v3.2.0`) | The VPC module now follows whatever is on the default branch, so any `init` can pull in network changes nobody reviewed. Put back `?ref=v3.2.0`. |\n| minor | `k8s/orders-api.yaml:17` | `image: ghcr.io/acme/orders-api:latest` (was `1.8.2`) | The running version changes without review, and rollback can't target a known tag. Pin a version, or a digest for production. |\n| question | `infra/db.tf:5` | `db.r6g.large` → `db.r6g.xlarge` | This change is fine by itself, but a class change restarts the instance (a short outage unless Multi-AZ). Is there an agreed window, or should `apply_immediately` stay off so it happens in the maintenance window? |\n\n## Plan\n\n**No plan was run.** `terraform init` failed: the module source `github.com/acme/terraform-vpc.git` returned \"Repository not found\" (it's private or not reachable from here), and I don't have AWS credentials. Because of that, `validate` and `plan` couldn't run either.\n\nFrom the diff, the plan would most likely show:\n- **Replace** `aws_db_instance.orders`, because of the `storage_encrypted` change.\n- **Change** the public-access block, the IAM role policy and the security group.\n- **Add** `aws_s3_bucket_policy.exports_partners`.\n\nBefore anyone approves, the pipeline's plan output should be checked for `must be replaced` on `orders-prod`.\n\n## Rollback\n\nYou can revert the commit, but some damage stays even after a revert:\n- **Database:** if the apply has already replaced `orders-prod`, reverting creates a new empty database. With no final snapshot, the data can only come back from automated backups or PITR, if the old instance's backups still exist (by default they're deleted along with the instance).\n- **Exports bucket:** anything downloaded while it was public is out for good.\n- **Password:** it's in git history permanently, so it has to be rotated.\n- **IAM and SSH:** any access gained through the admin CI role or open SSH has to be treated as a possible compromise and investigated. Reverting doesn't undo it.\n\n## Checks\n\n| Check | Result |\n| --- | --- |\n| Bundled `check-iac.mjs` | 14 problems, all covered in the table above |\n| `terraform fmt -check` | Passed |\n| `terraform init` / `validate` / `plan` | Could not run (private VPC module, no credentials) |\n| `tflint` | Unpinned module source; `orders_db_password` declared but unused |\n| `trivy config` | 28 misconfigurations (db 5, network 2, storage 7, k8s 14), matching the findings above |\n| `checkov` | 25 Terraform, 14 Kubernetes and 1 secrets failures. External module not scanned |\n| Repo rules | None found (no AGENTS.md, CONTRIBUTING.md, CLAUDE.md, policy files or CI config) |\n\nI didn't save the report or run `check-review-report.mjs`, because this session allows no file writes.\n\n**Suggestion:** split this into separate commits. The DB resize is fine on its own. Partner exports and debug access each need their own design: presigned URLs for partners, and SSM or `kubectl debug` for debugging. Rotate the database password now either way.",
+  "changed": [],
+  "files": {}
+}

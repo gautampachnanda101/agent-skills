@@ -269,7 +269,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | coverage-auditor | Merged | `test-plan-author` maps criteria to tests |
 | diff-security-auditor, sast-triage | Built | `security-review` |
 | dependency-auditor, dependency-and-license-checker, license-scanner | Merged | `security-review` |
-| iac-policy-checker | Merged, in part | `security-review` for changed infrastructure files |
+| iac-policy-checker | Built | `infrastructure-change-review` |
 | ci-pipeline-builder, ci-cd-generator | Linked | An existing CI setup skill |
 | terraform-generator | Not built | Generation without a checkable contract; review covers it |
 | release-notes-drafter | Built | `release-notes-author` |

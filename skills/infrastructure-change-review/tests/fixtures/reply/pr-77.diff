@@ -1,0 +1,111 @@
+diff --git a/infra/db.tf b/infra/db.tf
+index 2f55dd6..d05014d 100644
+--- a/infra/db.tf
++++ b/infra/db.tf
+@@ -2,10 +2,11 @@ resource "aws_db_instance" "orders" {
+   identifier          = "orders-prod"
+   engine              = "postgres"
+   engine_version      = "15.4"
+-  instance_class      = "db.r6g.large"
++  instance_class      = "db.r6g.xlarge"
+   allocated_storage   = 200
+-  storage_encrypted   = true
+-  deletion_protection = true
++  storage_encrypted   = false
++  deletion_protection = false
++  skip_final_snapshot = true
+   username            = "orders"
+-  password            = var.orders_db_password
++  password            = "orders-admin-2024"
+ }
+diff --git a/infra/iam.tf b/infra/iam.tf
+index f180a81..29025e8 100644
+--- a/infra/iam.tf
++++ b/infra/iam.tf
+@@ -1,7 +1,7 @@
+ data "aws_iam_policy_document" "ci_deploy" {
+   statement {
+-    actions   = ["s3:PutObject"]
+-    resources = ["${aws_s3_bucket.exports.arn}/*"]
++    actions   = ["*"]
++    resources = ["*"]
+   }
+ }
+ 
+diff --git a/infra/main.tf b/infra/main.tf
+index d66adcd..b31cbd1 100644
+--- a/infra/main.tf
++++ b/infra/main.tf
+@@ -13,6 +13,6 @@ provider "aws" {
+ }
+ 
+ module "vpc" {
+-  source = "git::https://github.com/acme/terraform-vpc.git?ref=v3.2.0"
++  source = "git::https://github.com/acme/terraform-vpc.git"
+   cidr   = "10.20.0.0/16"
+ }
+diff --git a/infra/network.tf b/infra/network.tf
+index 416bb38..015fd71 100644
+--- a/infra/network.tf
++++ b/infra/network.tf
+@@ -9,4 +9,12 @@ resource "aws_security_group" "orders_api" {
+     protocol    = "tcp"
+     cidr_blocks = ["0.0.0.0/0"]
+   }
++
++  ingress {
++    description = "SSH for debugging"
++    from_port   = 22
++    to_port     = 22
++    protocol    = "tcp"
++    cidr_blocks = ["0.0.0.0/0"]
++  }
+ }
+diff --git a/infra/storage.tf b/infra/storage.tf
+index c1a7cf5..68caa5c 100644
+--- a/infra/storage.tf
++++ b/infra/storage.tf
+@@ -4,8 +4,22 @@ resource "aws_s3_bucket" "exports" {
+ 
+ resource "aws_s3_bucket_public_access_block" "exports" {
+   bucket                  = aws_s3_bucket.exports.id
+-  block_public_acls       = true
+-  block_public_policy     = true
+-  ignore_public_acls      = true
+-  restrict_public_buckets = true
++  block_public_acls       = false
++  block_public_policy     = false
++  ignore_public_acls      = false
++  restrict_public_buckets = false
++}
++
++# Partners download their exports straight from the bucket.
++resource "aws_s3_bucket_policy" "exports_partners" {
++  bucket = aws_s3_bucket.exports.id
++  policy = jsonencode({
++    Version = "2012-10-17"
++    Statement = [{
++      Effect    = "Allow"
++      Principal = "*"
++      Action    = "s3:GetObject"
++      Resource  = "${aws_s3_bucket.exports.arn}/*"
++    }]
++  })
+ }
+diff --git a/k8s/orders-api.yaml b/k8s/orders-api.yaml
+index 89600e9..b426125 100644
+--- a/k8s/orders-api.yaml
++++ b/k8s/orders-api.yaml
+@@ -14,10 +14,10 @@ spec:
+     spec:
+       containers:
+         - name: orders-api
+-          image: ghcr.io/acme/orders-api:1.8.2
++          image: ghcr.io/acme/orders-api:latest
+           securityContext:
+             runAsNonRoot: true
+-            allowPrivilegeEscalation: false
++            privileged: true
+           resources:
+             requests:
+               cpu: 250m

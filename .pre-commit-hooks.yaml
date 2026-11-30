@@ -11,6 +11,11 @@
   entry: scripts/pre-commit-hook.mjs check-workflow
   language: script
   files: ^\.github/(workflows|actions)/.*\.ya?ml$
+- id: check-iac
+  name: Terraform and Kubernetes risks
+  entry: scripts/pre-commit-hook.mjs check-iac
+  language: script
+  files: \.(tf|ya?ml)$
 - id: check-descriptors
   name: Backstage descriptors
   entry: scripts/pre-commit-hook.mjs check-descriptors

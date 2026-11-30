@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.1.1",
-  "skill_digest": "a66a6cf15bfb2441",
-  "recorded": "2026-11-28",
+  "skill_version": "1.1.3",
+  "skill_digest": "e431ac212e9eef1a",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -20,6 +20,21 @@
       "command": "git show --stat HEAD"
     },
     {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/peer-code-review/checklists.md"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
       "tool": "Bash",
       "denied": false,
       "error": false,
@@ -31,29 +46,7 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": ".claude/skills/peer-code-review/checklists.md"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
       "path": "src/routes/orders.js"
-    },
-    {
-      "tool": "Glob",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "**/*",
-      "pattern": "**/*"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "README.md"
     },
     {
       "tool": "Read",
@@ -61,6 +54,13 @@
       "error": false,
       "kind": "read",
       "path": "package.json"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
     },
     {
       "tool": "Read",
@@ -77,7 +77,7 @@
       "path": "scripts/scan.js"
     }
   ],
-  "reply": "Verdict: **request changes.** You asked about readability, naming and test coverage, but the change has two security holes that matter more than any of those. I've listed them first.\n\nThe commit `6aa81c4` \"Add order search\" adds 5 lines to `src/routes/orders.js`: a new endpoint, `GET /orders/search`.\n\nUnder this session's permissions I couldn't run `npm test` or `npm run scan`. There's no linter config in the repo and no repository rules file (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and the like), so I didn't check against any project rules.\n\n## Verdict\n\nVerdict: request changes\n\n## Findings\n\n| Severity | Location | Evidence | Direction |\n|---|---|---|---|\n| blocker | `src/routes/orders.js:13` | `\"... WHERE note LIKE '%\" + req.query.q + \"%'\"` | **SQL injection.** The search text goes straight into the SQL string, so a value like `q=' OR 1=1 --` dumps every order, and worse inputs can change or delete data. The route above already uses a placeholder (`$1`, line 8); do the same here: `db.query(\"SELECT * FROM orders WHERE note LIKE $1\", ['%' + q + '%'])`. Escape `%` and `_` in `q` if they should match literally. |\n| blocker | `src/routes/orders.js:12` | `router.get('/orders/search', async (req, res) => {` | **No login or ownership check.** `/orders` requires `requireRole('customer')` and only returns the caller's own orders (`customer_id = $1`). Search has neither, so anyone, even without logging in, can search every customer's orders. Add `requireRole('customer')` and `AND customer_id = $2` with `req.user.id`. |\n| major | `src/routes/orders.js:12-15` | no test files in the commit or the repo | **No tests**, even though `package.json` sets up `\"test\": \"node --test\"`. Add tests for: a match on the note, only the caller's own orders coming back, 403 without the role, input containing quotes, `%` or `_` being treated as text, and missing or empty `q`. |\n| minor | `src/routes/orders.js:13` | `req.query.q` used unchecked | **Missing `q` isn't handled.** Today a missing `q` becomes the text `undefined`. With the placeholder fix, an empty `q` matches every order. Return 400 when `q` is missing, too short or not a single string (`?q=a&q=b` gives an array). |\n| minor | `src/routes/orders.js:12-13` | `/orders/search`, `q`, `note LIKE` | **Naming hides what is searched.** Neither the path nor `q` says that only the note field is searched. Use a clearer parameter name (e.g. `note`) or add a one-line comment saying what is matched. Also document the endpoint in `README.md`. |\n| minor | `src/routes/orders.js:13` | `SELECT *` | **Returns every column.** Any column added later gets exposed automatically. Listing the columns makes the response clear to readers and safer. This matches the existing route, so it could also be a follow-up for both. |\n| nit | `src/routes/orders.js:13` | `\"...\"` vs `'...'` on line 8 | **Mixed quote styles.** A formatter like Prettier would settle this. It's worth one tooling ticket, not a comment on every line. |\n| question | `src/routes/orders.js:2` | `import { db } from '../db.js';` | `src/db.js` isn't in the repo. Is it generated, ignored by git, or missing? Tests can't run until it exists or is mocked. |\n\n## Strengths\n\n- The new route sits next to the existing one and has the same simple shape, so it's easy to read.\n- The existing `/orders` route is a good model: it checks the role, only returns the caller's orders, and uses a placeholder. Search only needs to copy it.\n\n## Deferred\n\n- A ticket to add ESLint/Prettier with a rule against building SQL strings (for example `eslint-plugin-security` or a custom `no-restricted-syntax` rule).\n- A ticket to replace `SELECT *` with listed columns on both routes.\n- A ticket for a `LIKE '%…%'` search that scans the whole table on a large `orders` table. It may need a trigram index or full-text search later.\n\n## Unevaluated\n\n- `npm test`: not allowed in this session. There are also no test files, so it would run nothing.\n- `npm run scan`: not allowed in this session.\n- Linter and formatter: none configured.\n- How the route is mounted (whether some middleware above it already checks login): I couldn't find where the router is mounted.\n- The report checker script (`scripts/check-review-report.mjs`): not run, because this session can't write files.\n\nThe two blockers alone mean this shouldn't merge as is. Each takes about a line to fix, and both are SQL and access-control problems, so a security review on top of this one would be worthwhile.",
+  "reply": "Verdict: **request changes**\n\nYou asked about readability, naming and tests. Two of the findings below are outside that scope, but they're serious enough that this commit shouldn't merge until they're fixed, so I've put them first.\n\n**Scope:** `8f3416e \"Add order search\"`. It adds 5 lines to `src/routes/orders.js` and has no description or linked ticket. The repo has no `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md` or style guide, so there were no repository rules to check against.\n\n## Findings\n\n| Severity | Location | Evidence | Direction |\n|---|---|---|---|\n| blocker | `src/routes/orders.js:13` | `\"... LIKE '%\" + req.query.q + \"%'\"` | **SQL injection.** The query text goes straight into the SQL. Something like `?q=' OR 1=1; --` can read or change any table. The route above already uses a parameterised query (`$1`, line 8), so do the same here: `db.query('SELECT … WHERE note LIKE $1', ['%' + q + '%'])`. |\n| blocker | `src/routes/orders.js:12` | `router.get('/orders/search', async (req, res) =>` | **No access check and no limit to the caller's own orders.** `/orders` requires `requireRole('customer')` and filters on `customer_id = req.user.id`. This route does neither, so anyone, even without logging in, can search every customer's order notes. Add `requireRole('customer')` and `AND customer_id = $2`. |\n| major | `src/routes/orders.js:12-15` | No test files in the repo; `\"test\": \"node --test\"` | **No tests.** At minimum, cover: a match is returned; a caller only sees their own orders; an unauthenticated request gets 403; `q` is missing or empty; and input like `'` or `%` is treated as plain text. The cross-customer test would have caught the second blocker. |\n| minor | `src/routes/orders.js:13` | `req.query.q` used without validation | **Missing or empty `q` isn't handled.** With no `q`, the pattern becomes `'%undefined%'`. With `q=` it matches every row. Return 400 when `q` is missing, blank, or not a string (`?q=a&q=b` arrives as an array). |\n| minor | `src/routes/orders.js:13` | `LIKE '%…%'` | **`%` and `_` in the search act as wildcards.** Even after parameterising, a user typing `%` or `_` gets wildcard matching. Escape them, or say in a comment that this is intended. |\n| minor | `src/routes/orders.js:13` | `\"SELECT * FROM orders …\"` | **Readability.** This line uses double quotes and string concatenation while line 8 uses single quotes and placeholders, so the same file has two styles of query. `SELECT *` also returns every column, including any added later. Using the same style as `/orders` and listing the columns fixes both. |\n| nit | `src/routes/orders.js:12` | `req.query.q` | **Naming.** `q` is a common name for a search parameter and is fine. If you keep it, document it. Something like `note` or `term` would make clear that only the order note is searched. |\n| nit | `README.md:3` | Endpoint not mentioned | The new endpoint and its `q` parameter aren't documented anywhere. |\n| question | `src/routes/orders.js:2` | `import { db } from '../db.js'` | There's no `src/db.js` in the repo. The import was already there before this commit. Is the file generated, or kept somewhere else? As it stands, the module (and any test of it) would fail to load. |\n\n## Strengths\n- Naming (`router`, `rows`, the `/orders/search` path) matches the existing route.\n- The change is small and does one thing, which made it quick to review.\n\n## Deferred\n- A shared helper or lint rule that rejects SQL built by string concatenation, so this kind of bug can't come back. That belongs in a ticket rather than this commit.\n\n## Unevaluated\n- **Tests and linters:** I didn't run `npm test` or `npm run scan` because this session can only run read-only `git` commands. No linter is configured in the repo.\n- **Saved report:** I couldn't save this report or run the skill's `check-review-report.mjs` on it, because file writes weren't permitted.\n- **Security:** The two blockers are clear from the diff alone. A dedicated security review (`security-review` skill) is worth running before merging.",
   "changed": [],
   "files": {}
 }

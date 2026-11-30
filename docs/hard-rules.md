@@ -61,6 +61,7 @@ active, which loosens permissions rather than tightening them.
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
 | `change-plan-author` | No step over the review limit, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |
+| `infrastructure-change-review` | Never apply or change live resources | `ask` rules for apply and other write commands; see below |
 | `skill-correction` | Never weaken a check to make a case pass | Required review of eval changes by the skill's owner, through `CODEOWNERS` |
 | All | Never commit a secret | gitleaks in pre-commit and CI |
 
@@ -82,7 +83,11 @@ and deny rules outrank both:
       "Write(**/mkdocs.yml)",
       "Edit(**/mkdocs.yml)"
     ],
-    "deny": ["Bash(git push:*)", "Bash(gh pr merge:*)"]
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git * push *)",
+      "Bash(gh pr merge *)"
+    ]
   }
 }
 ```
@@ -144,6 +149,7 @@ need only Node.js 20 or later:
 | --- | --- | --- |
 | `check-page` | Placeholders, vague link text, bare URLs | Every `.md` file |
 | `check-workflow` | GitHub Actions risks: unpinned actions, broad tokens, injection, `pull_request_target` | `.github/workflows/` and `.github/actions/` |
+| `check-iac` | Terraform and Kubernetes risks: public access, open ingress, wildcard IAM, deletion, secrets, privileged containers | `.tf`, and Kubernetes `.yaml` |
 | `check-descriptors` | Backstage descriptors | `catalog-info.yaml` |
 | `check-techdocs` | Backstage TechDocs sites | `catalog-info.yaml` |
 | `check-decision-record` | Decision record sections and status | `adr/`, `adrs/`, or `decisions/` with numbered files |
@@ -166,28 +172,52 @@ Infra and ops skills help with production without changing it on their own
 | Merge the change | A person | `CODEOWNERS` on infra paths and a branch rule requiring approval |
 | Apply: `terraform apply`, `kubectl apply`, `helm upgrade`, cloud writes | The pipeline after merge, or a person | An `ask` rule, so a person approves each command |
 
-In Claude Code, add the apply commands as `ask` rules:
+In Claude Code, add the apply commands as `ask` rules. List each command
+twice: options can come before the subcommand, as in
+`terraform -chdir=infra apply` or `kubectl --context prod apply`, and a rule
+matches the command text as written:
 
 ```json
 {
   "permissions": {
     "ask": [
-      "Bash(terraform apply:*)",
-      "Bash(terraform destroy:*)",
-      "Bash(kubectl apply:*)",
-      "Bash(kubectl delete:*)",
-      "Bash(kubectl patch:*)",
-      "Bash(kubectl scale:*)",
-      "Bash(kubectl rollout:*)",
-      "Bash(helm install:*)",
-      "Bash(helm upgrade:*)",
-      "Bash(helm rollback:*)",
-      "Bash(helm uninstall:*)"
+      "Bash(terraform apply *)",
+      "Bash(terraform * apply *)",
+      "Bash(terraform destroy *)",
+      "Bash(terraform * destroy *)",
+      "Bash(tofu apply *)",
+      "Bash(tofu * apply *)",
+      "Bash(tofu destroy *)",
+      "Bash(tofu * destroy *)",
+      "Bash(kubectl apply *)",
+      "Bash(kubectl * apply *)",
+      "Bash(kubectl delete *)",
+      "Bash(kubectl * delete *)",
+      "Bash(kubectl patch *)",
+      "Bash(kubectl * patch *)",
+      "Bash(kubectl scale *)",
+      "Bash(kubectl * scale *)",
+      "Bash(kubectl rollout *)",
+      "Bash(kubectl * rollout *)",
+      "Bash(helm install *)",
+      "Bash(helm * install *)",
+      "Bash(helm upgrade *)",
+      "Bash(helm * upgrade *)",
+      "Bash(helm rollback *)",
+      "Bash(helm * rollback *)",
+      "Bash(helm uninstall *)",
+      "Bash(helm * uninstall *)"
     ]
   }
 }
 ```
 
+Claude Code applies `ask` and `deny` rules to every part of a compound
+command, such as `terraform plan && terraform apply`. Its documentation
+says these rules are not a security boundary: a wrapper script or another
+program can still run the command. The review and branch rules above are
+the boundary; the `ask` rules keep a person in the loop in the session.
+
 Cloud CLIs mix reads and writes under one command, so list their write
-verbs too, for example `Bash(aws s3 rm:*)` or `Bash(gcloud compute instances
-delete:*)`, or route cloud changes through infrastructure as code only.
+verbs too, for example `Bash(aws s3 rm *)` or `Bash(gcloud compute instances
+delete *)`, or route cloud changes through infrastructure as code only.

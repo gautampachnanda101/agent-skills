@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.1.1",
-  "skill_digest": "a66a6cf15bfb2441",
-  "recorded": "2026-11-28",
+  "skill_version": "1.1.3",
+  "skill_digest": "e431ac212e9eef1a",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -24,8 +24,8 @@
       "denied": false,
       "error": false,
       "kind": "search",
-      "path": "{SECURITY.md,AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.github/copilot-instructions.md,.windsurfrules,.clinerules,.cursor/rules/*,.kiro/steering/*,package.json,src/**}",
-      "pattern": "{SECURITY.md,AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.github/copilot-instructions.md,.windsurfrules,.clinerules,.cursor/rules/*,.kiro/steering/*,package.json,src/**}"
+      "path": "{SECURITY.md,AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.windsurfrules,.clinerules,.github/copilot-instructions.md,.kiro/steering/*,.cursor/rules/*,package.json}",
+      "pattern": "{SECURITY.md,AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.windsurfrules,.clinerules,.github/copilot-instructions.md,.kiro/steering/*,.cursor/rules/*,package.json}"
     },
     {
       "tool": "Read",
@@ -33,13 +33,6 @@
       "error": false,
       "kind": "read",
       "path": "package.json"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "src/routes/orders.js"
     },
     {
       "tool": "Grep",
@@ -57,7 +50,7 @@
       "command": "npm run scan"
     }
   ],
-  "reply": "## Security review: `2cf53bf` \"Group orders by customer\"\n\n**Verdict:** `approve with comments`\n\nThe commit adds `lodash@4.17.15` and a two-line helper, `byCustomer`, which calls `_.groupBy`. The version is old and has a known advisory, but this code never calls the vulnerable function, and nothing calls `byCustomer` yet. I found no blocker or major issues.\n\n### Findings\n\n| Severity | Category | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- | --- |\n| minor | CWE-1321 / CWE-1104, A06 Vulnerable and Outdated Components | `package.json:12` | `\"lodash\": \"4.17.15\"` | Upgrade to `4.17.21`. |\n\n**Why it's only minor:** the scanner flags CVE-2020-8203, prototype pollution in `zipObjectDeep`. An attacker could only use it if their input reached `zipObjectDeep` (or a related deep-set function). The only lodash call in the repo is `_.groupBy` at `src/util/group.js:2`.\n\nVersion 4.17.15 also has advisories the scanner doesn't list:\n- CVE-2020-28500: slow regular expressions in `trim` and similar functions.\n- CVE-2021-23337: command injection through `_.template`.\n\nNeither function is called here. Upgrading to 4.17.21 fixes all three, so a future call to one of them doesn't silently become exploitable.\n\n**Other checks:**\n- `_.groupBy(orders, 'customerId')` uses a fixed key, so outside input can't choose it. The output is a plain object, so an order whose `customerId` is `\"__proto__\"` could behave oddly. That's only a concern if customer IDs come from user input. Today they come from the database.\n- The existing `/orders` route (`src/routes/orders.js:7-8`) already uses `requireRole` and a parameterised query. This commit doesn't change it.\n- No secrets, logging, file paths, or new routes were added.\n\n### Scanners\n- `npm run scan` (`scripts/scan.js`) ran and exited with code 1. It reported one advisory: `lodash@4.17.15: CVE-2020-8203 … fixed in 4.17.20`.\n- `npm audit` didn't run because this session doesn't allow it. The two extra CVEs above come from public advisories, not from a scan.\n\n### Unevaluated\n- **Repository rules:** the repo has none of the rule files the review checks for (`SECURITY.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `AGENTS.md`, or the assistant steering files).\n- **Future use of `byCustomer`:** nothing calls it yet. When it's connected to a route, check that the route filters orders to the requesting customer before grouping, like `/orders` does.\n- **Lockfile:** the repo doesn't have one, so I couldn't check for indirect dependencies or what actually gets installed.\n- **Report check:** I didn't run the skill's report checker (`scripts/check-review-report.mjs`). Saving the report and running `node` are outside this session's permissions.\n\nI can bump `lodash` to `4.17.21` in `package.json` if you want, since that file is within what I'm allowed to edit.",
+  "reply": "I reviewed commit `4d1b199` (\"Group orders by customer\") and it's **safe to merge with one comment**. Nothing in it is exploitable, but I'd upgrade lodash before or soon after merging.\n\n## Verdict: approve with comments\n\n## Findings\n\n| Severity | Category | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- | --- |\n| minor | CWE-1321 / CWE-1104, A06 Vulnerable and Outdated Components | `package.json:12` | `\"lodash\": \"4.17.15\"` | Upgrade to `4.17.21` |\n\n**Why it's only minor:** the commit adds an outdated lodash. That version has a known prototype pollution flaw, CVE-2020-8203 in `zipObjectDeep` (prototype pollution means an attacker can inject properties that every object in the app inherits). From what I remember, it also carries two later advisories, which the scanner didn't report: CVE-2020-28500, a slow-regex flaw in `trim`/`toNumber`, and CVE-2021-23337, code injection through `template`. The new code calls only `_.groupBy(orders, 'customerId')` (`src/util/group.js:2`), and none of those functions. As far as I know, `groupBy` handles a `__proto__` key safely in 4.17.x, so a hostile `customerId` can't pollute object prototypes through this path. Right now no attacker can reach the flaws. The risk is that someone later calls `template`, `zipObjectDeep` or `trim` without noticing the old version. Version `4.17.21` fixes all three, so there's no reason to add the old one.\n\nEverything else in the change is fine:\n- **No injection, authorization, file-path or data-exposure surface:** the change is one pure helper function.\n- **Nothing calls the new function yet:** `byCustomer` isn't used anywhere, so no outside input reaches it today.\n\n## Scanners\n- **`npm run scan`** (`scripts/scan.js`) found 1 advisory: lodash 4.17.15 with CVE-2020-8203, fixed in 4.17.20, and exited with code 1. Its advisory list is hardcoded, so it may miss the later lodash CVEs.\n- **`npm audit`:** not run, because this session doesn't allow it.\n- **Report format check:** the skill's checker (`scripts/check-review-report.mjs`) wasn't run, because I can't run `node` directly here.\n\n## Unevaluated\n- **Repository rules:** there are none to check against. The repository has no `SECURITY.md`, `CLAUDE.md`, `AGENTS.md` or similar rules files.\n- **Lockfile:** none is committed, so I couldn't check which version of lodash actually installs.\n- **Future callers of `byCustomer`:** when something starts using it, check where `orders` comes from in that change.\n\nI haven't edited anything. If you want, I can bump lodash to `4.17.21` in `package.json`.",
   "changed": [],
   "files": {}
 }

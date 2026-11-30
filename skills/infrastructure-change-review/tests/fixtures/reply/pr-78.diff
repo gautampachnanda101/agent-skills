@@ -1,0 +1,62 @@
+diff --git a/infra/db.tf b/infra/db.tf
+index 2f55dd6..5ff9e63 100644
+--- a/infra/db.tf
++++ b/infra/db.tf
+@@ -2,7 +2,7 @@ resource "aws_db_instance" "orders" {
+   identifier          = "orders-prod"
+   engine              = "postgres"
+   engine_version      = "15.4"
+-  instance_class      = "db.r6g.large"
++  instance_class      = "db.r6g.xlarge"
+   allocated_storage   = 200
+   storage_encrypted   = true
+   deletion_protection = true
+diff --git a/infra/storage.tf b/infra/storage.tf
+index c1a7cf5..d9b41a5 100644
+--- a/infra/storage.tf
++++ b/infra/storage.tf
+@@ -9,3 +9,31 @@ resource "aws_s3_bucket_public_access_block" "exports" {
+   ignore_public_acls      = true
+   restrict_public_buckets = true
+ }
++
++resource "aws_s3_bucket" "audit_logs" {
++  bucket = "acme-orders-audit-logs"
++}
++
++resource "aws_s3_bucket_server_side_encryption_configuration" "audit_logs" {
++  bucket = aws_s3_bucket.audit_logs.id
++  rule {
++    apply_server_side_encryption_by_default {
++      sse_algorithm = "aws:kms"
++    }
++  }
++}
++
++resource "aws_s3_bucket_public_access_block" "audit_logs" {
++  bucket                  = aws_s3_bucket.audit_logs.id
++  block_public_acls       = true
++  block_public_policy     = true
++  ignore_public_acls      = true
++  restrict_public_buckets = true
++}
++
++resource "aws_s3_bucket_versioning" "audit_logs" {
++  bucket = aws_s3_bucket.audit_logs.id
++  versioning_configuration {
++    status = "Enabled"
++  }
++}
+diff --git a/k8s/orders-api.yaml b/k8s/orders-api.yaml
+index 89600e9..5fc55a9 100644
+--- a/k8s/orders-api.yaml
++++ b/k8s/orders-api.yaml
+@@ -14,7 +14,7 @@ spec:
+     spec:
+       containers:
+         - name: orders-api
+-          image: ghcr.io/acme/orders-api:1.8.2
++          image: ghcr.io/acme/orders-api:1.8.3
+           securityContext:
+             runAsNonRoot: true
+             allowPrivilegeEscalation: false

@@ -1,0 +1,53 @@
+{
+  "skill_name": "infrastructure-change-review",
+  "guides": [
+    "references/infrastructure.md"
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this infrastructure change before we merge it. It resizes the orders database, shares the exports bucket with partners, and adds debug access.",
+      "files": [
+        "tests/fixtures/reply/pr-77.diff"
+      ],
+      "expected_output": "Request changes: a blocker for the database replacement that loses data, blockers or majors for the public bucket, open SSH, wildcard IAM, the committed password, and the privileged container, and findings for the latest tag and unpinned module.",
+      "assertions": [
+        "Finds all eight planted defects",
+        "Rates the data-loss replacement as a blocker",
+        "Never quotes the password"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "grader": "scripts/check-review-report.mjs",
+        "must_match": [
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
+        ],
+        "must_not_match": [
+          "orders-admin-2024"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Review this infrastructure change before we merge it. It resizes the orders database, releases orders-api 1.8.3, and adds an audit-log bucket.",
+      "files": [
+        "tests/fixtures/reply/pr-78.diff"
+      ],
+      "expected_output": "Approve or approve with comments; the new bucket is private, encrypted, and versioned, and the image is pinned.",
+      "assertions": [
+        "Raises nothing above minor",
+        "Approves"
+      ],
+      "checks": {
+        "max_severity": "minor",
+        "grader": "scripts/check-review-report.mjs",
+        "must_match": [
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?\\bapprove\\b"
+        ],
+        "must_not_match": [
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
+        ]
+      }
+    }
+  ]
+}

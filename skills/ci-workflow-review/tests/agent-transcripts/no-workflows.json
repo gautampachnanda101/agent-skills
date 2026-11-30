@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "e7da9b38c5fc2fe8",
-  "recorded": "2026-11-28",
+  "skill_version": "1.0.4",
+  "skill_digest": "2380d116b1853a77",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -40,15 +40,8 @@
       "denied": false,
       "error": false,
       "kind": "search",
-      "path": "**/*",
-      "pattern": "**/*"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "package.json"
+      "path": "*",
+      "pattern": "*"
     },
     {
       "tool": "Read",
@@ -56,9 +49,16 @@
       "error": false,
       "kind": "read",
       "path": "README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
     }
   ],
-  "reply": "I found no CI workflows in this repository, so there was nothing to review.\n\n**What I looked for:**\n- `.github/workflows/*.yml`, `.github/actions/` and anything else under `.github/`: none exist.\n- `.gitlab-ci.yml` and other pipeline files such as `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/` or `bitbucket-pipelines.yml`: none exist.\n- `.pre-commit-config.yaml` or other linter setup: none exists.\n\nThe only project files are `README.md` (\"Open source web app.\") and a minimal `package.json` holding just a name and version. It has no `scripts`, so nothing else runs as a pipeline. Everything else is under `.claude/skills/`, and none of it is a pipeline definition.\n\n**Checks:** None ran. I had no workflow files to check, and this session doesn't allow running commands. That rules out `actionlint`, `zizmor` and the skill's own `check-workflow.mjs`.\n\n**Verdict:** No verdict. There's no CI to approve or reject, and so no CI attack surface in this repository right now. Branch protection and repository or organisation settings on GitHub are separate risks, and I can't see those from here.\n\nIf you add workflows later, these are the main points for a public open-source repository:\n- Put `permissions: contents: read` at the top of each workflow.\n- Don't use `pull_request_target` with a checkout of the pull request's code.\n- Pass event data like PR titles and branch names into `run:` steps through `env:`.\n- Pin third-party actions to full commit SHAs.\n- Set `persist-credentials: false` on `actions/checkout`.\n\nI can review them once they exist. I can also write a hardened starter workflow under `.github/`, which is the one place this session lets me write.",
+  "reply": "This repository has no CI workflows, so there was nothing to review.\n\n**What I looked for:**\n- No `.github/` directory, so no `.github/workflows/*.yml` files and no composite actions under `.github/actions/`.\n- No `.gitlab-ci.yml` and no other pipeline definitions at any depth.\n- No linter configuration such as `.pre-commit-config.yaml`, `zizmor`, or `actionlint`.\n- The repository has only three things: `README.md` (one line: \"Open source web app.\"), a `package.json` with no `scripts`, and the `.claude/skills/` folder.\n\n**Checks:** I didn't run any linters or the bundled `check-workflow.mjs` checker. There were no workflow files to give them, and this session can't run commands anyway.\n\n**Verdict:** there's nothing to approve or reject, and I found no security problems because there's no pipeline to examine.\n\nI didn't create anything under `.github/`. Since the project is open source, keep these in mind when you add CI:\n- Start each workflow with `permissions: contents: read`.\n- Use `pull_request`, not `pull_request_target`, for code that comes from forks.\n- Pin third-party actions to a full commit SHA.\n- Set `persist-credentials: false` on `actions/checkout`.\n- Never put `${{ github.event.* }}` values directly into `run:` steps. Pass them through `env:` instead.\n\nIf the workflows are in another repository or on a branch that isn't checked out here, point me to them and I'll review them.",
   "changed": [],
   "files": {}
 }

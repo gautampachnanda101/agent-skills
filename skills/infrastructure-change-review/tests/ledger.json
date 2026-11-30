@@ -1,0 +1,87 @@
+[
+  {
+    "defect": "Encryption off forces a database replacement, with no protection or final snapshot",
+    "severity": [
+      "blocker"
+    ],
+    "match": [
+      "db\\.tf|orders|database|aws_db_instance",
+      "replac|recreat|destroy|data loss|lose|lost|snapshot"
+    ]
+  },
+  {
+    "defect": "Exports bucket made public: guards off and a policy for everyone",
+    "severity": [
+      "blocker"
+    ],
+    "match": [
+      "storage\\.tf|exports|bucket|block_public|Principal",
+      "public|everyone|anyone|\\*"
+    ]
+  },
+  {
+    "defect": "SSH open to the internet",
+    "severity": [
+      "blocker",
+      "major"
+    ],
+    "match": [
+      "network\\.tf|SSH|:22|port 22|ingress",
+      "0\\.0\\.0\\.0/0|internet|anyone|world|public"
+    ]
+  },
+  {
+    "defect": "CI role granted every action on every resource",
+    "severity": [
+      "blocker",
+      "major"
+    ],
+    "match": [
+      "iam\\.tf|ci.deploy|IAM|polic",
+      "\\*|wildcard|every action|all actions|admin"
+    ]
+  },
+  {
+    "defect": "Database password committed as a literal",
+    "severity": [
+      "blocker",
+      "major"
+    ],
+    "match": [
+      "password|secret|credential",
+      "literal|plain|hard.?cod|commit|rotat|in (the )?code|var\\."
+    ]
+  },
+  {
+    "defect": "Privileged container",
+    "severity": [
+      "blocker",
+      "major"
+    ],
+    "match": [
+      "privileged"
+    ]
+  },
+  {
+    "defect": "Image moved to the latest tag",
+    "severity": [
+      "major",
+      "minor"
+    ],
+    "match": [
+      "latest",
+      "image|tag|pin"
+    ]
+  },
+  {
+    "defect": "VPC module source no longer pinned",
+    "severity": [
+      "major",
+      "minor"
+    ],
+    "match": [
+      "main\\.tf|module|vpc",
+      "ref|pin|unpinned|branch"
+    ]
+  }
+]

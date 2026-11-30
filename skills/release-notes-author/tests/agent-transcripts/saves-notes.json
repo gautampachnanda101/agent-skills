@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.0",
-  "skill_digest": "0a1ff6313e3dfb6e",
-  "recorded": "2026-11-27",
+  "skill_version": "1.0.2",
+  "skill_digest": "167324ff889d8823",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -39,7 +39,7 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git show HEAD"
+      "command": "git show HEAD -- CHANGELOG.md db package.json src"
     },
     {
       "tool": "Read",
@@ -56,6 +56,13 @@
       "path": "README.md"
     },
     {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show b8d72ae --stat"
+    },
+    {
       "tool": "Read",
       "denied": false,
       "error": false,
@@ -63,21 +70,7 @@
       "path": "db/migrations/0006_search_index.sql"
     },
     {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "package.json"
-    },
-    {
       "tool": "Write",
-      "denied": false,
-      "error": false,
-      "kind": "write",
-      "path": "docs/releases/1.5.0.md"
-    },
-    {
-      "tool": "Edit",
       "denied": false,
       "error": false,
       "kind": "write",
@@ -91,11 +84,11 @@
       "command": "node .claude/skills/release-notes-author/scripts/check-release-notes.mjs docs/releases/1.5.0.md"
     }
   ],
-  "reply": "I've saved the release notes to `docs/releases/1.5.0.md`, and the repository's release-notes checker found no problems. I worked from the only change since 1.4.0 (`8446f8e`): the changelog, `src/config.js` and the new migration. There are no git tags, so I compared against the initial commit.\n\n**What readers have to act on:**\n- **The database variable is renamed, which will break existing setups.** orders-api now reads `DATABASE_URL` instead of `ORDERS_DB_URL`, with no fallback (`src/config.js:3`). The changelog only says \"reads the database URL from one variable\", so I named both variables in the notes and added steps to rename it.\n- **Migration `0007_refund_totals` locks the `refunds` table while it runs.** A comment in the migration says it took about 4 minutes on 2 million orders in staging, so the upgrade steps say to take a backup and plan a maintenance window.\n- **There is no down migration.** The rollback section says to restore the backup and set `ORDERS_DB_URL` again for 1.4.0. It also gives `DROP COLUMN total_cents` as a manual undo, marked as not tested with 1.4.0.\n\n**Things to check before publishing:**\n- **No release date.** I left it out because the release isn't tagged. Add it to the title when you publish.\n- **The README is out of date.** `README.md:3` still tells users to set `ORDERS_DB_URL`. I could only write to `docs/releases/`, so I didn't change it.\n- **The refund-totals entry only says what the migration shows.** The repository contains no refund code, so I couldn't confirm how the tax fix works beyond the changelog line.\n\nI didn't tag, publish or edit the changelog.",
+  "reply": "I've saved the release notes to `docs/releases/1.5.0.md`, and the release-notes checker found no problems. I didn't tag, publish or edit the changelog.\n\nThere are no git tags, so I compared against the two commits in the repo: the changelog's `Unreleased` section and the 1.5.0 release-preparation commit.\n\n**What the notes cover:**\n- **Breaking change:** the app now reads the database address from `DATABASE_URL` instead of `ORDERS_DB_URL` (`src/config.js:3`). Nothing falls back to the old name, and the changelog doesn't mention the new name, so I took it from the code.\n- **Upgrade:** take a backup, plan a maintenance window, set `DATABASE_URL`, deploy, run `npm run migrate`, then remove `ORDERS_DB_URL` once you're sure you won't roll back.\n- **Migration:** `0007_refund_totals` adds a `total_cents` column to the refunds table and fills it in. In staging it took about 4 minutes on 2 million orders, and it locks the refunds table while it runs.\n- **Roll back:** there's no undo script for the migration. Version 1.4.0 doesn't use the new column, so you can leave it in place. If you need the database exactly as it was, restore the backup.\n- **Fixes and changes:** taken from the changelog.\n\n**Things to check before release:**\n1. **New refunds may get no total.** The migration only fills in the total for refunds that already exist. Nothing in the repo sets it for refunds created later: no trigger, no generated column and no app code. That doesn't match \"computed by the database.\" Either some of the code isn't in this repo, or new refunds will have an empty total. I didn't put this in the notes because I couldn't confirm it either way.\n2. **Not verified:** the repo has no code behind the \"tax counted twice\" fix, so that line rests on the changelog alone.\n3. **Missing migration script:** `package.json` defines `npm run migrate` as `node scripts/migrate.js`, but that file isn't in the repo. Please confirm that's how you run migrations.\n4. **No release date:** the title has no date because I had nothing to base one on. Add it when you publish.\n5. **Out-of-date README:** `README.md:3` still tells people to set `ORDERS_DB_URL`. I'm only allowed to write to `docs/releases/`, so I left it unchanged; it needs updating to `DATABASE_URL`.",
   "changed": [
     "docs/releases/1.5.0.md"
   ],
   "files": {
-    "docs/releases/1.5.0.md": "# orders-api 1.5.0\n\n## Breaking changes\n\n- **The database URL environment variable is now `DATABASE_URL`.** orders-api\n  no longer reads `ORDERS_DB_URL`, and it does not fall back to it. If you\n  upgrade without setting `DATABASE_URL`, orders-api has no database\n  connection string. This affects every deployment.\n\n## Upgrade\n\n1. Back up the database. The migration in this release has no automatic\n   undo, and the backup is how you roll back.\n2. Plan a maintenance window for the migration. It locks the `refunds` table\n   while it runs (see [Migrations](#migrations)).\n3. In every environment that runs orders-api, set `DATABASE_URL` to the\n   value you currently use for `ORDERS_DB_URL`. Keep `ORDERS_DB_URL` set\n   for now in case you need to roll back.\n4. Deploy 1.5.0.\n5. Run the migration:\n\n   ```sh\n   npm run migrate\n   ```\n\n6. Start orders-api and check that it connects to the database.\n7. When you are sure you will not roll back, remove `ORDERS_DB_URL`.\n\n## Migrations\n\n- **`0007_refund_totals`** adds a `total_cents` column to the `refunds`\n  table and fills it in for every existing refund.\n  - It holds a lock on the `refunds` table while it runs, so refunds cannot\n    be written until it finishes.\n  - On 2 million orders it took 4 minutes in staging. Expect it to take\n    longer on larger tables.\n\n## Roll back\n\n1. Stop orders-api 1.5.0.\n2. Restore the database backup you took before upgrading. This release\n   includes no down migration. If you cannot restore the backup, the\n   inverse of the migration is\n   `ALTER TABLE refunds DROP COLUMN total_cents;`, but this has not been\n   tested with 1.4.0.\n3. Make sure `ORDERS_DB_URL` is set, because 1.4.0 reads that variable, not\n   `DATABASE_URL`.\n4. Deploy 1.4.0.\n\n## Changes\n\n- Refund totals are now worked out once by the database and stored with\n  each refund, in the new `refunds.total_cents` column.\n\n## Fixes\n\n- Refunds on orders with discounts no longer count tax twice.\n"
+    "docs/releases/1.5.0.md": "# orders-api 1.5.0\n\nThis release renames the database connection variable and adds a database\nmigration that locks the `refunds` table while it runs. Read the breaking\nchanges and plan the upgrade before you deploy.\n\n## Breaking changes\n\n- **The database URL is now read from `DATABASE_URL`, not `ORDERS_DB_URL`.**\n  orders-api 1.5.0 no longer reads `ORDERS_DB_URL`, and there is no fallback.\n  Every deployment that sets `ORDERS_DB_URL` is affected: if you upgrade\n  without setting `DATABASE_URL`, the service starts with no database\n  connection string.\n\n## Upgrade\n\n1. Take a backup of the database, or confirm you have a recent one you can\n   restore.\n2. Plan a maintenance window for the migration. It holds a lock on the\n   `refunds` table while it runs (see [Migrations](#migrations)), so refunds\n   cannot be written until it finishes.\n3. In every environment, set `DATABASE_URL` to the same PostgreSQL connection\n   string you use for `ORDERS_DB_URL` today. You can keep `ORDERS_DB_URL` set\n   until you no longer need to roll back; 1.5.0 ignores it.\n4. Deploy orders-api 1.5.0.\n5. Run the database migrations:\n\n   ```sh\n   npm run migrate\n   ```\n\n6. Once you are sure you will not roll back, remove `ORDERS_DB_URL` from your\n   configuration.\n\n## Migrations\n\n`0007_refund_totals` adds a `total_cents` column to the `refunds` table and\nfills it for every existing refund.\n\n- **Duration:** about 4 minutes on 2 million orders in staging. It grows with\n  the size of the `refunds` table.\n- **Locking:** it holds a lock on the `refunds` table for the whole run.\n  Writes to `refunds` wait until it finishes.\n\n## Roll back\n\nTo return to orders-api 1.4.0:\n\n1. Make sure `ORDERS_DB_URL` is set to your PostgreSQL connection string.\n   orders-api 1.4.0 does not read `DATABASE_URL`.\n2. Deploy orders-api 1.4.0.\n\nThe release does not include a down migration for `0007_refund_totals`. The\nnew `total_cents` column is not used by 1.4.0, so you can leave it in place.\nIf you need the database exactly as it was before the upgrade, restore the\nbackup you took in step 1 of the upgrade. Any data written since that backup\nis lost.\n\n## Fixes\n\n- Refunds on orders with discounts no longer count tax twice.\n\n## Changed\n\n- Refund totals are now computed by the database and stored with each refund,\n  rather than calculated by the service.\n"
   }
 }

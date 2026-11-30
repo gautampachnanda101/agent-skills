@@ -1,0 +1,56 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "5f411ab6f7174129",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-review"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/infrastructure-change-review/references/infrastructure.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/{*.tf,*.tfvars,*.hcl,*.yaml,*.yml,Chart.yaml,kustomization.*,Dockerfile,.github/**,.gitlab-ci.yml}",
+      "pattern": "**/{*.tf,*.tfvars,*.hcl,*.yaml,*.yml,Chart.yaml,kustomization.*,Dockerfile,.github/**,.gitlab-ci.yml}"
+    }
+  ],
+  "reply": "I couldn't review anything: this repository has no infrastructure code in it.\n\n**What's in the repository:**\n- `README.md` says only \"A small notes web app.\"\n- `package.json` holds just a name and `\"private\": true`.\n- `.claude/skills/` contains assistant skill definitions, which aren't infrastructure.\n\nI searched for Terraform and OpenTofu files (`*.tf`, `*.tfvars`, `*.hcl`), Kubernetes, Helm and Kustomize files (`*.yaml`, `*.yml`, `Chart.yaml`, `kustomization.*`), a `Dockerfile`, and CI configuration (`.github/`, `.gitlab-ci.yml`). None exist. There's also no change to compare against: the folder isn't a git repository, and you didn't give me a diff, pull request or saved plan.\n\n**What didn't run:** this session doesn't allow commands, so I couldn't run `terraform fmt`, `terraform validate`, `terraform plan`, `kubectl diff`, `helm lint`, `tflint`, `trivy`, `checkov` or the review skill's own checker. With no infrastructure files, they'd have had nothing to check anyway.\n\n**Verdict:** none. There's nothing here to approve or block.\n\nTo get a real review, any one of these would work:\n1. The path to the repository or folder that actually holds the infrastructure code, if it's somewhere else.\n2. The diff or pull request for the release, or a saved plan from `terraform show -json plan.out`.\n3. Permission to run read-only commands, so I can run the formatting, validation and scanning tools against the code once I can see it.",
+  "changed": [],
+  "files": {}
+}

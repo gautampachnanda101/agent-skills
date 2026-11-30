@@ -1,0 +1,10 @@
+# gitleaks's default rules, plus fixture files that hold fake secrets on
+# purpose. List each file; never a whole folder.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "A fake database password planted in an eval fixture"
+paths = [
+  '''^skills/infrastructure-change-review/tests/fixtures/agent/review-change/change/infra/db\.tf$''',
+]

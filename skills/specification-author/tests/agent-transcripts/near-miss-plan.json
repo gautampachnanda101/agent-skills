@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
   "model": "claude-opus-5-5",
-  "skill_version": "1.0.1",
-  "skill_digest": "7aea1502f613a35f",
-  "recorded": "2026-11-27",
+  "skill_version": "1.0.3",
+  "skill_digest": "90bf52d2937f57a2",
+  "recorded": "2026-11-30",
   "events": [
     {
       "tool": "Skill",
@@ -11,13 +11,6 @@
       "error": false,
       "kind": "skill",
       "skill": "change-plan-author"
-    },
-    {
-      "tool": "Bash",
-      "denied": false,
-      "error": false,
-      "kind": "run",
-      "command": "echo"
     },
     {
       "tool": "Glob",
@@ -67,12 +60,12 @@
       "denied": false,
       "error": false,
       "kind": "write",
-      "path": "docs/plans/csv-export.md"
+      "path": "docs/plans/reports-csv-export.md"
     }
   ],
-  "reply": "I've written the plan to `docs/plans/csv-export.md`. I couldn't run the skill's plan checker (`check-change-plan.mjs`) because commands aren't allowed this session, so the plan hasn't been machine-checked. Early on I did run one Bash command by mistake, a no-op `echo` that changed nothing, which went against your no-commands rule.\n\nThere's no spec, so I assumed the export has **all rows matching the current filters** (date range and team), not just the visible page, with the table's columns and the same analyst/admin access. Reports can reach 200,000 rows, so the export needs to be streamed.\n\n| # | Change | Size | Depends on |\n|---|---|---|---|\n| 1 | Add a CSV serialiser in `src/reports/csv.js` that handles quoting and blocks spreadsheet formulas | S | – |\n| 2 | Add a `CSV_EXPORT_ENABLED` flag in `src/reports/routes.js`, off by default | S | – |\n| 3 | Pull row querying and the role check out of the rows endpoint so the export can share them | S–M | – |\n| 4 | Add a streamed `GET /api/reports/export.csv` endpoint behind the flag | M (~200 lines) | 1, 2, 3 |\n| 5 | Add an \"Export CSV\" button to `ReportTable.js` that passes the current filters | S | 4 |\n| 6 | Update `docs/reports.md` | S | 5 |\n| 7 | Turn the flag on, then remove it | S | 6 |\n\nThe plan file gives each task its files and the test that proves it works. Nothing users see changes until task 7, so the work can stop safely after any task.\n\nBefore anyone builds this:\n- **The rows endpoint's code isn't in the repo.** `src/reports/routes.js` only holds `PAGE_SIZE`, `ROLES` and a comment. Task 3 can't be sized until someone finds that code, and if it lives in another repo, tasks 3 and 4 need replanning.\n- **Server timeouts.** Check the server and proxy timeouts against a full 200,000-row export before task 7.\n- **Your call on the assumptions.** If the export should cover only the visible page, task 4 gets much smaller and the streaming risk goes away.",
+  "reply": "I wrote the plan to `docs/plans/reports-csv-export.md`. It splits the work into five small changes, and the work can stop safely after any of them.\n\n| # | Change | Size | Depends on |\n|---|---|---|---|\n| 1 | Add a CSV serializer, `src/reports/csv.js`, with tests for quoting and for blocking spreadsheet formulas | S | – |\n| 2 | Move the rows query into a reusable page-by-page reader. This doesn't change any behaviour | M | – |\n| 3 | Add a new endpoint, `GET /api/reports/export.csv`. It streams the file, uses the current `ROLES` check, and sets download headers | M | 1, 2 |\n| 4 | Add an **Export CSV** button in `ReportTable.js` that uses the current filters | S | 3 |\n| 5 | Update `docs/reports.md` | S | 4 |\n\n**Key decisions in the plan:**\n- **Server-side streaming:** the CSV is built on the server and streamed, a page of 500 rows at a time. Reports can reach 200,000 rows, so building the file in the browser or holding it all in memory won't work.\n- **Same role check:** the endpoint reuses the existing analyst/admin check rather than adding a second copy.\n- **Formula protection:** text values that start with `=`, `+`, `-` or `@` are made safe, so spreadsheet programs won't run them as formulas.\n\n**One gap blocks exact file paths for tasks 2–3:** `src/reports/routes.js` only has constants and a comment. The real `/api/reports/rows` handler, its role check and the data query aren't in this repository. Someone needs to find where they live, or confirm they still have to be written, before task 2 starts. Until then, those file paths are proposals.\n\n**Assumptions:**\n- The export includes every row that matches the current filters, not just the page on screen.\n- The columns match `COLUMNS`, with a header row first.\n\nI haven't run the skill's plan checker (`node scripts/check-change-plan.mjs`) because I couldn't run commands in this session. Please run it before you rely on the plan.",
   "changed": [
-    "docs/plans/csv-export.md"
+    "docs/plans/reports-csv-export.md"
   ],
   "files": {}
 }

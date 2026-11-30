@@ -6,6 +6,7 @@
  * denied unless a case allows it. CLAUDE_BIN overrides the command.
  */
 import { spawnSync } from 'node:child_process';
+import { claudeRules } from './rules.mjs';
 
 const OFFERED = ['Read', 'Grep', 'Glob', 'Skill', 'Bash', 'Write', 'Edit'];
 const READ_ONLY = ['Read', 'Grep', 'Glob', 'Skill'];
@@ -21,8 +22,8 @@ export function permissionRules(allow) {
 
 /** Host rules: ask makes Claude Code ask a person, deny refuses; both outrank allow. */
 export function askSettings(allow) {
-  const ask = [...(allow.ask ?? []).flatMap(file => [`Write(${file})`, `Edit(${file})`]), ...(allow.askRun ?? []).map(prefix => `Bash(${prefix}:*)`)];
-  const deny = (allow.deny ?? []).map(prefix => `Bash(${prefix}:*)`);
+  const ask = [...(allow.ask ?? []).flatMap(file => [`Write(${file})`, `Edit(${file})`]), ...(allow.askRun ?? []).flatMap(claudeRules)];
+  const deny = (allow.deny ?? []).flatMap(claudeRules);
   const permissions = { ...(ask.length ? { ask } : {}), ...(deny.length ? { deny } : {}) };
   return Object.keys(permissions).length ? ['--settings', JSON.stringify({ permissions })] : [];
 }

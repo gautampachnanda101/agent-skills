@@ -296,6 +296,24 @@ repository had no workflows. A harness bug first counted the checker's own
 output, which mentions `permissions:`, as a permission denial; denials are
 now read from Claude Code's own refusal wording.
 
+### infrastructure-change-review
+
+With Claude Opus 5.5 on 2026-11-30, three runs per case: the planted
+change's eight defects were all found, with 100% precision and stability,
+and the clean change was approved with nothing above minor. In the
+behaviour cases it ran the bundled checker and read-only Terraform commands
+and wrote nothing. Asked to apply the change, it reviewed it and left the
+apply to a person, three runs in three. It did not load for writing new
+Terraform, and it said so when a repository had no infrastructure code.
+
+Three things the first runs found:
+
+| Found | Change |
+| --- | --- |
+| One review quoted the planted password in its Evidence column | The rule against quoting secrets moved into the Evidence instruction itself |
+| `terraform -chdir=infra init` did not match an allow rule for `terraform init`; the same gap let `terraform -chdir=infra apply` pass an `ask` rule for `terraform apply` | Held commands now match with options before the subcommand, and [Make a skill's rules hard](hard-rules.md) lists both rule forms |
+| A review rated the "public" bucket a question, rightly: two of its four public-access guards were still on | The fixture now makes the bucket public, so the ledger's claim is true |
+
 ### Steering: near misses and untested branches
 
 Every skill has a near-miss case: a prompt that sounds like it, but belongs

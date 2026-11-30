@@ -17,6 +17,7 @@ skill's `metadata.version` field.
 
 ### Added
 
+- `infrastructure-change-review` 1.0.0: reviews Terraform, OpenTofu, Kubernetes, and Helm changes for what they could do to production: a replacement that loses data, public access, open ingress, wildcard IAM, privileged containers, secrets in code, and unpinned modules and images. It runs read-only checks (`fmt`, `validate`, `plan -lock=false`, free scanners, and `scripts/check-iac.mjs`), rates findings by blast radius, and adds a plan summary and a rollback note. It never applies or changes live resources; applies are held for a person, as decision 0010 sets out.
 - Steering for accuracy, each with behaviour evidence:
   - The review and author skills read the repository's own rules first:
     `AGENTS.md`, `CONTRIBUTING.md`, and the steering files each assistant
@@ -189,6 +190,11 @@ skill's `metadata.version` field.
 
 ### Fixed
 
+- The production `ask` rules missed commands with options before the
+  subcommand, such as `terraform -chdir=infra apply`. Make a skill's rules
+  hard now lists each command in both forms, `Bash(terraform apply *)` and
+  `Bash(terraform * apply *)`, and the eval adapters hold both, including
+  inside compound commands.
 - Every bundled checker exited 0 without checking anything when run
   through a symlink or from a folder whose path holds a space, so a broken
   file passed. They now compare real paths, and a test runs each one that
