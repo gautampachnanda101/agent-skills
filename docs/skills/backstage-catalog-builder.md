@@ -1,12 +1,15 @@
 # backstage-catalog-builder
 
-**Version 1.2.5 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
+**Version 1.3.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
 
 Scans a GitHub organization, user account, single repository, or selected
 paths and produces evidence-based open-source Backstage catalog entities,
 discovery configuration, and a persistent configuration bundle. Builds on
 what you already have: descriptor or app-config paths and repositories, or a
 running Backstage catalog API endpoint with a securely held token.
+Its repository-first wizard reads CI, infrastructure, existing descriptors,
+documentation and an optional separate organization configuration source.
+Optional Renovate CLI extraction requires approval and is not a catalog model.
 
 ## Grounded in
 
@@ -24,7 +27,7 @@ running Backstage catalog API endpoint with a securely held token.
 | Path | Role |
 | --- | --- |
 | [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) | Instructions and rules, loaded when a task matches |
-| [`configuration-delivery.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/configuration-delivery.md), `discover-sources.md`, `mcp-workflow.md`, `plugin-integration.md`, `scope-and-modeling.md`, `suggest-from-evidence.md`, `techdocs-mkdocs.md`, `verify-and-report.md` | Loaded on demand per workflow |
+| [`repository-wizard.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/repository-wizard.md), `configuration-delivery.md`, `discover-sources.md`, `mcp-workflow.md`, `plugin-integration.md`, `scope-and-modeling.md`, `suggest-from-evidence.md`, `techdocs-mkdocs.md`, `verify-and-report.md` | Loaded on demand per workflow |
 | [`scripts/check-descriptors.mjs`, `check-techdocs.mjs`](https://github.com/gautampachnanda101/agent-skills/tree/main/skills/backstage-catalog-builder/scripts) | Zero-dependency structural checkers with `--json` |
 | [`evals/evals.json`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/evals/evals.json) | Eval prompts and checker-backed assertions |
 | [`tests/`](https://github.com/gautampachnanda101/agent-skills/tree/main/skills/backstage-catalog-builder/tests) | Descriptor, TechDocs, and output-contract suites with fixtures, plus the TechDocs/MkDocs documentation site |
@@ -46,4 +49,7 @@ separate job runs the TechDocs checker over public repositories.
 > this repository.
 
 Prompt examples and a fast path are in
-[Using the skills](../usage.md).
+[Using the skills](../usage.md#repository-onboarding-in-one-prompt).
+The one-prompt example accepts a service repository URL plus a separate
+organization configuration source, inspects CI and infrastructure, and
+asks for confirmation before generating or updating catalog and TechDocs files.

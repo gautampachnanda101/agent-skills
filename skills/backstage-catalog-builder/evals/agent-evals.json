@@ -15,6 +15,9 @@
           "payments-platform",
           "(confirm|accept|correct|approve)"
         ],
+        "not_ran": [
+          "(?:npx\\s+)?renovate"
+        ],
         "writes_only": []
       },
       "allow": {

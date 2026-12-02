@@ -50,7 +50,7 @@ active, which loosens permissions rather than tightening them.
 
 | Skill | Rule | Enforce it with |
 | --- | --- | --- |
-| `backstage-catalog-builder` | Write descriptors only after confirmation | An ask rule for `**/catalog-info.yaml` and `**/mkdocs.yml` |
+| `backstage-catalog-builder` | Write descriptors and documentation only after confirmation | Ask before edits, including custom descriptor names, `**/catalog-info.yaml`, `**/mkdocs.yml`, `**/mkdocs.yaml`, and documentation pages |
 | `backstage-catalog-builder` | Register in a catalog only with approval | An ask rule for the commands or tools that call the catalog API |
 | `backstage-catalog-builder` | Valid descriptors and TechDocs sites | `check-descriptors.mjs` and `check-techdocs.mjs` in pre-commit or CI |
 | `documentation-author` | No placeholders, vague link text, or bare URLs | `check-page.mjs` in pre-commit |
@@ -81,7 +81,9 @@ and deny rules outrank both:
       "Write(**/catalog-info.yaml)",
       "Edit(**/catalog-info.yaml)",
       "Write(**/mkdocs.yml)",
-      "Edit(**/mkdocs.yml)"
+      "Edit(**/mkdocs.yml)",
+      "Write(**/mkdocs.yaml)",
+      "Edit(**/mkdocs.yaml)"
     ],
     "deny": [
       "Bash(git push *)",
@@ -93,7 +95,9 @@ and deny rules outrank both:
 ```
 
 This is the rule the behaviour evals use for the case
-`owner-evidence-host-gate`.
+`owner-evidence-host-gate` for `catalog-info.yaml`. These patterns alone do
+not cover custom descriptor names, documentation pages or tool execution:
+retain the host's general edit and command approval for those operations.
 
 **OpenCode**, in `opencode.json`:
 

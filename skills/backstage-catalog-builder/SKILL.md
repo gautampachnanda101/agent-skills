@@ -1,11 +1,11 @@
 ---
 name: backstage-catalog-builder
-description: Scan GitHub organizations, user accounts, or repositories and create or update evidence-based open-source Backstage catalog entities, catalog-info.yaml descriptors, locations, discovery providers, and app configuration, building on existing entity configuration. Also generates MkDocs TechDocs documentation. Not for writing general documentation pages or decision records; use documentation-author or decision-record-author for those. Use for Backstage onboarding, software-catalog modeling, checking or validating an existing catalog-info.yaml, mkdocs.yml, or other entity descriptor, ingestion validation, plugin wiring, or documentation generation.
+description: Discover a repository and its organization's existing Backstage configuration, then propose and create or update evidence-based catalog descriptors and MkDocs TechDocs. Use for a repository onboarding wizard, catalog-info.yaml or mkdocs.yml validation, CI and infrastructure discovery, catalog ingestion, or app configuration. Not for general documentation pages or decision records; use documentation-author or decision-record-author.
 license: Apache-2.0
 compatibility: Host assistant with file-read, Git or Bash tools, and network access for GitHub discovery, the Backstage plugin directory, MCP or catalog APIs. Node.js 20+ is required for the bundled structural checkers; a Python mkdocs install or a running Backstage instance is optional for deeper validation.
 metadata:
   author: gautampachnanda101
-  version: "1.2.5"
+  version: "1.3.0"
 ---
 
 # Backstage catalog builder
@@ -28,6 +28,7 @@ assistant's file or resource tools; a link alone is not auto-resolved.
 
 | Workflow | Load |
 | --- | --- |
+| Repository-first onboarding wizard, organization configuration discovery, or optional Renovate extraction | [repository-wizard.md](./repository-wizard.md) |
 | Assembling the configuration bundle, file/URL location modes, or app-config changes | [configuration-delivery.md](./configuration-delivery.md) |
 | Inspecting or registering through a Backstage MCP connection | [mcp-workflow.md](./mcp-workflow.md) |
 | Evaluating, installing, or wiring any plugin or capability | [plugin-integration.md](./plugin-integration.md) |
@@ -72,6 +73,12 @@ suggestions to accept or correct, then questions with no evidence. A
 suggestion is not a decision: write nothing the user has not confirmed. A
 test-only or placeholder owner, such as `group:default/catalog-test`, is a
 suggestion to replace, not a value to keep.
+
+For a repository URL or local checkout, start with
+[repository-wizard.md](./repository-wizard.md): discover the target's existing
+files and any explicitly supplied organization configuration before asking
+for information. A repository supplied as the organization configuration is
+not automatically the target repository or a Backstage app.
 
 1. Ask the user for the repository path if it is not already clear. In the same
    batch, ask what existing Backstage entity configuration they can already

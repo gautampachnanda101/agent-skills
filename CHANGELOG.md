@@ -4,6 +4,27 @@ All notable changes to this repository's skills are documented here. Skill
 versions follow [Semantic Versioning](https://semver.org/) through each
 skill's `metadata.version` field.
 
+## [Unreleased]
+
+### Added
+
+- A dependency-free local npm installer for checked-out skills and their
+  bundled guides and templates. It supports explicit destinations, one or
+  all skills, protected installs and deliberate updates without network
+  access. The package is private and is not published to npm.
+- Black-box package tests exercise installation, updates, rejected inputs,
+  and the checkers shipped inside the installed Backstage skill.
+
+### Changed
+
+- `backstage-catalog-builder` 1.3.0 adds a repository-first onboarding wizard
+  for IDE and CLI assistants. It distinguishes a service repository from
+  an organization configuration source, inspects CI and infrastructure,
+  preserves existing catalog and MkDocs files, and proposes evidence-backed
+  changes before writing. Optional Renovate CLI extraction requires approval.
+- Installation and usage docs include the local npx command and a one-prompt
+  onboarding example with separate target and organization configuration.
+
 ## [2.0.0] - 2026-11-27
 
 ### Changed

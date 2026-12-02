@@ -68,6 +68,16 @@ claude plugin marketplace add gautampachnanda101/agent-skills
 claude plugin install agent-skills@gautampachnanda101-agent-skills
 ```
 
+For a Node.js-based local installation from this checkout, without Make:
+
+```sh
+npx --offline --no-install agent-skills-local --dest .agents/skills --skill backstage-catalog-builder
+```
+
+The command uses the skills and their bundled templates in the current
+checkout; it does not fetch updates. Alternatives, including the third-party
+`npx skills` installer, are described in the installation guide.
+
 Every destination, project-local paths, `make update`, and per-assistant
 notes: [Installing the skills](https://gautampachnanda101.github.io/agent-skills/installation/).
 
@@ -75,11 +85,15 @@ notes: [Installing the skills](https://gautampachnanda101.github.io/agent-skills
 
 Open a repository and ask for a skill by name. For example: *"Use the
 backstage-catalog-builder skill to create a Backstage catalog for this
-repository."* or *"Review this pull request using the peer-code-review
+repository, using our existing Backstage configuration repository."* or
+*"Review this pull request using the peer-code-review
 skill."*
 
 Prompts for every skill, an account-wide catalog run, and a fast path that
 skips the interactive questions: [Using the skills](https://gautampachnanda101.github.io/agent-skills/usage/).
+For repository-first Backstage onboarding, use the
+[one-prompt example](https://gautampachnanda101.github.io/agent-skills/usage/#repository-onboarding-in-one-prompt)
+with a target service URL and an organization configuration repository.
 
 ## Documentation
 

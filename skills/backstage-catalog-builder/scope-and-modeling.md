@@ -102,6 +102,9 @@ with absence.
   workflow definitions and observed runs, coverage reports, lint configuration,
   documentation/ADR presence, ownership completeness, API-contract presence and
   existing quality/security report artifacts.
+- When dependency discovery is useful, follow the optional, approval-gated
+  Renovate extraction in [repository-wizard.md](./repository-wizard.md).
+  Check every suggested relationship against source and catalog conventions.
 - Keep facts separate from assessments: tests existing does not mean tests pass,
   a security workflow does not mean no vulnerabilities, and a coverage file's
   presence is not a coverage percentage. Record provenance and unavailable data.

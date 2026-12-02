@@ -1,13 +1,14 @@
 # Installing the skills
 
-Clone or download the repository first. The directories under `skills/` are
-the source — assistants do not automatically discover them just because the
-repository is open. Installation is always local and never registers anything
-in Backstage.
+The directories under `skills/` are the source — assistants do not
+automatically discover them just because the repository is open. The Make and
+local npm installers require a checkout; the optional third-party installer can
+fetch a repository. Installation never registers anything in Backstage.
 
 In this page:
 
 - [Quick start](#quick-start) — the one command for every supported assistant
+- [Install with npx](#install-with-npx)
 - [Updating installed copies](#updating-installed-copies)
 - [Installing as a Claude plugin](#installing-as-a-claude-plugin)
 - [Destinations and overrides](#destinations-and-overrides) — the full path
@@ -37,6 +38,37 @@ Copies match the source and are validated against the
 repository tests. Each assistant documents what it does with them. Discovery differs per
 product: some assistants read only project-local paths, and cloud sessions
 may ignore personal directories.
+
+## Install with npx
+
+From a checkout, Node.js 20+ and npm can install the bundled skills and
+their templates without Make or network access:
+
+```sh
+npx --offline --no-install agent-skills-local --dest .agents/skills --skill backstage-catalog-builder
+```
+
+Omit `--skill backstage-catalog-builder` to install all skills. Choose a
+destination from the table below; the example is project-local for assistants
+that read `.agents/skills/`. Existing skills are protected. To replace a
+matching skill owned by this project, explicitly add `--update`; modified
+files in that installed skill are replaced. Links and skills owned by others
+are not replaced. This command installs the checkout's revision, not the
+latest remote version: update the checkout separately before using `--update`.
+It does not remove renamed skills; use `make update` for that behavior.
+
+The local package is private and is not published to npm. As a separate
+alternative, the third-party [skills CLI](https://github.com/vercel-labs/skills)
+can download and install directly from GitHub after you approve its network
+access and package execution:
+
+```sh
+npx skills add gautampachnanda101/agent-skills --skill backstage-catalog-builder
+```
+
+Its prompts, agent destinations, update behavior and installed version are
+controlled by that CLI, not this repository. Do not run both installation
+methods into the same location without checking for duplicates.
 
 ## Updating installed copies
 

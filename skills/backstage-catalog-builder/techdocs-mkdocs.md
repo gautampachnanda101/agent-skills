@@ -3,7 +3,8 @@
 This guide covers generating or updating MkDocs sites (`mkdocs.yml` plus
 Markdown sources) for modeled entities and wiring them as Backstage TechDocs,
 including monorepos that contain several independently owned packages. Load it
-only for documentation-generation requests; descriptor-only work follows
+for documentation-generation requests or a repository onboarding wizard that
+proposes TechDocs; descriptor-only work follows
 SKILL.md and this guide never replaces the evidence and approval rules there.
 
 ## 1. Establish the desired result

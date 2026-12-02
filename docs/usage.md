@@ -7,6 +7,7 @@ In this page:
 
 - [A prompt for each skill](#a-prompt-for-each-skill)
 - [Catalog a single repository](#catalog-a-single-repository)
+- [Repository onboarding in one prompt](#repository-onboarding-in-one-prompt)
 - [Account-wide configuration](#account-wide-configuration)
 - [Extend an existing catalog](#extend-an-existing-catalog)
 - [Fast path: one prompt, every decision](#fast-path-one-prompt-every-decision)
@@ -46,6 +47,55 @@ The smallest useful request:
 
 > Use the backstage-catalog-builder skill to create a Backstage catalog for
 > this repository.
+
+To start from a URL and existing organization conventions, ask from an IDE or
+a CLI assistant:
+
+> Use backstage-catalog-builder to onboard `https://github.com/OWNER/SERVICE`.
+> Read `https://github.com/OWNER/PLATFORM-CATALOG` as our existing Backstage
+> configuration. Inspect CI, Terraform, APIs and docs; suggest changes to
+> existing catalog and MkDocs files before writing. Ask before optional
+> Renovate extraction or installing tools.
+
+Either URL may instead be a local path. If the supplied repository's role is
+unclear, the wizard inspects it and asks whether it is the target, the
+configuration source, or both. Its proposal distinguishes infrastructure
+definitions from actual deployed resources.
+
+## Repository onboarding in one prompt
+
+After [installing the skill](installation.md#install-with-npx), paste this
+prompt into an IDE or CLI assistant. Replace the organization configuration
+path with your actual checkout or repository URL:
+
+> Use backstage-catalog-builder. The target service repository is
+> `https://github.com/OWNER/SERVICE`; use
+> `./platform-catalog` as the existing organization Backstage configuration.
+> Inspect both sources before asking questions. Discover ownership, service
+> boundaries, CI and reusable workflows, Terraform and other infrastructure,
+> API contracts, and existing documentation. Suggest evidence-backed additions
+> or corrections to existing catalog descriptors and MkDocs sites, preserving
+> identities, custom metadata, file names and hand-written pages.
+> Propose a persistent output directory if a checkout is needed. Show the
+> proposed files, entities, relationships, confidence and unresolved decisions
+> together, and ask me to approve the proposal before writing.
+> After approval, create missing catalog-info.yaml, MkDocs configuration and
+> documentation pages where justified, and update existing ones rather than
+> duplicating them. Run the descriptor and TechDocs checks and build the docs
+> if an approved builder is available. Report blockers and validation evidence.
+> Ask separately before optional Renovate extraction, downloads, plugin
+> installation, publishing, app changes or catalog registration.
+
+The service URL and configuration path are placeholders; replace both with
+your own sources. The configuration source is separate from the service.
+A custom descriptor name or an existing `mkdocs.yaml` is preserved;
+`catalog-info.yaml` and `mkdocs.yml` are the defaults only for new files.
+A proposal approval does not grant permission to publish or change live
+infrastructure.
+
+No particular assistant command is required: the skill runs inside the
+assistant you use. The npm command installs the skill files; it does not
+run an assistant, generate a catalog by itself, or install Renovate.
 
 ## Account-wide configuration
 

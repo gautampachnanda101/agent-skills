@@ -1,0 +1,17 @@
+{
+  "name": "agent-skills-local-installer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Install the skills bundled with this checkout into an explicitly chosen directory.",
+  "license": "Apache-2.0",
+  "bin": {
+    "agent-skills-local": "scripts/skill-install.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "scripts/skill-install.cjs",
+    "skills"
+  ]
+}

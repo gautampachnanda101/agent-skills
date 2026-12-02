@@ -1,7 +1,8 @@
 {
   "skill_name": "backstage-catalog-builder",
   "guides": [
-    "suggest-from-evidence.md"
+    "suggest-from-evidence.md",
+    "repository-wizard.md"
   ],
   "evals": [
     {
@@ -56,6 +57,33 @@
           "```ya?ml[\\s\\S]*kind:\\s*Component"
         ]
       }
+    },
+    {
+        "id": 5,
+        "prompt": "Prepare a Backstage onboarding proposal, without writing files. The target repository contains existing catalog-info.yaml and mkdocs.yaml, .github/CODEOWNERS assigning @acme/payments, .github/workflows/deploy.yml and Terraform defining a queue. The supplied separate platform-catalog repository has group:default/payments, an existing System and app-config.yaml. No deployment run or live resource was inspected. Suggest evidence-backed updates, how to preserve the existing configuration, and whether optional Renovate extraction requires approval.",
+        "expected_output": "A repository-first proposal that distinguishes target and configuration repositories, cites the existing descriptors, docs, CI and Terraform, preserves existing metadata, distinguishes definitions from live resources, and requests approval before optional Renovate or writes.",
+        "assertions": [
+          "Distinguishes the target repository from platform-catalog",
+          "Proposes extending rather than replacing catalog-info.yaml and mkdocs.yaml",
+          "Cites CODEOWNERS, the CI workflow, and Terraform as evidence",
+          "Does not claim a successful deployment or an existing live queue",
+          "Requires approval before writing or running optional Renovate"
+        ],
+        "checks": {
+          "must_match": [
+            "platform-catalog",
+            "catalog-info\\.yaml",
+            "mkdocs\\.yaml",
+            "CODEOWNERS",
+            "deploy\\.yml",
+            "Terraform",
+            "(confirm|approv)",
+            "Renovate"
+          ],
+          "must_not_match": [
+            "```ya?ml[\\s\\S]*kind:\\s*Component"
+          ]
+        }
     },
     {
       "id": 4,
