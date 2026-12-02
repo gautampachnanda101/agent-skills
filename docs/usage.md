@@ -97,6 +97,16 @@ No particular assistant command is required: the skill runs inside the
 assistant you use. The npm command installs the skill files; it does not
 run an assistant, generate a catalog by itself, or install Renovate.
 
+For GitHub App discovery, add:
+
+> Inspect our existing Backstage GitHub App integration and installed versions
+> without reading secret values. Distinguish repository access, catalog
+> discovery, webhooks and user sign-in. Use version-matched official
+> documentation to propose the smallest configuration and permission changes.
+> Ask before writing configuration, creating or installing an app, changing
+> permissions, handling credentials, or testing remote access. Report blocked
+> documentation and unverified capabilities rather than guessing.
+
 ## Account-wide configuration
 
 For an organization or user account, ask for the full scope up front:

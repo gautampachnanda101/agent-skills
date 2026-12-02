@@ -1,11 +1,11 @@
 ---
 name: backstage-catalog-builder
-description: Discover a repository and its organization's existing Backstage configuration, then propose and create or update evidence-based catalog descriptors and MkDocs TechDocs. Use for a repository onboarding wizard, catalog-info.yaml or mkdocs.yml validation, CI and infrastructure discovery, catalog ingestion, or app configuration. Not for general documentation pages or decision records; use documentation-author or decision-record-author.
+description: Discover a repository and its organization's existing Backstage configuration, then propose and create or update evidence-based catalog descriptors and MkDocs TechDocs. Use for a repository onboarding wizard, catalog-info.yaml or mkdocs.yml validation, CI and infrastructure discovery, GitHub App integration proposals, catalog ingestion, or app configuration. Not for general documentation pages or decision records; use documentation-author or decision-record-author.
 license: Apache-2.0
 compatibility: Host assistant with file-read, Git or Bash tools, and network access for GitHub discovery, the Backstage plugin directory, MCP or catalog APIs. Node.js 20+ is required for the bundled structural checkers; a Python mkdocs install or a running Backstage instance is optional for deeper validation.
 metadata:
   author: gautampachnanda101
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Backstage catalog builder
@@ -28,7 +28,7 @@ assistant's file or resource tools; a link alone is not auto-resolved.
 
 | Workflow | Load |
 | --- | --- |
-| Repository-first onboarding wizard, organization configuration discovery, or optional Renovate extraction | [repository-wizard.md](./repository-wizard.md) |
+| Repository-first onboarding wizard, organization configuration or GitHub App discovery, or optional Renovate extraction | [repository-wizard.md](./repository-wizard.md) |
 | Assembling the configuration bundle, file/URL location modes, or app-config changes | [configuration-delivery.md](./configuration-delivery.md) |
 | Inspecting or registering through a Backstage MCP connection | [mcp-workflow.md](./mcp-workflow.md) |
 | Evaluating, installing, or wiring any plugin or capability | [plugin-integration.md](./plugin-integration.md) |

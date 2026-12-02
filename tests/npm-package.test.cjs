@@ -41,7 +41,10 @@ test('packed npm CLI supports the documented install, update and validation jour
     const update = cli('--dest', dest, '--skill', skill, '--update');
     assert.equal(update.status, 0, update.stderr);
     assert.equal(fs.existsSync(path.join(installed, 'local-note.txt')), false);
-    assert.match(fs.readFileSync(path.join(installed, 'SKILL.md'), 'utf8'), /version: "1\.3\.0"/);
+    assert.equal(
+      fs.readFileSync(path.join(installed, 'SKILL.md'), 'utf8'),
+      fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'),
+    );
   });
 
   await t.test('rejects invalid input and protects files owned by another author', () => {

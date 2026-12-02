@@ -40,7 +40,52 @@ inspect it read-only and ask which role it plays before proposing writes.
   assume `catalogue.yaml` is a standard file: discover actual descriptor
   names and use existing conventions, or propose `catalog-info.yaml`.
 
-## 2. Optional dependency extraction
+## 2. Discover GitHub App integrations
+
+When GitHub access or an app integration is in scope, inspect the supplied
+Backstage app's dependency manifests and lockfiles, configuration overlays,
+deployment templates, and documented secret-reference names. Record the
+Backstage and relevant plugin versions, configured GitHub hosts, existing
+integration and authentication configuration, and any documented installation
+scope. Inspect configuration structure without opening private keys, tokens,
+client secrets, webhook secrets, or resolved environment values. Redact any
+incidental secret values from evidence.
+
+Do not treat a GitHub App used for repository access as proof that user
+sign-in, catalog discovery, or webhooks are configured. Identify the requested
+capabilities separately and inspect their actual wiring. Local configuration
+is not evidence that an app exists, is installed, or has working permissions.
+Read installation metadata remotely only with separately authorized access.
+
+Consult the [official GitHub Apps integration guide](https://backstage.io/docs/integrations/github/github-apps/)
+and configuration schemas or source matching the installed Backstage and
+plugin versions before proposing exact keys or permissions. If those sources
+are blocked or versions are unresolved, report the gap; propose the discovery
+and decisions needed, not guessed permission lists or runnable configuration.
+Never silently fall back to a personal access token.
+
+Present an evidence-backed proposal with the host, capability, existing app
+reuse or new-app decision, repository scope, minimum justified permissions,
+needed configuration paths, and secret-reference names. Distinguish observed,
+proposed and unverified values. Use only generic placeholders in examples;
+never copy conversation-specific repository or organization details into
+reusable documentation or fixtures.
+
+Ask for approval before writing any configuration. App creation, manifest
+submission, installation, permission changes, repository-scope changes,
+credential generation or rotation, webhook setup, and remote access tests
+each require explicit authorization for the particular action. Do not fetch
+or generate a private key as part of read-only discovery. Supply secure
+secret-manager or environment-reference instructions, never credential values
+in files, chat, logs, URLs, or command arguments.
+
+After approved edits, validate configuration against the version-matched
+schema and existing repository checks. Run any authorized access test without
+printing credentials. Report configuration validation, installation status,
+repository access, discovery and sign-in as separate outcomes; mark each
+unverified outcome explicitly.
+
+## 3. Optional dependency extraction
 
 When it would help identify manifests and dependencies, offer an optional
 Renovate CLI extraction, not a fictional Renovate SDK or a substitute for
@@ -73,7 +118,7 @@ test -n "$RENOVATE_VERSION" && npx --yes --package="renovate@$RENOVATE_VERSION" 
 This is not an offline command. Verify the approved version's requirements and
 flags before running it; a dry run is not a network-isolation guarantee.
 
-## 3. Propose, confirm, implement
+## 4. Propose, confirm, implement
 
 Present one concise proposal identifying both repository roles and revisions,
 the target output paths, existing files to extend, each suggested entity and
@@ -92,7 +137,7 @@ or unresolved required owner remains a blocker, not a fabricated default.
 Registration, publishing, plugin installation and live system changes each
 require separate authorization.
 
-## 4. Verify
+## 5. Verify
 
 Run the YAML parser and bundled descriptor and TechDocs checkers described in
 [verify-and-report.md](./verify-and-report.md), then build TechDocs when an

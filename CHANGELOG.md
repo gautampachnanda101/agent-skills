@@ -17,6 +17,9 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- `backstage-catalog-builder` 1.3.1 adds GitHub App discovery and
+  version-grounded configuration proposals, with separate approval for app
+  creation, installation, permission changes and remote access tests.
 - `backstage-catalog-builder` 1.3.0 adds a repository-first onboarding wizard
   for IDE and CLI assistants. It distinguishes a service repository from
   an organization configuration source, inspects CI and infrastructure,
