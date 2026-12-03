@@ -44,11 +44,9 @@ may ignore personal directories.
 
 ### Versioned npm distribution
 
-The package is prepared as `@gpachnanda/agent-skills`, with the
-`agent-skills` command. **It has not been published yet.** The following
-commands become available after the first npm release and one-time publisher
-setup. Subsequent package-version increases merged into `main` publish
-automatically after all Verify checks pass:
+The package is published as `@gpachnanda/agent-skills`, with the
+`agent-skills` command. Package-version increases merged into `main` are
+configured to publish automatically after all Verify checks pass:
 
 ```sh
 # Install: npm fetches the published bundle, then the wizard asks where to write.
@@ -68,8 +66,8 @@ The update wizard previews installed and bundled versions before confirmation,
 including same-version replacement or a downgrade when using an older package.
 It preserves unrelated skill directories and refuses foreign matching skills
 and symlinks. Local edits inside a confirmed replacement are overwritten.
-It does not remove renamed skills or discover installations at other destinations;
-select each destination separately.
+It does not remove renamed skills or discover installations at custom destinations
+not selected in the wizard.
 
 npm may download and execute the package before the wizard starts; review npm's
 package execution prompt. The installer itself does not access the network.
@@ -95,7 +93,7 @@ npx --offline --no-install agent-skills-local
 With no flags, the installer starts a terminal wizard:
 
 1. Choose the current project or your personal home directory.
-2. Choose a shared Agent Skills, Claude Code, Kiro, Cline, or custom directory.
+2. Choose one directory, a custom directory, or all four listed directories.
 3. Choose one skill or all bundled skills.
 4. Review the destination and each install or replacement, then confirm.
 
@@ -103,10 +101,15 @@ The wizard writes nothing before confirmation; Enter at the confirmation
 cancels. Replacing an existing matching skill removes local modifications
 inside that skill. Foreign skills and symlinks remain protected. Personal
 locations are suggestions based on the table below, not proof that your
-assistant version supports them.
+assistant version supports them. Selecting all four can cause duplicate
+discovery in assistants that search multiple locations. Updates affect only
+bundled skills already installed in each selected directory; if one destination
+fails after others succeed, the wizard reports the completed destinations.
 
 The wizard requires both input and output to be terminals. Piped or CI
 invocations with no flags fail with guidance instead of waiting for input.
+Terminal headings and option numbers use color where supported; set
+`NO_COLOR` or `TERM=dumb` to disable it.
 Flags keep the existing non-interactive interface; for example:
 
 ```sh

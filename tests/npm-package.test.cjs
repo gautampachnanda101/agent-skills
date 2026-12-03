@@ -120,6 +120,27 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.deepEqual(fs.readdirSync(cwd), []);
     });
 
+    await t.test('uses color for terminal choices and respects color opt-outs', () => {
+      const cwd = project('wizard colors');
+      const runWithEnv = overrides => {
+        const environment = { ...env, TERM: 'xterm-256color', ...overrides };
+        if (overrides.NO_COLOR === undefined) delete environment.NO_COLOR;
+        return spawnSync(process.execPath, ['--require', tty, bin], {
+          cwd, env: environment, input: `1\n1\n${skillChoice}\nn\n`,
+          encoding: 'utf8', timeout: 15_000,
+        });
+      };
+      const colored = runWithEnv({});
+      assert.equal(colored.status, 0, colored.stderr);
+      assert.match(colored.stdout, /\x1b\[1;36mAssistant skills directory\x1b\[0m/);
+      assert.match(colored.stdout, /\x1b\[36m1\.\x1b\[0m/);
+      for (const overrides of [{ NO_COLOR: '1' }, { TERM: 'dumb' }]) {
+        const plain = runWithEnv(overrides);
+        assert.equal(plain.status, 0, plain.stderr);
+        assert.doesNotMatch(plain.stdout, /\x1b\[/);
+      }
+    });
+
     await t.test('installs a selected skill into the project and confirms replacement', () => {
       const cwd = project('wizard selected');
       const target = path.join(cwd, '.agents', 'skills', skill);
@@ -136,6 +157,61 @@ test('packed npm CLI supports the documented install, update and validation jour
       const update = wizard(['1', '1', skillChoice, 'y'], cwd);
       assert.equal(update.status, 0, update.stderr);
       assert.equal(fs.existsSync(path.join(target, 'local.txt')), false);
+    });
+
+    await t.test('previews and installs one skill into all four locations', () => {
+      const cwd = project('wizard all locations');
+      const dirs = ['.agents', '.claude', '.kiro', '.cline'];
+      const cancel = wizard(['1', '6', skillChoice, 'n'], cwd);
+      assert.equal(cancel.status, 0, cancel.stderr);
+      assert.match(cancel.stdout, /duplicate skills/);
+      for (const dir of dirs) {
+        assert.ok(cancel.stdout.includes(path.join(cwd, dir, 'skills')));
+        assert.equal(fs.existsSync(path.join(cwd, dir)), false);
+      }
+      const result = wizard(['1', '6', skillChoice, 'y'], cwd);
+      assert.equal(result.status, 0, result.stderr);
+      for (const dir of dirs) {
+        assert.equal(fs.readFileSync(path.join(cwd, dir, 'skills', skill, 'SKILL.md'), 'utf8'),
+          fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'));
+      }
+    });
+
+    await t.test('installs all bundled skills in all personal locations', () => {
+      const cwd = project('wizard all personal');
+      const home = project('wizard isolated home');
+      const result = spawnSync(process.execPath, ['--require', tty, bin], {
+        cwd, env: { ...env, HOME: home, USERPROFILE: home },
+        input: '2\n6\n1\ny\n', encoding: 'utf8', timeout: 15_000,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      for (const dir of ['.agents', '.claude', '.kiro', '.cline']) {
+        assert.deepEqual(fs.readdirSync(path.join(home, dir, 'skills')).sort(), names);
+      }
+      assert.deepEqual(fs.readdirSync(cwd), []);
+    });
+
+    await t.test('all locations preflight protects foreign skills before any writes', () => {
+      const cwd = project('wizard all protected');
+      const foreign = path.join(cwd, '.cline', 'skills', skill);
+      fs.mkdirSync(foreign, { recursive: true });
+      fs.writeFileSync(path.join(foreign, 'SKILL.md'), `---\nname: ${skill}\nmetadata:\n  author: another-author\n---\n`);
+      const result = wizard(['1', '6', skillChoice, 'y'], cwd);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /Protected existing skill/);
+      assert.equal(fs.existsSync(path.join(cwd, '.agents')), false);
+      assert.match(fs.readFileSync(path.join(foreign, 'SKILL.md'), 'utf8'), /another-author/);
+    });
+
+    await t.test('all locations update only skills already present at each destination', () => {
+      const cwd = project('wizard all updates');
+      assert.equal(wizard(['1', '1', skillChoice, 'y'], cwd).status, 0);
+      const result = wizard(['1', '6', '1', 'y'], cwd, 'update');
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /Replace backstage-catalog-builder/);
+      for (const dir of ['.claude', '.kiro', '.cline']) {
+        assert.equal(fs.existsSync(path.join(cwd, dir)), false);
+      }
     });
 
     await t.test('update wizard discovers installed skills and previews installed to bundled versions', () => {

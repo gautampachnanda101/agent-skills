@@ -8,6 +8,11 @@ const readline = require('node:readline');
 
 const source = path.resolve(__dirname, '../skills');
 
+function color(text, code) {
+  if (!process.stdout.isTTY || process.env.NO_COLOR !== undefined || process.env.TERM === 'dumb') return text;
+  return `\x1b[${code}m${text}\x1b[0m`;
+}
+
 function usage() {
   return `Usage: agent-skills [install|update]
        agent-skills [install|update] --dest <directory> [--skill <name>] [--update]
@@ -79,7 +84,7 @@ function preview(options, selected) {
       console.log(`  Install ${name}: ${bundled} (bundled)`);
     }
   }
-  if (replacing) console.log('Replacement removes local modifications inside the listed existing skills; a pinned older bundle can downgrade versions.');
+  if (replacing) console.log(color('Replacement removes local modifications inside the listed existing skills; a pinned older bundle can downgrade versions.', '33'));
   return replacing;
 }
 
@@ -109,8 +114,8 @@ async function wizard(updateOnly = false) {
     return answer.value.trim();
   };
   const choose = async (label, choices) => {
-    console.log(`\n${label}`);
-    choices.forEach((choice, i) => console.log(`  ${i + 1}. ${choice}`));
+    console.log(`\n${color(label, '1;36')}`);
+    choices.forEach((choice, i) => console.log(`  ${color(`${i + 1}.`, '36')} ${choice}`));
     for (;;) {
       const answer = await ask('Choose a number: ');
       const index = Number(answer) - 1;
@@ -119,7 +124,7 @@ async function wizard(updateOnly = false) {
     }
   };
   try {
-    console.log('Agent skills installation wizard (offline)');
+    console.log(color('Agent skills installation wizard (offline)', '1;36'));
     const scope = await choose('Installation scope', ['Current project', 'Personal (home directory)']);
     const assistant = await choose('Assistant skills directory', [
       'Shared Agent Skills (.agents/skills): Copilot, OpenCode, Codex, Gemini, Cursor, Windsurf',
@@ -127,33 +132,51 @@ async function wizard(updateOnly = false) {
       'Kiro (.kiro/skills)',
       'Cline (.cline/skills)',
       'Custom destination',
+      'All four listed directories (may cause duplicate discovery)',
     ]);
     const directories = ['.agents', '.claude', '.kiro', '.cline'];
-    let dest;
+    let destinations;
     if (assistant === 4) {
-      dest = await ask('Destination directory (absolute or relative to the current directory): ');
+      const dest = await ask('Destination directory (absolute or relative to the current directory): ');
       if (!dest) throw new Error('Destination must not be empty');
+      destinations = [path.resolve(dest)];
     } else {
-      dest = path.join(scope === 0 ? process.cwd() : os.homedir(), directories[assistant], 'skills');
+      const base = scope === 0 ? process.cwd() : os.homedir();
+      destinations = (assistant === 5 ? directories : [directories[assistant]])
+        .map(directory => path.resolve(base, directory, 'skills'));
+      if (assistant === 5) console.log(color('Some assistants search multiple directories and may report duplicate skills.', '33'));
     }
     let names = bundledSkills();
     if (!names.length) throw new Error('No bundled skills found');
     if (updateOnly) {
-      names = names.filter(name => targetExists(path.join(dest, name)));
-      if (!names.length) throw new Error(`No installed bundled skills found in ${path.resolve(dest)}`);
+      names = names.filter(name => destinations.some(dest => targetExists(path.join(dest, name))));
+      if (!names.length) throw new Error(`No installed bundled skills found in ${destinations.join(', ')}`);
     }
     const selection = await choose(updateOnly ? 'Installed skills to update' : 'Skills to install', [
       updateOnly ? 'All installed bundled skills' : 'All bundled skills', ...names,
     ]);
-    const options = { dest: path.resolve(dest), skill: selection === 0 ? null : names[selection - 1], update: false, updateOnly };
-    const selected = options.skill ? [options.skill] : names;
-    options.update = preview(options, selected);
+    const skill = selection === 0 ? null : names[selection - 1];
+    const selected = skill ? [skill] : names;
+    const plans = destinations.map(dest => ({
+      options: { dest, skill, update: false, updateOnly },
+      names: updateOnly ? selected.filter(name => targetExists(path.join(dest, name))) : selected,
+    })).filter(plan => plan.names.length);
+    for (const plan of plans) plan.options.update = preview(plan.options, plan.names);
     const confirmed = await ask('Apply these changes? [y/N]: ');
     if (!/^y(?:es)?$/i.test(confirmed)) {
       console.log('Installation cancelled; no files changed.');
       return;
     }
-    install(options);
+    const completed = [];
+    for (const plan of plans) {
+      try {
+        install(plan.options);
+        completed.push(plan.options.dest);
+      } catch (error) {
+        if (completed.length) throw new Error(`${error.message}; completed destinations: ${completed.join(', ')}`);
+        throw error;
+      }
+    }
   } finally {
     rl.close();
   }

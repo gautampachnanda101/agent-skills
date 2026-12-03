@@ -199,20 +199,18 @@ To release:
 
 ### npm distribution
 
-The npm package `@gpachnanda/agent-skills` is prepared for public
-distribution but has not had its first publication. It exposes `agent-skills`
+The npm package `@gpachnanda/agent-skills` is publicly available.
+It exposes `agent-skills`
 and the compatibility alias `agent-skills-local`. npm installs the bundled
 skill revision; no installer lifecycle scripts or runtime dependencies are
 needed. See [decision 0011](decisions/0011-versioned-npm-distribution.md).
 
-After the one-time npm setup below, merging a stable package-version
+With the npm setup below, merging a stable package-version
 increase into `main` authorizes automatic npm publication. The `npm-publish`
 job in `Verify` waits for all eight checks, checks out the same commit, and
 compares `package.json` with the previous push commit. An unchanged version
-skips publication; a decrease or invalid package fails. Merge the scoped
-package setup without a version bump first, then release through a subsequent
-version-increase PR. Package versions are independent of plugin and skill
-versions.
+skips publication; a decrease or invalid package fails. Package versions are
+independent of plugin and skill versions.
 
 Before merging a release PR, document the new package version in the
 changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all
@@ -237,14 +235,12 @@ GitHub repository owner:
 | Workflow filename | `verify.yml` |
 | Environment | None; this job does not use a GitHub environment |
 
-If npm requires an existing package to configure that trust, a maintainer
-must bootstrap its first version using their authenticated npm account,
-then configure the publisher. Do not paste credentials into this repository
+Version 2.0.0 was published manually and the trusted-publisher configuration
+above was registered and read back. A subsequent automated publication has
+not yet been verified end to end. Do not paste credentials into this repository
 or chat. Check npm's current
 [trusted-publishing documentation](https://docs.npmjs.com/trusted-publishers/)
-for account and first-publication requirements; that source could not be
-retrieved in the implementation environment. Scope ownership, publisher
-configuration, and live publication have not been verified.
+for current account and publisher requirements.
 
 The workflow requires npm 11.5.1 or later and GitHub's hosted Ubuntu runner.
 Missing trust, authentication errors, network errors, and duplicate versions
