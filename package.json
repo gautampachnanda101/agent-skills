@@ -1,10 +1,18 @@
 {
-  "name": "agent-skills-local-installer",
+  "name": "@gpachnanda/agent-skills",
   "version": "2.0.0",
-  "private": true,
-  "description": "Install the skills bundled with this checkout into an explicitly chosen directory.",
+  "private": false,
+  "description": "Install and update bundled coding-assistant skills with a confirmation-gated wizard.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gautampachnanda101/agent-skills.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "Apache-2.0",
   "bin": {
+    "agent-skills": "scripts/skill-install.cjs",
     "agent-skills-local": "scripts/skill-install.cjs"
   },
   "engines": {

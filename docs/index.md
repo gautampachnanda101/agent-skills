@@ -71,8 +71,8 @@ operating system. Not every client has been tested; see
 - **Tested behaviour** — reply evals grade what a skill produces, and
   behaviour evals grade what an assistant does with it: what it reads,
   runs, and writes. See [Verification](verification.md).
-- **Rules that hold with any model** — the settings that enforce each
-  skill's important rules are in [Make a skill's rules hard](hard-rules.md).
+- **Controls outside the model** — settings, checkers, required CI, and
+  their limits are in [Make a skill's rules hard](hard-rules.md).
 - **Install once** — `make install` copies the skills into every supported
   assistant, and the Claude plugin installs them in Claude Code.
 

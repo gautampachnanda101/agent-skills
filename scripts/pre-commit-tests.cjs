@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 function supportsTests(version) {
   const [major, minor] = version.split('.').map(Number);
@@ -56,6 +56,12 @@ if (!supportsTests(active)) {
 }
 
 const root = path.resolve(__dirname, '..');
+// Git exports repository-local variables to hooks. Temporary test repositories
+// must not inherit the invoking worktree's index, object store or configuration.
+env = { ...env };
+for (const name of execFileSync('git', ['rev-parse', '--local-env-vars'], {
+  cwd: root, encoding: 'utf8',
+}).trim().split('\n')) delete env[name];
 const files = [];
 const gather = dir =>
   files.push(

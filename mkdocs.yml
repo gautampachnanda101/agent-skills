@@ -51,6 +51,8 @@ nav:
       - 0008 Behaviour evals: decisions/0008-contract-based-behaviour-evals.md
       - 0009 Hard rules: decisions/0009-enforce-rules-outside-the-model.md
       - 0010 Production changes: decisions/0010-production-changes-go-through-reviewed-code.md
+      - 0011 npm distribution: decisions/0011-versioned-npm-distribution.md
+      - 0012 Automatic npm publication: decisions/0012-automatic-npm-publication.md
       - Template: decisions/template.md
 theme:
   name: material

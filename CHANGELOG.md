@@ -8,10 +8,19 @@ skill's `metadata.version` field.
 
 ### Added
 
+- The local npm installer starts a confirmation-gated terminal wizard when
+  run without flags. Explicit flags remain available for automation.
+- A versioned npm distribution is prepared as
+  `@gpachnanda/agent-skills`, with an `agent-skills` command and an
+  `update` wizard that discovers installed skills at the selected destination
+  and previews installed-to-bundled versions. No npm package has been published.
+- Automatic npm publication after a package-version increase reaches `main`
+  and all Verify jobs pass. Uses trusted publishing with provenance rather
+  than a stored token; npm-side publisher setup is still required.
 - A dependency-free local npm installer for checked-out skills and their
   bundled guides and templates. It supports explicit destinations, one or
   all skills, protected installs and deliberate updates without network
-  access. The package is private and is not published to npm.
+  access. The original `agent-skills-local` command remains an alias.
 - Black-box package tests exercise installation, updates, rejected inputs,
   and the checkers shipped inside the installed Backstage skill.
 

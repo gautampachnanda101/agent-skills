@@ -1,9 +1,10 @@
 # Make a skill's rules hard
 
 A skill's instructions are requests: capable models follow them, and weaker
-ones sometimes do not. To make a rule hold whatever model runs the skill,
-enforce it outside the model, in the assistant's permission settings, in
-checks on what was produced, and in the repository. This page gives the
+ones sometimes do not. Enforce important rules outside the model, in the
+assistant's permission settings, in checks on what was produced, and in the
+repository. A control is model-independent only for the actions and output
+it actually covers, once configured and verified. This page gives the
 settings for each skill. See
 [decision 0009](decisions/0009-enforce-rules-outside-the-model.md) for why.
 
@@ -45,6 +46,29 @@ A skill cannot make its own rules hard: its text reaches the model, not the
 assistant's permission system. The Agent Skills `allowed-tools` field does
 not help either. In Claude Code it pre-approves tools while a skill is
 active, which loosens permissions rather than tightening them.
+
+### What this repository enforces
+
+The active `protect-main` GitHub ruleset requires a pull request, resolved
+review threads, and an up-to-date branch with all eight `Verify` checks
+passing. It blocks branch deletion and force pushes and has no bypass
+actors. The checks are bound to the GitHub Actions integration. Renaming a
+required job also requires updating the ruleset.
+
+Mandatory approvals and mandatory `CODEOWNERS` review are not enabled:
+the sole listed owner cannot approve their own pull requests. Ownership
+declarations therefore identify reviewers but do not require independent
+review. Add another eligible owner before requiring owner approval.
+
+Local hooks run only after `make hooks-install` and can be skipped locally;
+required CI is the merge gate. Installing a skill does not install assistant
+permissions or change another repository's branch rules. Apply and test
+those controls in each target environment. The `Docs` workflow runs after
+merge, not on pull requests, so it is not a required merge check.
+
+These controls do not prove that a review is complete, that evidence is
+true, or that untested assistant tools are restricted. Evals measure
+observed behaviour; they are not a runtime permission boundary.
 
 ## Settings for each skill
 
@@ -120,9 +144,10 @@ it has one.
 
 ## Check what was produced
 
-Output checks hold whatever wrote the file, so run them where a person
-cannot skip them. In this repository they run before every commit and in
-CI:
+Output checks inspect files regardless of what wrote them, but enforce
+only their implemented rules and configured file scope. In this repository
+they run through installed local hooks and required CI. Local hooks alone
+are not a merge gate:
 
 ```yaml
 # .pre-commit-config.yaml
@@ -219,8 +244,10 @@ matches the command text as written:
 Claude Code applies `ask` and `deny` rules to every part of a compound
 command, such as `terraform plan && terraform apply`. Its documentation
 says these rules are not a security boundary: a wrapper script or another
-program can still run the command. The review and branch rules above are
-the boundary; the `ask` rules keep a person in the loop in the session.
+program can still run the command. Branch rules gate repository changes,
+not commands against live systems. Restrict live-write credentials and
+deployment permissions separately; the `ask` rules keep a person in the
+loop for the session actions they cover.
 
 Cloud CLIs mix reads and writes under one command, so list their write
 verbs too, for example `Bash(aws s3 rm *)` or `Bash(gcloud compute instances

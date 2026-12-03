@@ -52,6 +52,20 @@ skill-name/
 
 ## Install
 
+The versioned npm installer is prepared but **not yet published**. After its
+first release and publisher setup, install and update without managing a checkout:
+
+```sh
+npx @gpachnanda/agent-skills@latest
+npx @gpachnanda/agent-skills@latest update
+```
+
+The wizard previews destinations and installed-to-bundled versions before
+confirmation. Pin an exact published package version instead of `latest`
+for reproducible installs. Until publication, use the checkout options below.
+Subsequent package-version increases merged into `main` publish automatically
+after all Verify checks pass.
+
 Requires Make and a POSIX shell. Copy every skill into the personal skills
 directories of all supported assistants:
 
@@ -69,6 +83,14 @@ claude plugin install agent-skills@gautampachnanda101-agent-skills
 ```
 
 For a Node.js-based local installation from this checkout, without Make:
+
+```sh
+npx --offline --no-install agent-skills-local
+```
+
+With no flags, a terminal wizard asks for the installation scope, assistant
+directory, and one or all skills, then previews changes for confirmation.
+For scripts or an explicit destination:
 
 ```sh
 npx --offline --no-install agent-skills-local --dest .agents/skills --skill backstage-catalog-builder
@@ -99,7 +121,7 @@ with a target service URL and an organization configuration repository.
 
 The [TechDocs site](https://gautampachnanda101.github.io/agent-skills/)
 covers installation, prompts for each skill, roles, how the skills are
-tested, how to make their rules hold with any model, a local Backstage, and
+tested, how to enforce important rules outside the model, a local Backstage, and
 contributing. Its home page is the table of contents. To
 preview it locally, run `pip install -r docs/requirements.txt`, then
 `mkdocs serve`.
