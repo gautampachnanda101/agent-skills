@@ -13,10 +13,10 @@ skill's `metadata.version` field.
 - A versioned npm distribution is prepared as
   `@gpachnanda/agent-skills`, with an `agent-skills` command and an
   `update` wizard that discovers installed skills at the selected destination
-  and previews installed-to-bundled versions. No npm package has been published.
+  and previews installed-to-bundled versions.
 - Automatic npm publication after a package-version increase reaches `main`
   and all Verify jobs pass. Uses trusted publishing with provenance rather
-  than a stored token; npm-side publisher setup is still required.
+  than a stored token; trusted-publisher setup has been registered.
 - A dependency-free local npm installer for checked-out skills and their
   bundled guides and templates. It supports explicit destinations, one or
   all skills, protected installs and deliberate updates without network
@@ -26,6 +26,9 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- npm package 2.0.1 adds an all-four-locations wizard choice with a
+  duplicate-discovery warning, and terminal colors respecting `NO_COLOR`
+  and `TERM=dumb`.
 - `backstage-catalog-builder` 1.3.1 adds GitHub App discovery and
   version-grounded configuration proposals, with separate approval for app
   creation, installation, permission changes and remote access tests.
