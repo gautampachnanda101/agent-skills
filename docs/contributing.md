@@ -236,8 +236,10 @@ GitHub repository owner:
 | Environment | None; this job does not use a GitHub environment |
 
 Version 2.0.0 was published manually and the trusted-publisher configuration
-above was registered and read back. A subsequent automated publication has
-not yet been verified end to end. Do not paste credentials into this repository
+above was registered and read back. Version 2.0.1 was published by the
+Verify workflow with signed provenance and appeared in the public registry.
+Registry processing can take time after npm accepts a publish; check the
+registry before retrying. Do not paste credentials into this repository
 or chat. Check npm's current
 [trusted-publishing documentation](https://docs.npmjs.com/trusted-publishers/)
 for current account and publisher requirements.
