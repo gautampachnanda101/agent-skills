@@ -55,7 +55,9 @@ Each rule below has an eval that fails without it.
 
 Text steers capable models well and smaller ones less: a small local model
 loaded the right skill in about half the cases but did not follow its steps.
-For a rule that must hold with any model, use an assistant setting or a
-checker, as [Make a skill's rules hard](hard-rules.md) describes, and see
+For a rule that must not depend on model compliance, configure and verify
+an external control, such as an assistant permission or a required output
+check. Controls cover only the actions and output they actually enforce,
+as [Make a skill's rules hard](hard-rules.md) describes; see also
 [decision 0009](decisions/0009-enforce-rules-outside-the-model.md).
 [Verification](verification.md) has the results for each model tested.

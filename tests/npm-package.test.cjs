@@ -21,6 +21,12 @@ test('packed npm CLI supports the documented install, update and validation jour
   const packed = run('npm', ['pack', '--offline', '--json', '--pack-destination', dir], root);
   assert.equal(packed.status, 0, packed.stderr);
   const tarball = path.join(dir, JSON.parse(packed.stdout)[0].filename);
+  const packageInfo = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(packageInfo.name, '@gpachnanda/agent-skills');
+  assert.equal(packageInfo.private, false);
+  assert.equal(packageInfo.publishConfig.access, 'public');
+  assert.equal(packageInfo.bin['agent-skills'], packageInfo.bin['agent-skills-local']);
+  assert.equal(packageInfo.scripts, undefined, 'package must not execute install lifecycle scripts');
   const dest = path.join(dir, 'project with spaces', '.agents', 'skills');
   const cli = (...args) => run('npm', [
     'exec', '--offline', '--yes', '--package', tarball, '--',
@@ -52,6 +58,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       const result = cli(...args);
       assert.equal(result.status, 1, `${args.join(' ')}: ${result.stderr}`);
       assert.doesNotMatch(result.stdout, /Installed /);
+      if (!args.length) assert.match(result.stderr, /requires a terminal; use --dest/);
     }
     const otherDest = path.join(dir, 'user skills');
     const otherSkill = path.join(otherDest, skill);
@@ -61,6 +68,139 @@ test('packed npm CLI supports the documented install, update and validation jour
     const result = cli('--dest', otherDest, '--skill', skill, '--update');
     assert.equal(result.status, 1, result.stderr);
     assert.equal(fs.readFileSync(path.join(otherSkill, 'SKILL.md'), 'utf8'), own);
+  });
+
+  await t.test('update command refreshes only installed skills and reports missing installations', () => {
+    const updateDest = path.join(dir, 'command updates');
+    const empty = cli('update', '--dest', updateDest);
+    assert.equal(empty.status, 1, empty.stderr);
+    assert.match(empty.stderr, /No installed bundled skills/);
+    assert.equal(fs.existsSync(updateDest), false);
+    assert.equal(cli('install', '--dest', updateDest, '--skill', skill).status, 0);
+    const update = cli('update', '--dest', updateDest);
+    assert.equal(update.status, 0, update.stderr);
+    assert.match(update.stdout, /Replace backstage-catalog-builder: \d+\.\d+\.\d+ -> \d+\.\d+\.\d+ \(bundled\)/);
+    assert.deepEqual(fs.readdirSync(updateDest), [skill]);
+    const missing = cli('update', '--dest', updateDest, '--skill', 'documentation-author');
+    assert.equal(missing.status, 1, missing.stderr);
+    assert.match(missing.stderr, /No installed bundled skills/);
+  });
+
+  await t.test('packed wizard previews, confirms, cancels and protects existing skills', async t => {
+    const prefix = path.join(dir, 'wizard package');
+    const installPackage = run('npm', [
+      'install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
+      '--prefix', prefix, tarball,
+    ]);
+    assert.equal(installPackage.status, 0, installPackage.stderr);
+    const bin = path.join(prefix, 'node_modules', '@gpachnanda', 'agent-skills', 'scripts', 'skill-install.cjs');
+    assert.equal(fs.existsSync(path.join(prefix, 'node_modules', '.bin', 'agent-skills')), true);
+    // Simulate only terminal detection; exercise the packaged process and real stdin.
+    const tty = path.join(dir, 'terminal.cjs');
+    fs.writeFileSync(tty, 'process.stdin.isTTY = true; process.stdout.isTTY = true;\n');
+    const names = fs.readdirSync(path.join(root, 'skills')).filter(name =>
+      fs.existsSync(path.join(root, 'skills', name, 'SKILL.md'))).sort();
+    const skillChoice = String(names.indexOf(skill) + 2);
+    const wizard = (answers, cwd, ...args) => spawnSync(process.execPath, ['--require', tty, bin, ...args], {
+      cwd, env, input: answers.join('\n') + '\n', encoding: 'utf8', timeout: 15_000,
+    });
+    const project = name => {
+      const location = path.join(dir, name);
+      fs.mkdirSync(location);
+      return location;
+    };
+
+    await t.test('requires final confirmation and reprompts invalid choices', () => {
+      const cwd = project('wizard cancelled');
+      const result = wizard(['invalid', '1', '1', skillChoice, ''], cwd);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /Enter a number from 1 to 2/);
+      assert.match(result.stdout, /Install backstage-catalog-builder/);
+      assert.match(result.stdout, /Installation cancelled/);
+      assert.deepEqual(fs.readdirSync(cwd), []);
+    });
+
+    await t.test('installs a selected skill into the project and confirms replacement', () => {
+      const cwd = project('wizard selected');
+      const target = path.join(cwd, '.agents', 'skills', skill);
+      const first = wizard(['1', '1', skillChoice, 'yes'], cwd);
+      assert.equal(first.status, 0, first.stderr);
+      assert.equal(fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8'),
+        fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'));
+      fs.writeFileSync(path.join(target, 'local.txt'), 'preserve until confirmed');
+      const cancel = wizard(['1', '1', skillChoice, 'n'], cwd);
+      assert.equal(cancel.status, 0, cancel.stderr);
+      assert.match(cancel.stdout, /Replace backstage-catalog-builder/);
+      assert.match(cancel.stdout, /removes local modifications/);
+      assert.equal(fs.existsSync(path.join(target, 'local.txt')), true);
+      const update = wizard(['1', '1', skillChoice, 'y'], cwd);
+      assert.equal(update.status, 0, update.stderr);
+      assert.equal(fs.existsSync(path.join(target, 'local.txt')), false);
+    });
+
+    await t.test('update wizard discovers installed skills and previews installed to bundled versions', () => {
+      const cwd = project('wizard updates');
+      const target = path.join(cwd, '.agents', 'skills', skill);
+      assert.equal(wizard(['1', '1', skillChoice, 'y'], cwd).status, 0);
+      const descriptor = path.join(target, 'SKILL.md');
+      fs.writeFileSync(descriptor, fs.readFileSync(descriptor, 'utf8').replace(/version: ["']?\d+\.\d+\.\d+["']?/, 'version: 0.0.1'));
+      const cancel = wizard(['1', '1', '1', 'n'], cwd, 'update');
+      assert.equal(cancel.status, 0, cancel.stderr);
+      assert.match(cancel.stdout, /Installed skills to update/);
+      assert.match(cancel.stdout, /Replace backstage-catalog-builder: 0\.0\.1 -> \d+\.\d+\.\d+/);
+      assert.match(fs.readFileSync(descriptor, 'utf8'), /version: 0\.0\.1/);
+      const update = wizard(['1', '1', '1', 'yes'], cwd, 'update');
+      assert.equal(update.status, 0, update.stderr);
+      assert.deepEqual(fs.readdirSync(path.dirname(target)), [skill]);
+      assert.equal(fs.readFileSync(descriptor, 'utf8'),
+        fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'));
+      const empty = project('wizard no updates');
+      const result = wizard(['1', '1'], empty, 'update');
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, /No installed bundled skills/);
+      assert.deepEqual(fs.readdirSync(empty), []);
+    });
+
+    await t.test('installs all bundled skills in a custom path containing spaces', () => {
+      const cwd = project('wizard all');
+      const result = wizard(['1', '5', 'custom skills', '1', 'y'], cwd);
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(fs.readdirSync(path.join(cwd, 'custom skills')).sort(), names);
+    });
+
+    await t.test('suggests personal assistant paths without writing before confirmation', () => {
+      const cwd = project('wizard personal');
+      for (const [choice, folder] of [['1', '.agents'], ['2', '.claude'], ['3', '.kiro'], ['4', '.cline']]) {
+        const result = wizard(['2', choice, skillChoice, 'n'], cwd);
+        assert.equal(result.status, 0, result.stderr);
+        assert.ok(result.stdout.includes(`Destination: ${path.join(os.homedir(), folder, 'skills')}`));
+        assert.doesNotMatch(result.stdout, /Installed /);
+      }
+      assert.deepEqual(fs.readdirSync(cwd), []);
+    });
+
+    await t.test('rejects foreign skills, symlinks, empty destinations and closed input', () => {
+      const cwd = project('wizard protected');
+      const target = path.join(cwd, '.agents', 'skills', skill);
+      fs.mkdirSync(target, { recursive: true });
+      fs.writeFileSync(path.join(target, 'SKILL.md'), 'foreign content');
+      const foreign = wizard(['1', '1', skillChoice, 'y'], cwd);
+      assert.equal(foreign.status, 1, foreign.stderr);
+      assert.match(foreign.stderr, /Protected existing skill/);
+      assert.equal(fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8'), 'foreign content');
+      fs.rmSync(target, { recursive: true });
+      fs.symlinkSync(path.join(dir, 'absent-target'), target, 'dir');
+      const symlink = wizard(['1', '1', skillChoice, 'y'], cwd);
+      assert.equal(symlink.status, 1, symlink.stderr);
+      assert.match(symlink.stderr, /Protected existing skill/);
+      assert.ok(fs.lstatSync(target).isSymbolicLink());
+      const empty = wizard(['1', '5', ''], cwd);
+      assert.equal(empty.status, 1, empty.stderr);
+      assert.match(empty.stderr, /Destination must not be empty/);
+      const closed = wizard(['1'], cwd);
+      assert.equal(closed.status, 1, closed.stderr);
+      assert.match(closed.stderr, /Input closed; installation cancelled/);
+    });
   });
 
   await t.test('installed descriptor and TechDocs commands validate a bundle and detect a broken page', () => {

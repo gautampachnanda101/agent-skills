@@ -2,8 +2,9 @@
 
 The directories under `skills/` are the source — assistants do not
 automatically discover them just because the repository is open. The Make and
-local npm installers require a checkout; the optional third-party installer can
-fetch a repository. Installation never registers anything in Backstage.
+local npm installers require a checkout; a published npm bundle or the optional
+third-party installer removes that requirement. Installation never registers
+anything in Backstage.
 
 In this page:
 
@@ -41,8 +42,72 @@ may ignore personal directories.
 
 ## Install with npx
 
+### Versioned npm distribution
+
+The package is prepared as `@gpachnanda/agent-skills`, with the
+`agent-skills` command. **It has not been published yet.** The following
+commands become available after the first npm release and one-time publisher
+setup. Subsequent package-version increases merged into `main` publish
+automatically after all Verify checks pass:
+
+```sh
+# Install: npm fetches the published bundle, then the wizard asks where to write.
+npx @gpachnanda/agent-skills@latest
+
+# Update: choose a destination and refresh only the bundled skills installed there.
+npx @gpachnanda/agent-skills@latest update
+```
+
+No clone, Git command, Make, or separate template download is required.
+`@latest` means the current npm release, not the repository's main branch.
+For a reproducible installation, replace `latest` with an exact published
+package version. Each package bundles skill versions and templates together;
+skill versions may differ from the package version.
+
+The update wizard previews installed and bundled versions before confirmation,
+including same-version replacement or a downgrade when using an older package.
+It preserves unrelated skill directories and refuses foreign matching skills
+and symlinks. Local edits inside a confirmed replacement are overwritten.
+It does not remove renamed skills or discover installations at other destinations;
+select each destination separately.
+
+npm may download and execute the package before the wizard starts; review npm's
+package execution prompt. The installer itself does not access the network.
+Use explicit flags for automation:
+
+```sh
+npx @gpachnanda/agent-skills@latest update --dest /path/to/project/.agents/skills
+```
+
+This explicit command authorizes replacement without an interactive prompt.
+It updates only installed matching skills; it fails if none are found.
+Use `--skill backstage-catalog-builder` to restrict the update to one skill.
+
+### Offline checkout installation
+
 From a checkout, Node.js 20+ and npm can install the bundled skills and
 their templates without Make or network access:
+
+```sh
+npx --offline --no-install agent-skills-local
+```
+
+With no flags, the installer starts a terminal wizard:
+
+1. Choose the current project or your personal home directory.
+2. Choose a shared Agent Skills, Claude Code, Kiro, Cline, or custom directory.
+3. Choose one skill or all bundled skills.
+4. Review the destination and each install or replacement, then confirm.
+
+The wizard writes nothing before confirmation; Enter at the confirmation
+cancels. Replacing an existing matching skill removes local modifications
+inside that skill. Foreign skills and symlinks remain protected. Personal
+locations are suggestions based on the table below, not proof that your
+assistant version supports them.
+
+The wizard requires both input and output to be terminals. Piped or CI
+invocations with no flags fail with guidance instead of waiting for input.
+Flags keep the existing non-interactive interface; for example:
 
 ```sh
 npx --offline --no-install agent-skills-local --dest .agents/skills --skill backstage-catalog-builder
@@ -57,8 +122,21 @@ are not replaced. This command installs the checkout's revision, not the
 latest remote version: update the checkout separately before using `--update`.
 It does not remove renamed skills; use `make update` for that behavior.
 
-The local package is private and is not published to npm. As a separate
-alternative, the third-party [skills CLI](https://github.com/vercel-labs/skills)
+For example, from the installer checkout, fetch the latest repository
+revision and refresh one installed skill:
+
+```sh
+git pull --ff-only
+npx --offline --no-install agent-skills-local --dest /path/to/project/.agents/skills --skill backstage-catalog-builder --update
+```
+
+Use your original installation destination. Alternatively, rerun the
+no-flags wizard, select that destination and skill, and confirm the
+replacement. Neither route checks for updates automatically or selects a
+remote version; the installed content comes from the current checkout.
+
+The `agent-skills-local` command remains an alias for checkout users.
+As a separate alternative, the third-party [skills CLI](https://github.com/vercel-labs/skills)
 can download and install directly from GitHub after you approve its network
 access and package execution:
 

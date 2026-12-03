@@ -9,10 +9,50 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: verify-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  npm-publish:
+    name: Publish bumped npm package
+    needs: [verify, secrets, techdocs-public, skill-llm, plugin-manifest]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Detect a reviewed package version increase
+        id: release
+        env:
+          RELEASE_BASE: ${{ github.event.before }}
+        run: node scripts/npm-release-plan.cjs
+
+      - name: Require an OIDC-capable npm version
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          node -e 'const {execFileSync}=require("node:child_process"); const v=execFileSync("npm",["--version"],{encoding:"utf8"}).trim(); const [a,b,c]=v.split(".").map(Number); if (!(a>11 || a===11 && (b>5 || b===5 && c>=1))) throw new Error(`npm 11.5.1+ required for trusted publishing; found ${v}`);'
+
+      - name: Inspect the package without publishing
+        if: steps.release.outputs.publish == 'true'
+        run: npm publish --dry-run --ignore-scripts --access public --registry https://registry.npmjs.org
+
+      - name: Publish through npm trusted publishing
+        if: steps.release.outputs.publish == 'true'
+        run: npm publish --provenance --ignore-scripts --access public --registry https://registry.npmjs.org
+
   verify:
     name: Pre-commit, tests, and skill smoke
     runs-on: ubuntu-latest

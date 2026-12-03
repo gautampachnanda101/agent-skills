@@ -149,10 +149,22 @@ manifest validation. Every action is pinned to a commit, and Dependabot
 proposes updates a week after each release.
 Downloads for the model check are cached, so a run takes a few minutes.
 
-`main` has no branch protection, so a failing job does not block a push or a
-merge. Check the result yourself, and fix failures before you release. The `Docs` Action builds this
-MkDocs site and publishes it to
+The active `protect-main` ruleset requires pull requests, resolved review
+threads, and all eight `Verify` checks from GitHub Actions. The branch must
+be up to date before merging. Direct pushes, force pushes, and deletion are
+blocked; there are no configured bypass actors. Keep required check names
+in the ruleset synchronized with workflow job names.
+
+Mandatory approvals and `CODEOWNERS` review are not required while there is
+only one listed owner, because authors cannot approve their own pull
+requests. Add an independent eligible reviewer before enabling that gate.
+Local hooks provide earlier feedback but can be skipped; required CI gates
+merges. See [Make a skill's rules hard](hard-rules.md) for the control
+boundaries.
+
+The `Docs` Action runs after merge, builds this MkDocs site and publishes it to
 [GitHub Pages](https://gautampachnanda101.github.io/agent-skills/).
+It does not run on pull requests and is not a required merge check.
 
 ## Releases
 
@@ -184,3 +196,56 @@ To release:
 
    It skips a version that is already released, and refuses a tag that
    points at another commit.
+
+### npm distribution
+
+The npm package `@gpachnanda/agent-skills` is prepared for public
+distribution but has not had its first publication. It exposes `agent-skills`
+and the compatibility alias `agent-skills-local`. npm installs the bundled
+skill revision; no installer lifecycle scripts or runtime dependencies are
+needed. See [decision 0011](decisions/0011-versioned-npm-distribution.md).
+
+After the one-time npm setup below, merging a stable package-version
+increase into `main` authorizes automatic npm publication. The `npm-publish`
+job in `Verify` waits for all eight checks, checks out the same commit, and
+compares `package.json` with the previous push commit. An unchanged version
+skips publication; a decrease or invalid package fails. Merge the scoped
+package setup without a version bump first, then release through a subsequent
+version-increase PR. Package versions are independent of plugin and skill
+versions.
+
+Before merging a release PR, document the new package version in the
+changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all
+repository gates. CI inspects the package with a dry run, then publishes
+with provenance using npm trusted publishing. It does not publish on PRs,
+create GitHub releases, or store an npm token. Do not reuse published versions:
+a rerun after successful publication fails explicitly at npm rather than
+overwriting or silently ignoring it. Check npm before retrying an ambiguous
+publish failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
+
+#### One-time trusted-publisher setup
+
+A maintainer with npm package access must configure the trusted publisher
+for `@gpachnanda/agent-skills` in npm. The npm account scope differs from the
+GitHub repository owner:
+
+| Field | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `gautampachnanda101` |
+| Repository | `agent-skills` |
+| Workflow filename | `verify.yml` |
+| Environment | None; this job does not use a GitHub environment |
+
+If npm requires an existing package to configure that trust, a maintainer
+must bootstrap its first version using their authenticated npm account,
+then configure the publisher. Do not paste credentials into this repository
+or chat. Check npm's current
+[trusted-publishing documentation](https://docs.npmjs.com/trusted-publishers/)
+for account and first-publication requirements; that source could not be
+retrieved in the implementation environment. Scope ownership, publisher
+configuration, and live publication have not been verified.
+
+The workflow requires npm 11.5.1 or later and GitHub's hosted Ubuntu runner.
+Missing trust, authentication errors, network errors, and duplicate versions
+fail the job; there is no fallback to a stored token or manual approval.
