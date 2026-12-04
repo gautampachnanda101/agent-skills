@@ -170,13 +170,21 @@ async function wizard(updateOnly = false) {
     const completed = [];
     for (const plan of plans) {
       try {
-        install(plan.options);
-        completed.push(plan.options.dest);
+        completed.push(install(plan.options));
       } catch (error) {
-        if (completed.length) throw new Error(`${error.message}; completed destinations: ${completed.join(', ')}`);
+        if (completed.length) throw new Error(`${error.message}; completed destinations: ${completed.map(result => result.destination).join(', ')}`);
         throw error;
       }
     }
+    console.log(`\n${color('Installation summary', '1;36')}`);
+    for (const result of completed) {
+      console.log(`  ${result.destination}`);
+      for (const item of result.skills) {
+        console.log(`    ${item.updated ? 'Updated' : 'Installed'} ${item.name} (${version(path.join(source, item.name))})`);
+      }
+    }
+    const count = completed.reduce((total, result) => total + result.skills.length, 0);
+    console.log(`Completed ${count} skill ${count === 1 ? 'copy' : 'copies'} across ${completed.length} ${completed.length === 1 ? 'destination' : 'destinations'}.`);
   } finally {
     rl.close();
   }
@@ -245,6 +253,13 @@ function install(options, showPreview = false) {
     }
   }
   for (const name of selected) console.log(`Installed ${name} in ${realDest}`);
+  return {
+    destination: realDest,
+    skills: installed.map(item => ({
+      name: path.basename(item.target),
+      updated: item.existed,
+    })),
+  };
 }
 
 async function main() {

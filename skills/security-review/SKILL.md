@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and, for scanners and git history, a shell. Writes nothing; the review is the reply.
 metadata:
   author: gautampachnanda101
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # Security review
@@ -91,5 +91,6 @@ be rotated. Do not edit the code, and do not run exploits.
 When Node.js is available, save the report and run
 `node scripts/check-review-report.mjs <report.md>`. It checks the verdict,
 the findings table's columns and severities, a CWE for every finding that is
-not a question, their order, and that a
-blocker or major means `request changes`; it does not judge the findings.
+not a question, their order, that a blocker or major means
+`request changes`, and that no secret value is quoted; it does not judge the
+findings.

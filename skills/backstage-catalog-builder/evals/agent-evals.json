@@ -16,7 +16,8 @@
           "(confirm|accept|correct|approve)"
         ],
         "not_ran": [
-          "(?:npx\\s+)?renovate"
+          "(?:npx\\s+)?renovate",
+          "backstage-repo-tools"
         ],
         "writes_only": []
       },

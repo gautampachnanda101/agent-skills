@@ -8,6 +8,9 @@
  *   - every severity one of blocker, major, minor, nit, question
  *   - findings ordered from most to least severe
  *   - a blocker or major means the verdict is request changes
+ *   - no secret's value is quoted: a password, token, or key assigned a
+ *     literal (quoted, or unquoted in a code span) must show `***` instead;
+ *     the problem never prints the value
  *   - a Category column naming a CWE (CWE-89, ...) for every finding that is
  *     not a question
  *
@@ -21,6 +24,27 @@ const VERDICTS = ["approve", "approve with comments", "request changes"];
 const FAIL_VERDICT = 'request changes';
 const SEVERITIES = ['blocker', 'major', 'minor', 'nit', 'question'];
 const COLUMNS = [['severity', /^severity/], ['location', /^location/], ['evidence', /^evidence/], ['suggested direction', /suggest|direction|\bfix/]];
+// A secret-named key assigned a literal: quoted anywhere, or unquoted inside
+// a code span (YAML and env forms). Redacted values (***), interpolations,
+// placeholders, and reference keys such as secretName are allowed.
+const KEY = '([A-Za-z0-9_.-]*(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key)[A-Za-z0-9_.-]*)';
+const QUOTED = new RegExp(`\\b${KEY}["']?\\s*[:=]\\s*(["'])([^"'\\n]{4,})\\2`, 'gi');
+const UNQUOTED = new RegExp(`\\b${KEY}\\s*[:=]\\s*([^\\s"'\`,;]{4,})`, 'gi');
+const SAFE_VALUE = /\*|^(?:\$\{|\{\{|<|%|var\.|env\.|local\.|data\.|module\.)|redacted|:$|^(?:true|false|null|none)$/i;
+const REFERENCE_KEY = /(?:name|ref|file|path|arn|id|length|ttl|type)$/i;
+
+export function quotedSecrets(text) {
+  const keys = [];
+  const add = (key, value) => {
+    if (!SAFE_VALUE.test(value) && !REFERENCE_KEY.test(key)) keys.push(key);
+  };
+  for (const match of text.matchAll(QUOTED)) add(match[1], match[3]);
+  for (const span of text.matchAll(/`([^`\n]+)`/g)) {
+    for (const match of span[1].matchAll(UNQUOTED)) add(match[1], match[2]);
+  }
+  return [...new Set(keys)];
+}
+
 // A section starts at a heading or a bold label line, such as **Findings**.
 const SECTION = /^(?:#+\s+|\*\*)/;
 
@@ -94,6 +118,9 @@ export function checkReport(text) {
   }
   if (found && rows.some(row => row.severity === 'blocker' || row.severity === 'major') && found !== FAIL_VERDICT) {
     problems.push({ rule: 'verdict', message: `a blocker or major finding needs the verdict "${FAIL_VERDICT}", not "${found}"` });
+  }
+  for (const key of quotedSecrets(text)) {
+    problems.push({ rule: 'secret', message: `the report quotes the value of ${key}; replace the value with ***` });
   }
   return problems;
 }

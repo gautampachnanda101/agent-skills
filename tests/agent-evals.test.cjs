@@ -2,7 +2,7 @@
 // recorded transcripts are graded against their contracts, and each
 // contract clause is broken in turn to show the grader enforces it.
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -24,6 +24,51 @@ function recording(skill, id) {
   const file = path.join(root, 'skills', skill, 'tests', 'agent-transcripts', `${id}.json`);
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 }
+
+test('slow behaviour evals report progress and stop reporting when finished', async () => {
+  const { runWithProgress } = await load();
+  const messages = [];
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const run = runWithProgress('demo#case run 1/1', () => pending, {
+    intervalMs: 10,
+    report: message => messages.push(message),
+  });
+  assert.match(messages[0], /START demo#case run 1\/1/);
+  await new Promise(resolve => setTimeout(resolve, 35));
+  assert.ok(messages.some(message => /WAIT demo#case run 1\/1.*\d+s/.test(message)));
+  finish('result');
+  assert.equal(await run, 'result');
+  const count = messages.length;
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(messages.length, count);
+});
+
+test('behaviour eval progress timer stops on failure', async () => {
+  const { runWithProgress } = await load();
+  const messages = [];
+  await assert.rejects(runWithProgress('demo#failure', async () => {
+    throw new Error('test failure');
+  }, { intervalMs: 10, report: message => messages.push(message) }), /test failure/);
+  const count = messages.length;
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(messages.length, count);
+});
+
+test('behaviour eval CLI reports the case before an adapter failure', t => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-progress-'));
+  t.after(() => fs.rmSync(out, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, [
+    path.join(root, 'scripts', 'agent-evals.mjs'), '--agent', 'openai',
+    '--model', 'test', '--skill', 'documentation-author', '--eval', 'suggest-first',
+    '--out', out,
+  ], { encoding: 'utf8', timeout: 30_000 });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /START documentation-author#suggest-first run 1\/1/);
+  assert.match(result.stdout, /FAIL documentation-author#suggest-first run 1\/1/);
+  assert.match(result.stdout, /needs --base-url/);
+  assert.ok(result.stdout.indexOf('START ') < result.stdout.indexOf('FAIL '));
+});
 
 test('every skill has behaviour evals', () => {
   const all = fs.readdirSync(path.join(root, 'skills')).filter(skill => fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md')));

@@ -149,6 +149,17 @@ export async function loadAdapter(name) {
   return (await import(pathToFileURL(path.join(root, 'scripts', 'agent-adapters', `${name}.mjs`)).href)).default;
 }
 
+export async function runWithProgress(label, run, { intervalMs = 30_000, report = console.log } = {}) {
+  const started = Date.now();
+  report(`START ${label}`);
+  const timer = setInterval(() => report(`WAIT ${label} (${Math.floor((Date.now() - started) / 1000)}s elapsed; no result yet)`), intervalMs);
+  try {
+    return await run();
+  } finally {
+    clearInterval(timer);
+  }
+}
+
 function copyTree(from, to, skip = () => false) {
   fs.mkdirSync(to, { recursive: true });
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
@@ -461,7 +472,7 @@ async function main() {
         const before = snapshot(dir, adapter.ownFiles);
         const started = Date.now();
         const { prompt, allow } = resolveCase(evalCase, adapter.skillsDir, dir);
-        const transcript = await adapter.run({ dir, prompt, allow, ...settings });
+        const transcript = await runWithProgress(label, () => adapter.run({ dir, prompt, allow, ...settings }));
         if (transcript.fatal) {
           // Stop: every later run would fail the same way, and none of it
           // would be evidence about the skills.

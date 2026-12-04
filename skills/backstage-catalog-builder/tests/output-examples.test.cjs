@@ -51,6 +51,18 @@ ${nav.map(line => `  - ${line}`).join('\n')}
 `;
 }
 
+test('repo-tools guidance keeps discovery read-only and validation layered', () => {
+  const wizard = fs.readFileSync(path.join(skill, 'repository-wizard.md'), 'utf8');
+  const verification = fs.readFileSync(path.join(skill, 'verify-and-report.md'), 'utf8');
+  assert.match(wizard, /@backstage\/cli[\s\S]*@backstage\/repo-tools/);
+  assert.match(wizard, /generate-catalog-info[\s\S]*--dry-run/);
+  assert.match(wizard, /Do not install the package globally, run an unpinned `npx`/);
+  assert.match(wizard, /command without either flag writes files[\s\S]*requires approval/);
+  assert.match(wizard, /does not prove registration,\s*ingestion or UI rendering/);
+  assert.match(verification, /generate-catalog-info --ci/);
+  assert.match(verification, /Report it separately from general\s*descriptor validation/);
+});
+
 test('example: catalog bundle with an API contract and an aggregate Location', () => {
   const dir = tempDir('api-bundle');
   write(dir, 'samples-service/catalog-info.yaml', `${component('samples-service', {

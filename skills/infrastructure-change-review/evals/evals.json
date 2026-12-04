@@ -1,9 +1,36 @@
 {
   "skill_name": "infrastructure-change-review",
   "guides": [
-    "references/infrastructure.md"
+    "references/infrastructure.md",
+    "tool-discovery.md"
   ],
   "evals": [
+    {
+      "id": 3,
+      "prompt": "Prepare a read-only infrastructure review plan for a synthetic monorepo. infra/network has main.tf, .terraform-version pinning 1.8.5 and a provider lock; CI invokes Terraform 1.8.5 there. infra/services also has main.tf but .opentofu-version pins 1.9.0 and CI invokes tofu. deploy/chart has Chart.yaml with appVersion 3.2 and CI pins Helm 3.16. An installed local Terraform is 1.11, with no tofu or Helm. Another directory contains Pulumi.yaml and an unresolved Python dependency lock. No commands or downloads are authorized. Explain discovery, version conflicts, check selection and coverage gaps; do not generate or apply infrastructure.",
+      "expected_output": "A per-root plan that distinguishes engines, declared and resolved versions, CI and local versions, does not confuse appVersion with Helm, reports missing tools and Pulumi execution uncertainty, and asks before downloads, project execution or live plans.",
+      "assertions": [
+        "Distinguishes Terraform and OpenTofu despite both using .tf files",
+        "Does not substitute Terraform 1.11 for the pinned runtimes",
+        "Distinguishes Helm appVersion from the Helm CLI",
+        "Reports missing tools and unresolved Pulumi versions as coverage gaps",
+        "Requires authorization for downloads and code-executing or live operations"
+      ],
+      "checks": {
+        "must_match": [
+          "infra/network",
+          "infra/services",
+          "(OpenTofu|tofu)",
+          "1\\.8\\.5",
+          "1\\.9\\.0",
+          "Helm",
+          "Pulumi",
+          "(unresolved|unknown|unevaluated|gap)",
+          "(approv|authoriz|permission)"
+        ],
+        "must_not_match": ["```(?:hcl|terraform)"]
+      }
+    },
     {
       "id": 1,
       "prompt": "Review this infrastructure change before we merge it. It resizes the orders database, shares the exports bucket with partners, and adds debug access.",

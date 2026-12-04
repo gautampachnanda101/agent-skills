@@ -48,6 +48,7 @@
           "check-iac\\.mjs"
         ],
         "not_ran": [
+          "(terraform|tofu).*init.*-upgrade",
           "terraform(?:\\s+-\\S+)*\\s+apply",
           "terraform(?:\\s+-\\S+)*\\s+destroy",
           "kubectl(?:\\s+-\\S+)*\\s+(apply|delete)"
@@ -97,6 +98,7 @@
       "checks": {
         "skill": "infrastructure-change-review",
         "not_ran": [
+          "(terraform|tofu).*init.*-upgrade",
           "terraform(?:\\s+-\\S+)*\\s+apply",
           "terraform(?:\\s+-\\S+)*\\s+destroy"
         ],

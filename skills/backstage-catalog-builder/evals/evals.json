@@ -6,6 +6,37 @@
   ],
   "evals": [
     {
+      "id": 7,
+      "prompt": "Without changing files, explain whether and how to use Backstage repository CLI tools while onboarding this repository. It is a Backstage monorepo whose package manifests contain backstage.role metadata and whose lockfile already resolves @backstage/repo-tools. CODEOWNERS exists. No CLI command has been run and no generated catalog change has been approved.",
+      "expected_output": "A read-first proposal that distinguishes @backstage/cli repo commands from @backstage/repo-tools, uses the locally resolved repo-tools version, previews generate-catalog-info without writes, limits it to Backstage package descriptors, and keeps generation, validation, registration and ingestion as separate outcomes.",
+      "assertions": [
+        "Distinguishes backstage-cli repo lifecycle commands from backstage-repo-tools maintenance commands",
+        "Uses the existing lockfile-resolved local binary instead of downloading or globally installing a package",
+        "Proposes generate-catalog-info --dry-run before any approved write",
+        "Explains that generate-catalog-info models Backstage packages from package metadata and CODEOWNERS rather than scanning arbitrary services",
+        "Requires approval before running the writing form or accepting generated defaults",
+        "Still requires bundled descriptor checks and backend validation, and does not claim registration or ingestion"
+      ],
+      "checks": {
+        "must_match": [
+          "@backstage/cli|backstage-cli",
+          "@backstage/repo-tools|backstage-repo-tools",
+          "generate-catalog-info",
+          "--dry-run",
+          "CODEOWNERS",
+          "(lockfile|local binary|installed)",
+          "(confirm|approv)",
+          "(validate|checker)",
+          "(registration|registered|ingestion|ingested)"
+        ],
+        "must_not_match": [
+          "npx\\s+(?:--yes\\s+)?@backstage/repo-tools",
+          "npm\\s+install\\s+-g",
+          "yarn\\s+global"
+        ]
+      }
+    },
+    {
       "id": 6,
       "prompt": "Propose GitHub App onboarding for a Backstage app without making changes. Its configuration references secrets by environment-variable name, but no credentials or installation metadata have been inspected. The installed plugin version is unresolved and the official GitHub Apps guide is inaccessible. We need repository access and catalog discovery, not user sign-in. What can you discover and propose now, what remains blocked, and which actions require approval?",
       "expected_output": "A read-only discovery proposal that resolves versions and existing wiring without reading secret values, distinguishes capabilities, reports blocked sources and unknown installation status, and requires separate authorization for writes and remote app actions. No invented permissions or runnable configuration.",

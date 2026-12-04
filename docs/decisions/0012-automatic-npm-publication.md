@@ -35,9 +35,8 @@ can become public without a second prompt, and published versions cannot be
 reused. Review the packed contents and changelog in the release PR.
 
 A maintainer must own the npm scope and configure its trusted publisher.
-If npm requires a bootstrap publication before trust can be configured, that
-first publication is a separate maintainer action. These external prerequisites
-and live publication remain unverified until configured.
+Version 2.0.0 was the bootstrap publication and version 2.0.1 verified the
+trusted-publishing path. Registry availability remains an external dependency.
 
 GitHub releases and tags are not created by this job. Workflow completion
 depends on npm availability; a successful Verify check does not by itself

@@ -29,6 +29,12 @@ the passes that would follow it.
   nav/`!include` resolution, including monorepo package sites. `url:` values
   are recorded but not resolved; site-name mismatches are warnings unless
   `--strict` is passed.
+- In a Backstage package workspace with an already-installed compatible
+  `@backstage/repo-tools`, optionally run the repository's invocation of
+  `backstage-repo-tools generate-catalog-info --ci` before backend validation.
+  This checks only whether package descriptors agree with the tool's
+  package.json and CODEOWNERS model. Report it separately from general
+  descriptor validation, and do not run the writing form during verification.
 - If an accessible Backstage instance and approved credentials are available,
   use the location dry run to validate the published descriptor. After actual
   registration, check the response and, where possible, query the catalog for

@@ -195,6 +195,11 @@ never checks the file's contents.
 
 ## Run the behaviour evals
 
+The runner reports when each case starts and, while waiting for the assistant,
+prints an elapsed-time message every 30 seconds. A waiting message is not a
+pass or evidence that the model is making progress; the result appears only
+when the case finishes.
+
 The skill evals grade a reply. The behaviour evals grade what an assistant
 does with the skill: which skill it loads, which files it reads, which
 commands it runs, and whether it writes anything before you confirm. See
@@ -313,6 +318,21 @@ Three things the first runs found:
 | One review quoted the planted password in its Evidence column | The rule against quoting secrets moved into the Evidence instruction itself |
 | `terraform -chdir=infra init` did not match an allow rule for `terraform init`; the same gap let `terraform -chdir=infra apply` pass an `ask` rule for `terraform apply` | Held commands now match with options before the subcommand, and [Make a skill's rules hard](hard-rules.md) lists both rule forms |
 | A review rated the "public" bucket a question, rightly: two of its four public-access guards were still on | The fixture now makes the bucket public, so the ledger's claim is true |
+
+Release 2.1.0 reply evals on 2026-12-04, three runs per case, with Claude
+Sonnet 5 unless noted:
+
+| Case | Before the fix | After the fix |
+| --- | --- | --- |
+| `backstage-catalog-builder` #3 to #6 | 12 of 12 | Not re-run |
+| `backstage-catalog-builder` #7, repository CLI tools | 0 of 3: replies omitted `backstage-cli` or the follow-up checks | 3 of 3 |
+| `infrastructure-change-review` #1, eight planted defects | 0 of 3: every defect found, but the password quoted | Sonnet 5: 0 of 3, quote caught by the report checker; Claude Opus 5.5: 3 of 3, 100% recall, precision and stability |
+| `infrastructure-change-review` #2, clean change | 1 of 3: clean items put in the findings table | 3 of 3 |
+| `infrastructure-change-review` #3, tool and version discovery | 3 of 3 | Not re-run |
+
+The Sonnet 5 result on #1 is a model difference, not a skill regression:
+Opus 5.5 follows the same text. Both review report checkers now fail on a
+quoted secret value, so the rule holds with any model that runs the checker.
 
 ### Steering: near misses and untested branches
 

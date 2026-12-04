@@ -58,10 +58,10 @@ asked to review changes to it, from
 | [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 |
 | [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 |
 | [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 |
-
-To find the skills for your job, start from [Roles](../roles/index.md).
 | [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 |
 | [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 |
+
+To find the skills for your job, start from [Roles](../roles/index.md).
 
 To make a skill's important rules hold whatever model runs it, apply the
 settings in [Make a skill's rules hard](../hard-rules.md).
