@@ -117,6 +117,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.match(result.stdout, /Enter a number from 1 to 2/);
       assert.match(result.stdout, /Install backstage-catalog-builder/);
       assert.match(result.stdout, /Installation cancelled/);
+      assert.doesNotMatch(result.stdout, /Installation summary/);
       assert.deepEqual(fs.readdirSync(cwd), []);
     });
 
@@ -146,6 +147,9 @@ test('packed npm CLI supports the documented install, update and validation jour
       const target = path.join(cwd, '.agents', 'skills', skill);
       const first = wizard(['1', '1', skillChoice, 'yes'], cwd);
       assert.equal(first.status, 0, first.stderr);
+      assert.match(first.stdout, /Installation summary/);
+      assert.match(first.stdout, /Installed backstage-catalog-builder \(\d+\.\d+\.\d+\)/);
+      assert.match(first.stdout, /Completed 1 skill copy across 1 destination\./);
       assert.equal(fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8'),
         fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'));
       fs.writeFileSync(path.join(target, 'local.txt'), 'preserve until confirmed');
@@ -156,6 +160,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.equal(fs.existsSync(path.join(target, 'local.txt')), true);
       const update = wizard(['1', '1', skillChoice, 'y'], cwd);
       assert.equal(update.status, 0, update.stderr);
+      assert.match(update.stdout, /Updated backstage-catalog-builder \(\d+\.\d+\.\d+\)/);
       assert.equal(fs.existsSync(path.join(target, 'local.txt')), false);
     });
 
@@ -171,7 +176,11 @@ test('packed npm CLI supports the documented install, update and validation jour
       }
       const result = wizard(['1', '6', skillChoice, 'y'], cwd);
       assert.equal(result.status, 0, result.stderr);
+      const summary = result.stdout.split('Installation summary')[1];
+      assert.ok(summary);
+      assert.match(summary, /Completed 4 skill copies across 4 destinations\./);
       for (const dir of dirs) {
+        assert.ok(summary.includes(path.join(cwd, dir, 'skills')));
         assert.equal(fs.readFileSync(path.join(cwd, dir, 'skills', skill, 'SKILL.md'), 'utf8'),
           fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8'));
       }
@@ -199,8 +208,20 @@ test('packed npm CLI supports the documented install, update and validation jour
       const result = wizard(['1', '6', skillChoice, 'y'], cwd);
       assert.equal(result.status, 1);
       assert.match(result.stderr, /Protected existing skill/);
+      assert.doesNotMatch(result.stdout, /Installation summary/);
       assert.equal(fs.existsSync(path.join(cwd, '.agents')), false);
       assert.match(fs.readFileSync(path.join(foreign, 'SKILL.md'), 'utf8'), /another-author/);
+    });
+
+    await t.test('summarizes new and replaced skills separately in a mixed installation', () => {
+      const cwd = project('wizard mixed installation');
+      assert.equal(wizard(['1', '1', skillChoice, 'y'], cwd).status, 0);
+      const result = wizard(['1', '1', '1', 'y'], cwd);
+      assert.equal(result.status, 0, result.stderr);
+      const summary = result.stdout.split('Installation summary')[1];
+      assert.match(summary, /Updated backstage-catalog-builder \(\d+\.\d+\.\d+\)/);
+      assert.match(summary, /Installed documentation-author \(\d+\.\d+\.\d+\)/);
+      assert.ok(summary.includes(`Completed ${names.length} skill copies across 1 destination.`));
     });
 
     await t.test('all locations update only skills already present at each destination', () => {
@@ -209,6 +230,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       const result = wizard(['1', '6', '1', 'y'], cwd, 'update');
       assert.equal(result.status, 0, result.stderr);
       assert.match(result.stdout, /Replace backstage-catalog-builder/);
+      assert.match(result.stdout, /Completed 1 skill copy across 1 destination\./);
       for (const dir of ['.claude', '.kiro', '.cline']) {
         assert.equal(fs.existsSync(path.join(cwd, dir)), false);
       }

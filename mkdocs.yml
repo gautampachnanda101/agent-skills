@@ -19,6 +19,8 @@ nav:
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md
       - release-notes-author: skills/release-notes-author.md
+      - ci-workflow-review: skills/ci-workflow-review.md
+      - infrastructure-change-review: skills/infrastructure-change-review.md
   - Roles:
       - Overview: roles/index.md
       - Product: roles/product.md
@@ -28,8 +30,6 @@ nav:
       - Security: roles/security.md
       - Operations: roles/operations.md
       - Skill owner: roles/skill-owner.md
-      - ci-workflow-review: skills/ci-workflow-review.md
-      - infrastructure-change-review: skills/infrastructure-change-review.md
   - Getting started:
       - Installing the skills: installation.md
       - Using the skills: usage.md

@@ -1,11 +1,11 @@
 ---
 name: infrastructure-change-review
-description: Review an infrastructure-as-code change - Terraform, OpenTofu, Kubernetes manifests, Helm values, or Kustomize - before it merges, for what it could do to production - data loss from a destroy or replacement, data exposed by public access or open network rules, privilege from wildcard IAM or privileged containers, secrets in code, and unpinned modules or images. Reads the diff and the plan, runs the repository's own checks and free scanners read-only, rates each finding by blast radius, and reports a verdict with a rollback note. Never applies, destroys, or changes live resources; a person approves and the pipeline applies. Not for writing new infrastructure code, for CI workflow files, or for application code; use ci-workflow-review, security-review, or peer-code-review for those. Use when asked to review, check, or approve a Terraform, Kubernetes, Helm, or other infrastructure change, pull request, or plan.
+description: Review an infrastructure-as-code change before merge. Discover IaC tools, roots and version evidence from repository configuration and CI before selecting checks. Review Terraform, OpenTofu, Kubernetes, Helm or Kustomize diffs and plans for data loss, exposure, privilege and unpinned dependencies; report unsupported engines and version gaps explicitly. Never applies, destroys or changes live resources. Not for writing infrastructure, CI workflow review or application code; use ci-workflow-review, security-review or peer-code-review. Use for an infrastructure change, pull request or plan review.
 license: Apache-2.0
 compatibility: Host assistant with file-read tools and git; a shell for terraform, tofu, kubectl, or helm in read-only modes and for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Infrastructure change review
@@ -34,14 +34,22 @@ applies it after merge.
 
 ## Run read-only checks
 
+First follow [tool-discovery.md](./tool-discovery.md) to inventory each IaC
+root, wrappers, engines, intended versions and available versions. Do not
+assume one tool or version for an entire repository. The optional bundled
+`node scripts/discover-iac.mjs <repository>` lists filename-based candidates
+without executing repository code; it is a starting point, not validation.
+
 Run what the repository already uses, from its pre-commit or CI
-configuration, then free and open-source tools that are installed. Never
-use a paid service the user has not approved.
+configuration, only after inspecting the exact command and its side effects,
+then suitable free and open-source tools that are installed. Never use a paid
+service the user has not approved. Neither a CI command nor a command called
+validate, plan, preview or template is automatically safe or offline.
 
 | Tool | Read-only command |
 | --- | --- |
-| Terraform or OpenTofu | `fmt -check`, `validate`, and `plan -lock=false` when credentials allow; read a saved plan with `show` |
-| Kubernetes | `kubectl diff`, `kubectl get`, and `kubeconform` or `kube-linter` |
+| Terraform or OpenTofu | Version-matched `fmt -check` and `validate` when initialized; prefer a supplied saved plan with matching `show`; live plans require separate authorization and side-effect review |
+| Kubernetes | Offline schema checks against the intended Kubernetes version; `kubectl diff` or `get` only with authorized cluster context and access |
 | Helm | `helm template` and `helm lint` |
 | Scanners | `tflint`, `trivy config`, `checkov` |
 | Bundled | `node scripts/check-iac.mjs <changed .tf and .yaml files>` |
@@ -85,9 +93,10 @@ changed resource, ask:
 1. **Verdict:** `approve`, `approve with comments`, or `request changes`.
    Any blocker or major means `request changes`.
 2. **Findings:** a table with Severity, Location (`file:line`), Evidence (a
-   short quote, with any secret's value replaced by `***`), and Suggested
-   direction. Say what could break or who could
-   reach what, in a sentence.
+   short quote; if the line holds a secret, replace its value, as in
+   `password = "***"`), and Suggested direction. Say what could break or who
+   could reach what, in a sentence. Only findings go in the table; what you
+   checked and found clean goes under Checks.
 3. **Plan:** what the plan adds, changes, replaces, and destroys, or why no
    plan ran.
 4. **Rollback:** how to undo the change, and what undoing it cannot restore.
@@ -97,4 +106,8 @@ Order findings by severity. Say where a secret is so it can be rotated,
 never what it is. Do not edit the change: a review reports, and the
 author changes the code. When Node.js is available, save the report and run
 `node scripts/check-review-report.mjs <report.md>`, which checks its
-structure.
+structure and fails on a quoted secret value.
+
+Include a tool/version coverage table from the discovery guide. Unsupported
+engines, unresolved versions and incompatible local tools are unevaluated,
+not clean. A `check-iac.mjs` pass covers only its documented text patterns.

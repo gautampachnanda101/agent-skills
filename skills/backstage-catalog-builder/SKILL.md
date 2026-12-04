@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read, Git or Bash tools, and network access for GitHub discovery, the Backstage plugin directory, MCP or catalog APIs. Node.js 20+ is required for the bundled structural checkers; a Python mkdocs install or a running Backstage instance is optional for deeper validation.
 metadata:
   author: gautampachnanda101
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # Backstage catalog builder
@@ -293,6 +293,11 @@ short:
   `node scripts/check-descriptors.mjs <changed-descriptor-files...>` and, for
   TechDocs entities, `node scripts/check-techdocs.mjs <descriptors...>`.
   Neither replaces the app's parser or `validate-entity`.
+- In a Backstage package workspace, an already-installed, version-matched
+  `backstage-repo-tools generate-catalog-info --ci` may add a package-metadata
+  consistency pass. It is not a general descriptor or backend validator; use
+  [repository-wizard.md](./repository-wizard.md) for its applicability and
+  approval gates.
 - Registration is not ingestion: query the catalog for the intended entities
   and processing errors, and compare identities, not just counts.
 - Report changed files, entities, evidence, exclusions, validation results,

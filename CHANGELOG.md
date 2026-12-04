@@ -6,17 +6,26 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
 ### Added
 
+- The npm wizard can install or update in all four listed assistant
+  directories in one confirmed operation, with a duplicate-discovery warning.
+- Wizard headings, option numbers and warnings use terminal color, respecting
+  `NO_COLOR` and `TERM=dumb`.
+- After a confirmed installation or update, the wizard summarizes each
+  destination and each installed or updated skill with its bundled version.
 - The local npm installer starts a confirmation-gated terminal wizard when
   run without flags. Explicit flags remain available for automation.
-- A versioned npm distribution is prepared as
-  `@gpachnanda/agent-skills`, with an `agent-skills` command and an
+- A versioned npm distribution, published as
+  `@gpachnanda/agent-skills` 2.1.0, with an `agent-skills` command and an
   `update` wizard that discovers installed skills at the selected destination
   and previews installed-to-bundled versions.
 - Automatic npm publication after a package-version increase reaches `main`
   and all Verify jobs pass. Uses trusted publishing with provenance rather
-  than a stored token; trusted-publisher setup has been registered.
+  than a stored token. The publishing path has been exercised through version
+  2.0.1.
 - A dependency-free local npm installer for checked-out skills and their
   bundled guides and templates. It supports explicit destinations, one or
   all skills, protected installs and deliberate updates without network
@@ -26,9 +35,26 @@ skill's `metadata.version` field.
 
 ### Changed
 
-- npm package 2.0.1 adds an all-four-locations wizard choice with a
-  duplicate-discovery warning, and terminal colors respecting `NO_COLOR`
-  and `TERM=dumb`.
+- `security-review` 1.1.4 and `infrastructure-change-review` 1.1.0: the
+  bundled report checkers fail when a report quotes a password, token, or key
+  value, without printing it. A reply eval found reviews quoting a planted
+  password; the skill text alone did not hold the rule.
+- Reply evals for this release, three runs per case: `backstage-catalog-builder`
+  15 of 15 after the fix; `infrastructure-change-review` 9 of 9 with Claude
+  Opus 5.5 on the planted-defect case and Claude Sonnet 5 on the others.
+  Sonnet 5 still quotes the planted password (0 of 3); the checker catches it.
+  See [Verification](docs/verification.md).
+- `backstage-catalog-builder` 1.4.0 names the package behind each Backstage
+  repository CLI command it proposes, and the checks that still follow.
+- `backstage-catalog-builder` 1.4.0 adds guarded Backstage repository CLI
+  integration. It distinguishes `backstage-cli repo` lifecycle commands from
+  `@backstage/repo-tools`, uses installed lockfile-resolved tooling first,
+  previews package descriptor generation before approved writes, and keeps
+  generation separate from validation, registration and ingestion.
+- `infrastructure-change-review` 1.1.0 inventories candidate IaC roots,
+  separates declared, resolved, CI and local versions, and reports unsupported
+  coverage explicitly. Adds a filename-only discovery helper and requires
+  side-effect review before initialization, rendering or live planning.
 - `backstage-catalog-builder` 1.3.1 adds GitHub App discovery and
   version-grounded configuration proposals, with separate approval for app
   creation, installation, permission changes and remote access tests.

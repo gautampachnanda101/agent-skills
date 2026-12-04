@@ -98,7 +98,9 @@ With no flags, the installer starts a terminal wizard:
 4. Review the destination and each install or replacement, then confirm.
 
 The wizard writes nothing before confirmation; Enter at the confirmation
-cancels. Replacing an existing matching skill removes local modifications
+cancels. On success it summarizes each destination and installed or updated
+skill, including its bundled version and the number of copies. Replacing an
+existing matching skill removes local modifications
 inside that skill. Foreign skills and symlinks remain protected. Personal
 locations are suggestions based on the table below, not proof that your
 assistant version supports them. Selecting all four can cause duplicate

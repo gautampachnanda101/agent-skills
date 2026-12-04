@@ -9,7 +9,7 @@ cannot express, so inline HTML is allowed for this block only. -->
 <section class="tap-hero">
   <p class="tap-eyebrow">AGENT SKILLS · ANY ASSISTANT · TESTED</p>
   <h1>Skills for every step from a request to a release.</h1>
-  <p class="tap-lede">Twelve skills for coding assistants. Each reads your repository first, writes nothing you have not confirmed, and is tested on what it does, not only on what it says.</p>
+  <p class="tap-lede">Reusable skills for coding assistants. Each reads your repository first, writes nothing you have not confirmed, and is tested on what it does, not only on what it says.</p>
   <div class="tap-actions">
     <a class="tap-button tap-button-primary" href="installation/">Get started</a>
     <a class="tap-button tap-button-secondary" href="skills/">Browse the skills</a>
@@ -20,7 +20,7 @@ cannot express, so inline HTML is allowed for this block only. -->
   <div class="terminal-bar"><span></span><span></span><span></span><strong>shell</strong></div>
   <pre><code><span class="terminal-prompt">$</span> git clone https://github.com/gautampachnanda101/agent-skills
 <span class="terminal-prompt">$</span> cd agent-skills &amp;&amp; make install
-<span class="terminal-success">installed</span>  12 skills in every supported assistant</code></pre>
+<span class="terminal-success">installed</span>  skills in supported assistant directories</code></pre>
 </section>
 
 <div class="formula-grid">
@@ -100,6 +100,7 @@ This documentation is the companion to the
 which carries the CI badges, a summary, and the quick-install commands. The
 pages above hold the detail.
 
-The entity registered for this repository is `component:default/agent-skills`
-in [catalog-info.yaml](https://github.com/gautampachnanda101/agent-skills/blob/main/catalog-info.yaml);
-these TechDocs are attached through the `backstage.io/techdocs-ref` annotation.
+The repository defines `component:default/agent-skills` in
+[catalog-info.yaml](https://github.com/gautampachnanda101/agent-skills/blob/main/catalog-info.yaml).
+Its `backstage.io/techdocs-ref` annotation points to these TechDocs;
+registration and ingestion depend on the Backstage installation.

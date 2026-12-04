@@ -118,7 +118,54 @@ test -n "$RENOVATE_VERSION" && npx --yes --package="renovate@$RENOVATE_VERSION" 
 This is not an offline command. Verify the approved version's requirements and
 flags before running it; a dry run is not a network-isolation guarantee.
 
-## 4. Propose, confirm, implement
+## 4. Optional Backstage repository CLIs
+
+When the target is a Backstage application or package workspace, inspect its
+root and package manifests, lockfile, package-manager declaration, scripts and
+local binaries before proposing a Backstage CLI. Distinguish these tools:
+
+- `@backstage/cli` supplies the normal `backstage-cli repo` lifecycle commands
+  such as repository linting and building. Use only commands supported by the
+  installed version and the repository's own scripts.
+- `@backstage/repo-tools` supplies maintenance tools used by the Backstage
+  repository and compatible package workspaces. Its
+  `generate-catalog-info` command creates or reconciles Backstage package
+  Component descriptors from package metadata and CODEOWNERS. It is not a
+  general service-repository scanner, catalog API client or replacement for
+  descriptor and backend validation.
+
+Use an existing repository script or local binary at the version resolved by
+the lockfile. Do not install the package globally, run an unpinned `npx`
+command, or change a manifest or lockfile automatically. If the tool is absent
+and its package-workspace behavior is useful, identify an exact compatible
+version from version-matched Backstage sources, explain the package download
+and file changes, and obtain approval before installation.
+
+When you explain or propose these tools, name the package that supplies each
+command (`backstage-cli repo` from `@backstage/cli`, or `backstage-repo-tools`
+from `@backstage/repo-tools`) and say why the other one does not fit. End
+with the checks that still follow a generated change: the bundled descriptor
+checkers and backend validation, separately from registration and ingestion.
+
+For `generate-catalog-info`, first verify that the workspace contains
+Backstage packages with `backstage.role` metadata and that CODEOWNERS is
+available. Run the installed command with `--dry-run` for a read-only preview,
+or `--ci` when checking that existing package descriptors are synchronized.
+Use the repository's package-manager invocation rather than assuming Yarn,
+npm or pnpm syntax. The command without either flag writes files and therefore
+requires approval for the exact target workspace. Preserve the pre-run
+worktree state and inspect every resulting diff.
+
+Treat generated names, types and owner mappings as candidate evidence.
+New package descriptors may receive tool defaults such as an experimental
+lifecycle; do not treat those defaults as confirmed business metadata. Preserve
+unrelated descriptor content, reconcile the proposal with organization
+conventions, and obtain confirmation before accepting generated changes. Then
+run the bundled structural checkers and, where available, authorized Backstage
+backend validation. A successful CLI run does not prove registration,
+ingestion or UI rendering.
+
+## 5. Propose, confirm, implement
 
 Present one concise proposal identifying both repository roles and revisions,
 the target output paths, existing files to extend, each suggested entity and

@@ -9,6 +9,9 @@ guides, scripts, and tests. The skills are designed to work across
 assistants, editors, models, and operating systems, though not every client
 has been tested. The skills today:
 
+Infrastructure reviews discover candidate IaC roots and version evidence
+before selecting checks, and report unsupported tools and versions explicitly.
+
 | For | Skills |
 | --- | --- |
 | Deciding what to build | [`specification-author`](./skills/specification-author/SKILL.md), [`specification-review`](./skills/specification-review/SKILL.md), [`decision-record-author`](./skills/decision-record-author/SKILL.md) |
@@ -52,8 +55,8 @@ skill-name/
 
 ## Install
 
-The versioned npm installer is prepared but **not yet published**. After its
-first release and publisher setup, install and update without managing a checkout:
+The versioned npm installer is publicly available. Install and update without
+managing a checkout:
 
 ```sh
 npx @gpachnanda/agent-skills@latest

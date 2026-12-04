@@ -1,6 +1,6 @@
 # backstage-catalog-builder
 
-**Version 1.3.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
+**Version 1.4.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
 
 Scans a GitHub organization, user account, single repository, or selected
 paths and produces evidence-based open-source Backstage catalog entities,
@@ -10,6 +10,11 @@ running Backstage catalog API endpoint with a securely held token.
 Its repository-first wizard reads CI, infrastructure, existing descriptors,
 documentation and an optional separate organization configuration source.
 Optional Renovate CLI extraction requires approval and is not a catalog model.
+For Backstage package workspaces, the skill can also use an already-installed,
+lockfile-resolved `@backstage/repo-tools` CLI to preview or check generated
+package descriptors. It distinguishes that package-maintenance tool from the
+normal `backstage-cli repo` lifecycle commands, requires approval before
+downloads or writes, and still validates generated files independently.
 For GitHub App integrations, the wizard discovers existing wiring and versions
 before proposing configuration. App creation, installation, permission changes,
 and remote access tests need explicit authorization; credentials stay outside
