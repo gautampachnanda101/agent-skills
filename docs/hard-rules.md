@@ -83,7 +83,7 @@ observed behaviour; they are not a runtime permission boundary.
 | `specification-author` | Testable requirements, each covered by a criterion | `check-specification.mjs` in pre-commit or CI |
 | `specification-review`, `security-review` | Report only; never edit | An ask rule for edits |
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
-| `change-plan-author` | No step over the review limit, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
+| `change-plan-author` | No step over the review limit, a reference example per step, a rollback for hard-to-undo steps, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |
 | `infrastructure-change-review` | Never apply or change live resources | `ask` rules for apply and other write commands; see below |
 | `skill-correction` | Never weaken a check to make a case pass | Required review of eval changes by the skill's owner, through `CODEOWNERS` |
@@ -183,7 +183,7 @@ need only Node.js 20 or later:
 | `check-techdocs` | Backstage TechDocs sites | `catalog-info.yaml` |
 | `check-decision-record` | Decision record sections and status | `adr/`, `adrs/`, or `decisions/` with numbered files |
 | `check-specification` | Testable requirements, each covered by a criterion | `spec/` or `specs/` |
-| `check-change-plan` | Step size and checks in a change plan | `plan/` or `plans/` |
+| `check-change-plan` | Step size, checks, reference examples, and rollbacks in a change plan | `plan/` or `plans/` |
 | `check-test-plan` | Every criterion has a test | `test-plan/` or `test-plans/` |
 | `check-release-notes` | Upgrade steps and a rollback for breaking changes | `release-notes/` |
 

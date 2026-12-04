@@ -1,11 +1,13 @@
 # change-plan-author
 
-**Version 1.1.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/SKILL.md) · plugin name `agent-skills:change-plan-author`**
+**Version 1.2.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/SKILL.md) · plugin name `agent-skills:change-plan-author`**
 
 Breaks an approved specification, design, or written request into a
 sequence of small changes that each fit one review. Every step names the
-files it touches, the check that proves it works, its size, and the steps it
-depends on, so the work can stop safely after any of them. It reads the code
+files it touches, an existing example in the repository to follow, the check
+that proves it works, its size, and the steps it depends on. Each step ends
+at one commit, and hard-to-undo steps state their rollback, so the work can
+stop safely after any of them. It reads the code
 first and plans only changes it has located.
 
 ## Grounded in

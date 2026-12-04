@@ -21,6 +21,12 @@ skill's `metadata.version` field.
   `release-notes-author` 1.1.0, `security-review` 1.2.0, `skill-correction`
   1.1.0, `specification-author` 1.1.0, `specification-review` 1.1.0, and
   `test-plan-author` 1.1.0.
+- `change-plan-author` 1.2.0: each step names an existing example in the
+  repository to follow, ends at one commit, and hard-to-undo steps state
+  their rollback. **Checker change:** `check-change-plan` now requires a
+  Reference column (`none: why` where nothing fits) and a rollback for
+  tasks mentioning migrations, schema or data deletion, or permissions.
+  Plans checked by the pre-commit hook need the column added.
 
 ## [2.1.0] - 2026-12-04
 
