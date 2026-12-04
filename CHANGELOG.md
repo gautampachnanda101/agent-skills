@@ -21,6 +21,16 @@ skill's `metadata.version` field.
   `release-notes-author` 1.1.0, `security-review` 1.2.0, `skill-correction`
   1.1.0, `specification-author` 1.1.0, `specification-review` 1.1.0, and
   `test-plan-author` 1.1.0.
+- `change-implementer` 1.0.0: implements one confirmed change-plan step at
+  a time, test first. It shows the new test failing for the stated reason,
+  makes the smallest change in the shape of the step's reference example,
+  and ends at one commit with a `Plan-Step` trailer. Bundled checkers:
+  `check-step` (the diff stays inside the step's files and size, and a test
+  changed and was not weakened; also a commit-msg hook) and
+  `check-traceability` (every acceptance criterion links to a plan task and
+  a test). It never pushes, merges, or deploys.
+  Claude Opus 5.5, three runs per case: reply eval 3 of 3; behaviour cases
+  `confirm-first` and `red-green` 3 of 3 each.
 - `security-review` 1.3.0 checks every dependency a change adds with a new
   bundled `check-dependencies.mjs`: offline, it flags names one edit from
   a well-known npm, PyPI, Go, Cargo, or RubyGems package; with

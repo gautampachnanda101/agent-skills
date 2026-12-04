@@ -33,6 +33,7 @@ the Claude plugin route.
 - [test-plan-author](test-plan-author.md) — plans tests from a specification's acceptance criteria, not from the code, with negative and boundary cases, and writes failing tests first when asked.
 - [security-review](security-review.md) — reviews a change for injection, broken authorization, data exposure, weakened checks, and risky dependencies, after running the repository's own scanners.
 - [change-plan-author](change-plan-author.md) — breaks a spec or request into small, ordered, independently reviewable changes, each with its files, check, and size.
+- [change-implementer](change-implementer.md) — implements one confirmed plan step at a time, test first, inside the step's files and size, and ends at one commit with red and green evidence.
 - [release-notes-author](release-notes-author.md) — drafts release notes that lead with what readers must do: breaking changes with upgrade steps, migrations, and how to roll back.
 - [ci-workflow-review](ci-workflow-review.md) — reviews CI pipelines, GitHub Actions first, for untrusted code with secrets, script injection, broad tokens, unpinned actions, and leaked secrets.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
@@ -57,6 +58,7 @@ asked to review changes to it, from
 | [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 |
 | [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 |
 | [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 |
+| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 |
 | [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 |
 | [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 |
 | [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 |

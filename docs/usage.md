@@ -31,6 +31,7 @@ In this page:
 | [test-plan-author](skills/test-plan-author.md) | "Write a test plan for the account-merge spec in docs/specs/merge-accounts.md." |
 | [security-review](skills/security-review.md) | "Do a security review of the latest commit before I merge it." |
 | [change-plan-author](skills/change-plan-author.md) | "Plan the work for the CSV export spec as a sequence of reviewable changes." |
+| [change-implementer](skills/change-implementer.md) | "Implement step 2 of plans/csv-export.md." |
 | [release-notes-author](skills/release-notes-author.md) | "Draft the release notes for orders-api 1.5.0." |
 | [ci-workflow-review](skills/ci-workflow-review.md) | "Review our GitHub Actions workflows for problems before we enable them on forks." |
 | [infrastructure-change-review](skills/infrastructure-change-review.md) | "Review the latest infrastructure commit before we merge it." |

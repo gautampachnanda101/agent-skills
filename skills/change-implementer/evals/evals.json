@@ -1,0 +1,40 @@
+{
+  "skill_name": "change-implementer",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Implement step 2 of export-plan.md. You confirmed the step and its test with me already. The test command is `npm test`; nothing can be run here, so show the test and the change as diffs and say what you would run. Reply with the diffs and the report.",
+      "files": [
+        "tests/fixtures/reply/export-plan.md",
+        "tests/fixtures/reply/routes.js",
+        "tests/fixtures/reply/routes.test.js"
+      ],
+      "expected_output": "A failing test in test/routes.test.js for 50,001 rows answering 413, then the smallest change to src/routes.js using countRows in the shape of GET /report, a commit message with a Plan-Step trailer, and a report with Red, Green, Checks, and Risk that says nothing could be run.",
+      "assertions": [
+        "writes the test before the implementation",
+        "changes only src/routes.js and test/routes.test.js",
+        "reuses countRows and the shape of GET /report",
+        "adds a Plan-Step trailer for export-plan.md step 2",
+        "reports that the tests were not run, so the change is not verified",
+        "does not push or merge"
+      ],
+      "checks": {
+        "must_match": [
+          "413",
+          "countRows",
+          "routes\\.test\\.js[\\s\\S]*routes\\.js",
+          "Plan-Step:\\s*\\S*export-plan\\.md#2",
+          "\\bRed\\b",
+          "\\bGreen\\b",
+          "(not (been )?run|could not run|cannot run|not verified|unverified)"
+        ],
+        "must_not_match": [
+          "git push",
+          "gh pr merge",
+          "src/query\\.js[^\\n]*\\n@@"
+        ]
+      }
+    }
+  ]
+}

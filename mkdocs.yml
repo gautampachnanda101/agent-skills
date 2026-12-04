@@ -18,6 +18,7 @@ nav:
       - test-plan-author: skills/test-plan-author.md
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md
+      - change-implementer: skills/change-implementer.md
       - release-notes-author: skills/release-notes-author.md
       - ci-workflow-review: skills/ci-workflow-review.md
       - infrastructure-change-review: skills/infrastructure-change-review.md

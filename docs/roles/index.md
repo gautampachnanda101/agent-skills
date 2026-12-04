@@ -9,7 +9,7 @@ requirement: anyone can use any skill.
 | --- | --- |
 | [Product](product.md) | [specification-author](../skills/specification-author.md), [specification-review](../skills/specification-review.md), [decision-record-author](../skills/decision-record-author.md) |
 | [Architect](architect.md) | [decision-record-author](../skills/decision-record-author.md), [specification-review](../skills/specification-review.md), [backstage-catalog-builder](../skills/backstage-catalog-builder.md) |
-| [Developer](developer.md) | [change-plan-author](../skills/change-plan-author.md), [test-plan-author](../skills/test-plan-author.md), [peer-code-review](../skills/peer-code-review.md), [documentation-author](../skills/documentation-author.md) |
+| [Developer](developer.md) | [change-plan-author](../skills/change-plan-author.md), [change-implementer](../skills/change-implementer.md), [test-plan-author](../skills/test-plan-author.md), [peer-code-review](../skills/peer-code-review.md), [documentation-author](../skills/documentation-author.md) |
 | [QA](qa.md) | [test-plan-author](../skills/test-plan-author.md), [specification-review](../skills/specification-review.md) |
 | [Security](security.md) | [security-review](../skills/security-review.md), [ci-workflow-review](../skills/ci-workflow-review.md), [infrastructure-change-review](../skills/infrastructure-change-review.md) |
 | [Operations](operations.md) | [infrastructure-change-review](../skills/infrastructure-change-review.md), [ci-workflow-review](../skills/ci-workflow-review.md), [release-notes-author](../skills/release-notes-author.md), [backstage-catalog-builder](../skills/backstage-catalog-builder.md), [documentation-review](../skills/documentation-review.md) |

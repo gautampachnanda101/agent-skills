@@ -41,6 +41,21 @@
   entry: scripts/pre-commit-hook.mjs check-change-plan
   language: script
   files: (^|/)plans?/[^/]+\.md$
+# A commit-msg hook: checks the staged diff of a commit whose message has a
+# "Plan-Step: <plan.md>#<n>" trailer against that step.
+- id: check-step
+  name: Change stays inside its plan step
+  entry: scripts/pre-commit-hook.mjs check-step
+  args: [--message]
+  language: script
+  stages: [commit-msg]
+# Set args to your specification, change plan, and test plan.
+- id: check-traceability
+  name: Specification, plan, and test plan link up
+  entry: scripts/pre-commit-hook.mjs check-traceability
+  language: script
+  pass_filenames: false
+  files: (^|/)(specs?|plans?|test-plans?)/[^/]+\.md$
 - id: check-test-plan
   name: Test plans
   entry: scripts/pre-commit-hook.mjs check-test-plan

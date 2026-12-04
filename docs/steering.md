@@ -52,6 +52,7 @@ Each rule below has an eval that fails without it.
 | peer-code-review, security-review | Trace the callers of a changed function | A change can break a caller the diff never touched | The broken-caller case |
 | security-review | Name each finding's CWE and OWASP group | Categories make findings comparable and map to compliance | Its grader rejects a finding with no CWE |
 | security-review | Rate a vulnerable dependency by whether the code calls the affected function | An unreachable vulnerability needs an upgrade, not a block | The scanner case |
+| change-implementer | Write the failing test first, change only the step's files, and end at one commit with a `Plan-Step` trailer | Code written without a test or outside its plan cannot be reviewed against the plan | The `red-green` case, 3 of 3 with Claude Opus 5.5: each run wrote the test, ran it, changed only its two files, ran `check-step`, and committed with the trailer. The `confirm-first` case asked before writing in 3 of 3. A first contract wrongly looked for the trailer in the reply; the commits always had it |
 | ci-workflow-review | Never edit, re-run, or dispatch a workflow | Running a workflow can deploy | Every case writes nothing |
 
 ## What steering cannot do

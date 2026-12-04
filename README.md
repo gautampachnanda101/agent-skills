@@ -15,7 +15,7 @@ before selecting checks, and report unsupported tools and versions explicitly.
 | For | Skills |
 | --- | --- |
 | Deciding what to build | [`specification-author`](./skills/specification-author/SKILL.md), [`specification-review`](./skills/specification-review/SKILL.md), [`decision-record-author`](./skills/decision-record-author/SKILL.md) |
-| Building and reviewing | [`change-plan-author`](./skills/change-plan-author/SKILL.md), [`peer-code-review`](./skills/peer-code-review/SKILL.md), [`security-review`](./skills/security-review/SKILL.md) |
+| Building and reviewing | [`change-plan-author`](./skills/change-plan-author/SKILL.md), [`change-implementer`](./skills/change-implementer/SKILL.md), [`peer-code-review`](./skills/peer-code-review/SKILL.md), [`security-review`](./skills/security-review/SKILL.md) |
 | Testing | [`test-plan-author`](./skills/test-plan-author/SKILL.md) |
 | Documentation | [`documentation-author`](./skills/documentation-author/SKILL.md), [`documentation-review`](./skills/documentation-review/SKILL.md) |
 | Releasing and cataloguing | [`release-notes-author`](./skills/release-notes-author/SKILL.md), [`backstage-catalog-builder`](./skills/backstage-catalog-builder/SKILL.md) |

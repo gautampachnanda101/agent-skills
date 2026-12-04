@@ -26,6 +26,8 @@ export const CHECKERS = {
   'check-decision-record': ['decision-record-author', false],
   'check-specification': ['specification-author', false],
   'check-change-plan': ['change-plan-author', true],
+  'check-step': ['change-implementer', true],
+  'check-traceability': ['change-implementer', false],
   'check-test-plan': ['test-plan-author', true],
   'check-release-notes': ['release-notes-author', true],
 };
