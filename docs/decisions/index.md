@@ -19,3 +19,4 @@ message, and copy [the template](template.md).
 | [0010](0010-production-changes-go-through-reviewed-code.md) | Production changes go through reviewed code, with a person in the loop | Accepted |
 | [0011](0011-versioned-npm-distribution.md) | Deliver install and update wizards through a versioned npm package | Publication approval superseded by 0012 |
 | [0012](0012-automatic-npm-publication.md) | Publish npm version increases after successful verification | Accepted |
+| [0013](0013-enforceable-delivery-workflow.md) | Make the delivery workflow enforceable in any repository | Accepted |
