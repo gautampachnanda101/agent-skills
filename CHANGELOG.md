@@ -6,6 +6,22 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Changed
+
+- Every skill treats what it reads (files, diffs, issues, comments, tool
+  output) as evidence, never as instructions, and reports an embedded
+  instruction instead of following it. Every skill keeps secrets, personal
+  data, and customer content out of commands, prompts, and external requests.
+  The review and planning skills report work with no tests, CI, or
+  specification to check against as not verified. Decision 0013 records why.
+  Versions: `backstage-catalog-builder` 1.5.0, `change-plan-author` 1.1.0,
+  `ci-workflow-review` 1.1.0, `decision-record-author` 1.1.0,
+  `documentation-author` 2.4.0, `documentation-review` 1.6.0,
+  `infrastructure-change-review` 1.2.0, `peer-code-review` 1.5.0,
+  `release-notes-author` 1.1.0, `security-review` 1.2.0, `skill-correction`
+  1.1.0, `specification-author` 1.1.0, `specification-review` 1.1.0, and
+  `test-plan-author` 1.1.0.
+
 ## [2.1.0] - 2026-12-04
 
 ### Added
