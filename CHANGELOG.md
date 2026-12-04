@@ -21,6 +21,12 @@ skill's `metadata.version` field.
   `release-notes-author` 1.1.0, `security-review` 1.2.0, `skill-correction`
   1.1.0, `specification-author` 1.1.0, `specification-review` 1.1.0, and
   `test-plan-author` 1.1.0.
+- `security-review` 1.3.0 checks every dependency a change adds with a new
+  bundled `check-dependencies.mjs`: offline, it flags names one edit from
+  a well-known npm, PyPI, Go, Cargo, or RubyGems package; with
+  `--registry` and the user's authorization, it confirms the package
+  exists and was not first published in the last 30 days. It never installs
+  or runs a package.
 - `change-plan-author` 1.2.0: each step names an existing example in the
   repository to follow, ends at one commit, and hard-to-undo steps state
   their rollback. **Checker change:** `check-change-plan` now requires a

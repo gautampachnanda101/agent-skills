@@ -1,0 +1,31 @@
+diff --git a/package.json b/package.json
+index 1b2c3d4..5e6f7a8 100644
+--- a/package.json
++++ b/package.json
+@@ -8,6 +8,7 @@
+   "dependencies": {
+     "express": "^4.19.2",
++    "lodahs": "^4.17.21",
+     "pg": "^8.11.5"
+   }
+ }
+diff --git a/scripts/requirements.txt b/scripts/requirements.txt
+index 0a1b2c3..4d5e6f7 100644
+--- a/scripts/requirements.txt
++++ b/scripts/requirements.txt
+@@ -1,2 +1,3 @@
+ boto3==1.34.120
++reqeusts==2.32.3
+ click==8.1.7
+diff --git a/src/report.js b/src/report.js
+index 7c8d9e0..1f2a3b4 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -1,4 +1,5 @@
+ const express = require('express');
++const _ = require('lodahs');
+ 
+ module.exports = function report(rows) {
+-  return rows.map(r => r.total);
++  return _.sumBy(rows, 'total');
+ };

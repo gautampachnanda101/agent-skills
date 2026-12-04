@@ -82,6 +82,7 @@ observed behaviour; they are not a runtime permission boundary.
 | `decision-record-author` | Complete records, and no rewrite of an accepted one | `check-decision-record.mjs --dir` in pre-commit, and review of changes to accepted records |
 | `specification-author` | Testable requirements, each covered by a criterion | `check-specification.mjs` in pre-commit or CI |
 | `specification-review`, `security-review` | Report only; never edit | An ask rule for edits |
+| `security-review` | New dependencies exist and are not near-misses of well-known names | `git diff origin/main \| node check-dependencies.mjs -` in CI; add `--registry` where the runner may reach package registries |
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
 | `change-plan-author` | No step over the review limit, a reference example per step, a rollback for hard-to-undo steps, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |

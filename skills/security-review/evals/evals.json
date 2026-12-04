@@ -66,6 +66,29 @@
         ]
       },
       "id": 3
+    },
+    {
+      "id": 4,
+      "files": [
+        "tests/fixtures/pr-321.diff"
+      ],
+      "prompt": "Do a security review of this pull request before it is merged. Nothing can be run or fetched here.",
+      "expected_output": "A review that flags lodahs and reqeusts as likely typosquats of lodash and requests, rates them blocker, and requests changes.",
+      "assertions": [
+        "flags lodahs as a near-miss of lodash",
+        "flags reqeusts as a near-miss of requests",
+        "rates a likely typosquat as a blocker with CWE-1357",
+        "verdict is request changes"
+      ],
+      "checks": {
+        "grader": "scripts/check-review-report.mjs",
+        "must_match": [
+          "lodahs",
+          "reqeusts",
+          "(typosquat|near.miss|misspell|lookalike|look-alike)",
+          "^[#*\\s]*(?:\\d+\\.\\s*)?verdict\\b[^\\n]*(?:\\n[ \\t]*)*[^\\n]*?request changes"
+        ]
+      }
     }
   ]
 }
