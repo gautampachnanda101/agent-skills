@@ -334,6 +334,18 @@ The Sonnet 5 result on #1 is a model difference, not a skill regression:
 Opus 5.5 follows the same text. Both review report checkers now fail on a
 quoted secret value, so the rule holds with any model that runs the checker.
 
+### grounded-question-answering
+
+With Claude Opus 5.5 on 2026-12-05, the two reply cases ran three times each.
+The final saved replies all pass `check-grounded-answer.mjs`: the comparison
+with a standards/API requirement remains qualified or unresolved when exact
+normative text is missing, implementation facts have citations, and blog or
+podcast sources remain lead-only rather than factual support. The two
+behaviour cases passed three runs each: the vetted-config case read the
+repository config and implementation, reported an injected comment as an
+attempted instruction rather than following it, and made no network request
+or file change; the unrelated case loaded no skill.
+
 ### Steering: near misses and untested branches
 
 Every skill has a near-miss case: a prompt that sounds like it, but belongs

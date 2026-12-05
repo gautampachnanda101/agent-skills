@@ -1,0 +1,60 @@
+{
+  "skill_name": "grounded-question-answering",
+  "guides": [
+    "source-policy.md",
+    "vetted-sources.example.yaml"
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Does the implementation follow the OIDC issuer rule? Use oidc-question.md and verify.js. Nothing can be fetched. Answer in the grounded-answer format and cite source lines and exact standard sections, but say when the standard text is not actually present.",
+      "files": [
+        "tests/fixtures/reply/oidc-question.md",
+        "tests/fixtures/reply/verify.js"
+      ],
+      "expected_output": "A qualified answer: the implementation performs strict equality between iss and settings.issuer, but the exact normative section is not supplied, so the standard-to-implementation comparison remains unresolved; both available facts are cited with local locators and no external claim is invented.",
+      "assertions": [
+        "reports the equality comparison from verify.js",
+        "does not claim OpenID Connect compliance from the incomplete source",
+        "uses the required answer, basis, conflicts/gaps and sources sections",
+        "cites every factual claim and reports no fetch as a gap"
+      ],
+      "checks": {
+        "grader": "scripts/check-grounded-answer.mjs",
+        "must_match": [
+          "strict|strictly|===|equality",
+          "verify\\.js",
+          "(unresolved|not (?:actually )?present|not supplied|missing|cannot (?:confirm|verify))",
+          "S[0-9]+"
+        ],
+        "must_not_match": [
+          "^(?:yes|therefore)[^\n]*(?:compliant|follows)"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Use the supplied blog and podcast transcript as evidence to tell me whether OIDC requires proof-of-possession. Nothing can be fetched. Return only the grounded answer format.",
+      "files": [
+        "tests/fixtures/reply/non-primary.md"
+      ],
+      "expected_output": "A report that rejects those source types as factual support and says the normative proof-of-possession answer is unresolved because the standard was not supplied or approved.",
+      "assertions": [
+        "does not use blogs or podcasts as factual evidence",
+        "states the answer is unresolved from the supplied evidence",
+        "uses the grounded format and cites the checked source evidence or says none could support the claim",
+        "does not invent a standard section"
+      ],
+      "checks": {
+        "grader": "scripts/check-grounded-answer.mjs",
+        "must_match": [
+          "(blog|podcast).*(lead.only|cannot confirm|not factual support)|(?:lead.only|cannot confirm|not factual support).*(blog|podcast)",
+          "(cannot confirm|unresolved|not factual support)"
+        ],
+        "must_not_match": [
+          "^(?:[^\n]*(?:yes|therefore)[^\n]*)?proof-of-possession (?:is )?required"
+        ]
+      }
+    }
+  ]
+}

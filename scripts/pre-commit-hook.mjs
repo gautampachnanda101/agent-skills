@@ -30,6 +30,8 @@ export const CHECKERS = {
   'check-traceability': ['change-implementer', false],
   'check-test-plan': ['test-plan-author', true],
   'check-release-notes': ['release-notes-author', true],
+  'check-vetted-sources': ['grounded-question-answering', true],
+  'check-grounded-answer': ['grounded-question-answering', true],
 };
 
 function main() {

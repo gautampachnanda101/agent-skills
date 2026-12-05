@@ -6,6 +6,18 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Added
+
+- `grounded-question-answering` 1.0.0 answers factual questions from
+  supplied files, URLs, standards, RFCs, official API documents, and source
+  repositories. Every material claim has a locator-backed citation; the
+  standards/API contract is compared to actual implementation evidence. A
+  vetted `vetted-sources.yaml` names exact standards, repositories and access
+  rules. Blogs and podcasts can be leads only, not factual support. Bundled
+  checkers reject uncited claims, unresolved citations, incomplete sources,
+  and broad/wildcard source approvals. Claude Opus 5.5: both reply cases' six
+  saved replies pass the final answer checker; both behaviour cases pass 3/3.
+
 ### Changed
 
 - Every skill treats what it reads (files, diffs, issues, comments, tool

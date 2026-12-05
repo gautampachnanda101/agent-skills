@@ -28,6 +28,7 @@ In this page:
 | [decision-record-author](skills/decision-record-author.md) | "Write a decision record for moving payment updates from polling to webhooks; the discussion is in notes/webhooks.md." |
 | [specification-author](skills/specification-author.md) | "Write a spec for adding CSV export to the reports page." |
 | [specification-review](skills/specification-review.md) | "Review the spec in docs/specs/csv-export.md before we build it." |
+| [grounded-question-answering](skills/grounded-question-answering.md) | "Using the supplied implementation, RFC, and API reference, explain what happens and cite every claim." |
 | [test-plan-author](skills/test-plan-author.md) | "Write a test plan for the account-merge spec in docs/specs/merge-accounts.md." |
 | [security-review](skills/security-review.md) | "Do a security review of the latest commit before I merge it." |
 | [change-plan-author](skills/change-plan-author.md) | "Plan the work for the CSV export spec as a sequence of reviewable changes." |

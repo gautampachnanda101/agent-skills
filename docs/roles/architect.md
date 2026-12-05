@@ -9,6 +9,7 @@ Shape how the system fits together, and record why.
 | [decision-record-author](../skills/decision-record-author.md) | The options and their trade-offs | A decision record that supersedes rather than rewrites |
 | [specification-review](../skills/specification-review.md) | A specification, and the code it touches | Contradictions between the spec and the system |
 | [backstage-catalog-builder](../skills/backstage-catalog-builder.md) | Repositories and their evidence | Catalog entities, ownership, and TechDocs, after confirmation |
+| [grounded-question-answering](../skills/grounded-question-answering.md) | Supplied files, repositories, standards, RFCs, and official APIs | Cited answers that separate normative requirements, implementation evidence, and inference |
 
 ## What you approve
 

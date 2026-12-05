@@ -257,6 +257,19 @@ installs the bank, as accepted in
 | 14. Add fixtures for several stacks, a monorepo, and a repository with no tests or CI | Fixtures for the new and changed skills | `tests/agent-evals.test.cjs` | M | 3, 7, 11 |
 | 15. Record behaviour runs for new and stale skills | `skills/*/tests/agent-transcripts/` | Recordings graded by the test suite; a person approves the paid runs | S | 13, 14 |
 | 16. Update the principles, role pages, plugin metadata, and changelog | `docs/plan.md`, `docs/roles/`, `.claude-plugin/plugin.json`, `CHANGELOG.md` | `claude plugin validate --strict .`; full pre-commit | M | 15 |
+| 17. Add `grounded-question-answering` | `skills/grounded-question-answering/`, vetted-source configuration and readers, registration files | Reply and behaviour evals: each material claim has a source, conflicts and gaps are reported, and podcast/blog sources cannot support an unconfirmed fact | M | 16 |
+
+Task 17 accepts URLs, Word, Excel, PDF, Markdown, text, and image inputs,
+plus local or open-source repository paths. User-provided sources are the
+source of truth; established standards supplement them and are checked
+against the actual implementation. Answers cite every material claim,
+distinguish specification requirements from implementation observations and
+inference, and report conflicts or missing evidence instead of inventing an
+answer. A vetted-source YAML configuration names approved standards,
+repositories, and domains. Podcasts and blogs may provide leads, but cannot
+support an otherwise unconfirmed factual answer. The skill declares optional
+file-extraction, OCR, spreadsheet, and network dependencies rather than
+assuming them.
 
 Risks: `repository-guardrails` writes configuration that changes how
 assistants and CI behave, so it previews every file and needs its own `ask`

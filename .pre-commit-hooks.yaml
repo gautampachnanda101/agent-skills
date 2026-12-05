@@ -61,6 +61,16 @@
   entry: scripts/pre-commit-hook.mjs check-test-plan
   language: script
   files: (^|/)test-plans?/[^/]+\.md$
+- id: check-vetted-sources
+  name: Vetted Q&A source policy
+  entry: scripts/pre-commit-hook.mjs check-vetted-sources
+  language: script
+  files: (^|/)vetted-sources\.ya?ml$
+- id: check-grounded-answer
+  name: Grounded Q&A citations
+  entry: scripts/pre-commit-hook.mjs check-grounded-answer
+  language: script
+  files: (^|/)(answers?)/.*\.md$
 - id: check-release-notes
   name: Release notes
   entry: scripts/pre-commit-hook.mjs check-release-notes

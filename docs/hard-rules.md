@@ -84,6 +84,7 @@ observed behaviour; they are not a runtime permission boundary.
 | `specification-review`, `security-review` | Report only; never edit | An ask rule for edits |
 | `security-review` | New dependencies exist and are not near-misses of well-known names | `git diff origin/main \| node check-dependencies.mjs -` in CI; add `--registry` where the runner may reach package registries |
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
+| `grounded-question-answering` | Every material factual claim has a resolvable citation; podcasts/blogs are leads only; a cited implementation and standard are not conflated | `check-grounded-answer.mjs`, `check-vetted-sources.mjs`, and assistant settings that ask before external network or importer commands |
 | `change-implementer` | One plan step per change, test first, inside its files and size; never push or merge | `check-step` as a commit-msg hook and in CI, `check-traceability` in CI, and a deny rule for `git push` and merges |
 | `change-plan-author` | No step over the review limit, a reference example per step, a rollback for hard-to-undo steps, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |
@@ -188,6 +189,8 @@ need only Node.js 20 or later:
 | `check-change-plan` | Step size, checks, reference examples, and rollbacks in a change plan | `plan/` or `plans/` |
 | `check-step` | A commit with a `Plan-Step` trailer stays inside that step, changes a test, and fits the step size | commit-msg stage |
 | `check-traceability` | Every criterion has a plan task and a test, and nothing names a missing one | `args`: your spec, plan, and test plan |
+| `check-grounded-answer` | Every factual statement is cited, every citation resolves, each source has a locator, and blog/podcast evidence is labelled leads-only | Answers saved from grounded Q&A |
+| `check-vetted-sources` | The vetted source config has exact targets, trust/access classes, and no wildcard approval | `vetted-sources.yaml` files |
 | `check-test-plan` | Every criterion has a test | `test-plan/` or `test-plans/` |
 | `check-release-notes` | Upgrade steps and a rollback for breaking changes | `release-notes/` |
 
