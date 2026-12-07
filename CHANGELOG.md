@@ -20,6 +20,9 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- npm package `2.2.0` includes the status command and terminal help updates.
+  Main releases compare against published stable versions so an unpublished
+  version can be retried or corrected without publishing a downgrade.
 - `agent-evals --stale-only` avoids model calls for current recordings.
   Fixture commands no longer inherit model credentials or workflow-control
   variables; cloud authentication and quota errors stop subsequent cases.

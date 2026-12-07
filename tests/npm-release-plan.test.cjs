@@ -11,21 +11,29 @@ const pkg = version => ({
   version, private: false, publishConfig: { access: 'public' },
 });
 
-test('npm release plan publishes only stable version increases', () => {
-  assert.deepEqual(releasePlan(pkg('2.0.0'), pkg('2.0.0')), { publish: false, version: '2.0.0' });
-  for (const version of ['2.0.1', '2.1.0', '3.0.0']) {
-    assert.deepEqual(releasePlan(pkg('2.0.0'), pkg(version)), { publish: true, version });
+test('npm release plan publishes unpublished main versions and rejects registry downgrades', () => {
+  const published = ['0.0.0-stage', '2.0.0', '2.0.1'];
+  assert.deepEqual(releasePlan(pkg('2.0.1'), pkg('2.0.1'), published), { publish: false, version: '2.0.1' });
+  assert.deepEqual(releasePlan(pkg('2.2.0'), pkg('2.2.0'), published), { publish: true, version: '2.2.0' });
+  for (const version of ['2.1.0', '3.0.0']) {
+    assert.deepEqual(releasePlan(pkg('2.0.0'), pkg(version), published), { publish: true, version });
   }
-  assert.throws(() => releasePlan(pkg('2.1.0'), pkg('2.0.9')), /must increase/);
+  assert.deepEqual(releasePlan(pkg('3.0.0'), pkg('2.2.0'), ['2.1.0']), { publish: true, version: '2.2.0' });
+  assert.deepEqual(releasePlan(pkg('3.9.9'), pkg('3.10.0'), ['3.9.0', '3.2.0']), { publish: true, version: '3.10.0' });
+  assert.deepEqual(releasePlan(pkg('3.0.0'), pkg('2.1.0'), ['2.1.0']), { publish: false, version: '2.1.0' });
+  assert.throws(() => releasePlan(pkg('3.0.0'), pkg('2.2.0'), ['2.1.0', '3.0.0']), /newer than.*published/);
+  assert.throws(() => releasePlan(pkg('2.0.0'), pkg('2.1.0'), ['2.2.0']), /newer than.*published/);
+  for (const invalid of [undefined, [], ['2.1.0-beta.1'], [null], '2.1.0']) {
+    assert.throws(() => releasePlan(pkg('3.0.0'), pkg('2.2.0'), invalid), /published npm versions/);
+  }
   for (const version of ['2.0.1-beta.1', 'v2.0.1', '02.0.1', 'invalid']) {
     assert.throws(() => releasePlan(pkg('2.0.0'), pkg(version)), /stable X.Y.Z/);
   }
   assert.throws(() => releasePlan(pkg('2.0.0'), { ...pkg('2.0.1'), private: true }), /public scoped/);
   assert.throws(() => releasePlan(pkg('2.0.0'), { ...pkg('2.0.1'), name: 'another-package' }), /public scoped/);
   assert.throws(() => releasePlan(pkg('2.0.0'), { ...pkg('2.0.1'), publishConfig: { access: 'restricted' } }), /public scoped/);
-  assert.throws(() => releasePlan({ ...pkg('2.0.0'), name: 'old-package' }, pkg('2.0.1')), /merge package setup/);
-  assert.deepEqual(releasePlan({ ...pkg('2.0.0'), name: 'old-package' }, pkg('2.0.0')),
-    { publish: false, version: '2.0.0' });
+  assert.throws(() => releasePlan({ ...pkg('2.0.0'), name: 'old-package' }, pkg('2.0.1'), published), /merge package setup/);
+  assert.throws(() => releasePlan({ ...pkg('2.0.0'), name: 'old-package' }, pkg('2.0.0'), ['2.0.0']), /merge package setup/);
 });
 
 test('npm release plan CLI compares real commits and writes GitHub outputs', t => {
@@ -47,16 +55,33 @@ test('npm release plan CLI compares real commits and writes GitHub outputs', t =
   git('-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'base');
   const base = git('rev-parse', 'HEAD');
   const output = path.join(dir, 'output');
-  const run = value => spawnSync(process.execPath, [script], {
+  const npm = path.join(dir, 'npm');
+  fs.writeFileSync(npm, '#!/usr/bin/env node\nif (process.env.FAKE_NPM_FAIL) process.exit(1);\nprocess.stdout.write(process.env.FAKE_NPM_VERSIONS);\n', { mode: 0o755 });
+  const run = (value, overrides = {}) => spawnSync(process.execPath, [script], {
     cwd: dir, encoding: 'utf8',
-    env: { ...process.env, RELEASE_BASE: value, GITHUB_OUTPUT: output },
+    env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, RELEASE_BASE: value,
+      GITHUB_OUTPUT: output, FAKE_NPM_VERSIONS: '["2.0.0"]', ...overrides },
   });
   assert.equal(run(base).status, 0);
   assert.match(fs.readFileSync(output, 'utf8'), /publish=false/);
   fs.writeFileSync(output, '');
+  assert.equal(run(base, { FAKE_NPM_VERSIONS: '["1.0.0"]' }).status, 0);
+  assert.equal(fs.readFileSync(output, 'utf8'), 'publish=true\nversion=2.0.0\n');
+  fs.writeFileSync(output, '');
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg('2.0.1')));
   assert.equal(run(base).status, 0);
   assert.equal(fs.readFileSync(output, 'utf8'), 'publish=true\nversion=2.0.1\n');
+  fs.writeFileSync(output, '');
+  const published = run(base, { FAKE_NPM_VERSIONS: '["2.1.0"]' });
+  assert.equal(published.status, 1);
+  assert.match(published.stderr, /newer than.*published/);
+  assert.equal(fs.readFileSync(output, 'utf8'), '');
+  const unavailable = run(base, { FAKE_NPM_FAIL: '1' });
+  assert.equal(unavailable.status, 1);
+  assert.equal(fs.readFileSync(output, 'utf8'), '');
+  const malformed = run(base, { FAKE_NPM_VERSIONS: 'not-json' });
+  assert.equal(malformed.status, 1);
+  assert.equal(fs.readFileSync(output, 'utf8'), '');
   for (const invalid of ['', 'main', '0'.repeat(40), 'f'.repeat(40)]) {
     const result = run(invalid);
     assert.equal(result.status, 1);

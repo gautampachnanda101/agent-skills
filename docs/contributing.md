@@ -222,12 +222,15 @@ and the compatibility alias `agent-skills-local`. npm installs the bundled
 skill revision; no installer lifecycle scripts or runtime dependencies are
 needed. See [decision 0011](decisions/0011-versioned-npm-distribution.md).
 
-With the npm setup below, merging a stable package-version
-increase into `main` authorizes automatic npm publication. The `npm-publish`
-job in `Verify` waits for all eight checks, checks out the same commit, and
-compares `package.json` with the previous push commit. An unchanged version
-skips publication; a decrease or invalid package fails. Package versions are
-independent of plugin and skill versions. Before publishing a changed package
+With the npm setup below, a push to `main` authorizes automatic publication
+when the stable package version in `package.json` is newer than every stable
+version published on npm, even if the previous push used the same version.
+The `npm-publish` job in `Verify` waits for all eight checks and checks out
+the same commit. It skips an already published version and fails on a
+downgrade below the highest published stable version. An unpublished
+version can be corrected downward if it is still newer than all published
+stable versions. Registry lookup failures block publication. Package versions are
+independent of plugin and skill versions. Before publishing an unpublished package
 version, a separate read-only job refreshes stale or missing recordings with
 Ollama Cloud (`gpt-oss:120b`) using the repository secret `OLLAMA_API_KEY`.
 This job runs only for verified `main` releases, never for pull requests.
@@ -242,9 +245,9 @@ changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all
 repository gates. CI inspects the package with a dry run, then publishes
 with provenance using npm trusted publishing. It does not publish on PRs,
 create GitHub releases, or store an npm token. Do not reuse published versions:
-a rerun after successful publication fails explicitly at npm rather than
-overwriting or silently ignoring it. Check npm before retrying an ambiguous
-publish failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
+a rerun after successful publication reports that the version is already
+published and skips it. Check npm before retrying an ambiguous publish
+failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
 
 If publication failed before npm accepted the version, use **Run workflow**
 for `Verify` on `main`, with `release_base` set to the full commit SHA before
