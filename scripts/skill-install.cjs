@@ -193,9 +193,12 @@ async function status(args) {
       if (!dest) throw new Error('Destination must not be empty');
       reportStatus([path.resolve(dest)]);
     } else {
-      const bases = choice === '1' ? [process.cwd()] : choice === '2' ? [os.homedir()] : [process.cwd(), os.homedir()];
-      reportStatus([...new Set(bases.flatMap(base =>
-        ['.agents', '.claude', '.kiro', '.cline'].map(directory => path.resolve(base, directory, 'skills'))))]);
+      const projectDirs = ['.agents', '.github', '.claude', '.kiro', '.cline', '.opencode', '.gemini', '.cursor', '.windsurf'];
+      const personalDirs = ['.agents', '.copilot', '.claude', '.kiro', '.cline', '.config/opencode', '.gemini', '.cursor', '.codeium/windsurf'];
+      const destinations = [];
+      if (choice !== '2') destinations.push(...projectDirs.map(dir => path.resolve(process.cwd(), dir, 'skills')));
+      if (choice !== '1') destinations.push(...personalDirs.map(dir => path.resolve(os.homedir(), dir, 'skills')));
+      reportStatus([...new Set(destinations)]);
     }
   } finally {
     rl.close();

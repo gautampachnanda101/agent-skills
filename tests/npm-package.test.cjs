@@ -153,6 +153,39 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.match(custom.stdout, /backstage-catalog-builder: \d+\.\d+\.\d+/);
     });
 
+    await t.test('status discovers documented project and personal assistant locations', () => {
+      const cwd = project('status all locations');
+      const home = project('status home');
+      const projectDirs = ['.agents', '.github', '.claude', '.kiro', '.cline', '.opencode', '.gemini', '.cursor', '.windsurf'];
+      const homeDirs = ['.agents', '.copilot', '.claude', '.kiro', '.cline', '.config/opencode', '.gemini', '.cursor', '.codeium/windsurf'];
+      const createSkills = (base, dirs, prefix) => dirs.forEach((location, index) => {
+        const name = `${prefix}-${index}`;
+        const target = path.join(base, location, 'skills', name);
+        fs.mkdirSync(target, { recursive: true });
+        fs.writeFileSync(path.join(target, 'SKILL.md'), `---\nname: ${name}\n---\n`);
+      });
+      createSkills(cwd, projectDirs, 'project-skill');
+      createSkills(home, homeDirs, 'personal-skill');
+      const runStatus = choice => spawnSync(process.execPath, ['--require', tty, bin, 'status'], {
+        cwd, env: { ...env, HOME: home, USERPROFILE: home },
+        input: `${choice}\n`, encoding: 'utf8', timeout: 15_000,
+      });
+      const projectStatus = runStatus('1');
+      const personalStatus = runStatus('2');
+      const bothStatus = runStatus('3');
+      for (const result of [projectStatus, personalStatus, bothStatus]) assert.equal(result.status, 0, result.stderr);
+      for (let i = 0; i < projectDirs.length; i++) {
+        assert.ok(projectStatus.stdout.includes(`project-skill-${i}:`));
+        assert.ok(bothStatus.stdout.includes(`project-skill-${i}:`));
+      }
+      for (let i = 0; i < homeDirs.length; i++) {
+        assert.ok(personalStatus.stdout.includes(`personal-skill-${i}:`));
+        assert.ok(bothStatus.stdout.includes(`personal-skill-${i}:`));
+      }
+      assert.doesNotMatch(projectStatus.stdout, /personal-skill-/);
+      assert.doesNotMatch(personalStatus.stdout, /project-skill-/);
+    });
+
     await t.test('requires final confirmation and reprompts invalid choices', () => {
       const cwd = project('wizard cancelled');
       const result = wizard(['invalid', '1', '1', skillChoice, ''], cwd);
