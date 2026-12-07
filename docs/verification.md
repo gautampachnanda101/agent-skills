@@ -290,6 +290,24 @@ Download, review and commit them if you want to reuse them in later runs;
 otherwise stale cases run again on the next release. Artifacts from failed
 jobs may contain partial results and old recordings, not a passing release.
 
+To diagnose one case without publishing or saving a release recording, run
+the **Diagnose agent eval** workflow on `main`. For example:
+
+```sh
+gh workflow run diagnose-agent-eval.yml --ref main \
+  -f skill=documentation-author -f eval=rule-choice
+```
+
+This makes one Ollama Cloud run and consumes quota. The workflow retains
+structured events, replies, tool exchanges and checked output files for seven days as an
+`agent-eval-diagnostics-<run-id>-<attempt>` artifact, even if the case fails.
+It redacts exact and JSON-escaped occurrences of the Ollama credential in the
+JSON and structured logs; review the artifact before sharing it because model
+output and fixture content are still included. Fatal errors before a diagnostic
+is written remain in the workflow log. The diagnostic workflow has no
+publishing permission and does not change the release gate or reuse a passing
+diagnostic as evidence.
+
 Results on 2026-11-26 with Claude Code and Claude Opus 5.5, after fixing the
 harness problems the first run exposed:
 

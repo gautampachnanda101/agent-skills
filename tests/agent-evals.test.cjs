@@ -70,6 +70,72 @@ test('behaviour eval CLI reports the case before an adapter failure', t => {
   assert.ok(result.stdout.indexOf('START ') < result.stdout.indexOf('FAIL '));
 });
 
+test('diagnostic artifacts sanitize JSON and tool logs without leaking the model credential', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-diagnostics-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const source = path.join(dir, 'raw');
+  const destination = path.join(dir, 'safe');
+  fs.mkdirSync(source);
+  const secret = 'test-"credential"';
+  fs.writeFileSync(path.join(source, 'case.json'), JSON.stringify({
+    reply: `before ${secret} after`,
+    events: [{ command: secret }],
+    files: { [secret]: secret },
+  }));
+  fs.writeFileSync(path.join(source, 'case.log'), JSON.stringify({
+    output: secret, arguments: JSON.stringify({ credential: secret }),
+  }) + '\n');
+  const script = path.join(root, 'scripts', 'sanitize-eval-diagnostics.mjs');
+  const result = spawnSync(process.execPath, [script, source, destination], {
+    encoding: 'utf8', env: { ...process.env, OPENAI_API_KEY: secret },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(fs.readdirSync(destination), ['case.json', 'case.log']);
+  const content = fs.readFileSync(path.join(destination, 'case.json'), 'utf8');
+  assert.deepEqual(JSON.parse(content), {
+    reply: 'before [REDACTED] after',
+    events: [{ command: '[REDACTED]' }],
+    files: { '[REDACTED]': '[REDACTED]' },
+  });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(destination, 'case.log'), 'utf8')), {
+    output: '[REDACTED]', arguments: '{"credential":"[REDACTED]"}',
+  });
+
+  const missingSecret = spawnSync(process.execPath, [script, source, path.join(dir, 'missing')], {
+    encoding: 'utf8', env: { ...process.env, OPENAI_API_KEY: '' },
+  });
+  assert.equal(missingSecret.status, 2);
+  assert.equal(fs.existsSync(path.join(dir, 'missing')), false);
+
+  fs.writeFileSync(path.join(source, 'case.json'), JSON.stringify({ [secret]: 1, '[REDACTED]': 2 }));
+  const collision = spawnSync(process.execPath, [script, source, path.join(dir, 'collision')], {
+    encoding: 'utf8', env: { ...process.env, OPENAI_API_KEY: secret },
+  });
+  assert.notEqual(collision.status, 0);
+  assert.match(collision.stderr, /redacted diagnostic keys collide/);
+
+  fs.writeFileSync(path.join(source, 'case.json'), '{}');
+  fs.writeFileSync(path.join(source, 'case.log'), `invalid JSON ${secret}`);
+  const invalid = spawnSync(process.execPath, [script, source, path.join(dir, 'invalid')], {
+    encoding: 'utf8', env: { ...process.env, OPENAI_API_KEY: secret },
+  });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /invalid diagnostic JSON/);
+  assert.doesNotMatch(invalid.stderr, /test-"credential"/);
+});
+
+test('diagnostic workflow runs one case on main without publishing', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/diagnose-agent-eval.yml'), 'utf8');
+  assert.match(workflow, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /--skill "\$SKILL" --eval "\$EVAL"/);
+  assert.doesNotMatch(workflow, /--record|npm publish|id-token: write|contents: write/);
+  assert.match(workflow, /if: always\(\) && steps\.sanitize\.outcome == 'success'/);
+  assert.match(workflow, /\.eval-results\/diagnostic\/\*\.json/);
+  assert.match(workflow, /\.eval-results\/diagnostic\/\*\.log/);
+  assert.match(workflow, /include-hidden-files: true/);
+});
+
 test('every skill has behaviour evals', () => {
   const all = fs.readdirSync(path.join(root, 'skills')).filter(skill => fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md')));
   assert.deepEqual(skills.sort(), all.sort());
