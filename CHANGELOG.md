@@ -6,8 +6,20 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Added
+
+- Release-only Ollama Cloud evidence refreshes with `gpt-oss:120b`, using
+  the `OLLAMA_API_KEY` repository secret in a separate read-only job.
+  Stale or missing cases run before publication, and passing recordings are
+  preserved as artifacts and rechecked by the publisher. Pull-request tests
+  remain credential-free. A manual `Verify` run can retry an unpublished
+  version using its pre-bump commit SHA.
+
 ### Changed
 
+- `agent-evals --stale-only` avoids model calls for current recordings.
+  Fixture commands no longer inherit model credentials or workflow-control
+  variables; cloud authentication and quota errors stop subsequent cases.
 - CI can test behaviour graders with explicitly synthetic contract fixtures
   when recordings are missing. Synthetic fixtures are not model evidence;
   releases still require genuine, current recordings for every case.

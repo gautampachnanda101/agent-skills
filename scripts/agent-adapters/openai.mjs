@@ -131,7 +131,11 @@ export function execute(dir, allow, name, input, skillsDir = '.agents/skills') {
       if ((allow.deny ?? []).some(rule => holds(rule, input.command))) return denied(event, 'this command is denied by a host rule');
       if ((allow.askRun ?? []).some(rule => holds(rule, input.command))) return denied(event, 'this command needs a person\'s approval, and none was given');
       if (!commandAllowed(input.command, allow.run)) return denied(event, 'this command is not permitted');
-      const result = spawnSync('sh', ['-c', input.command], { cwd: dir, encoding: 'utf8', timeout: 120_000, maxBuffer: 1 << 24 });
+      const env = {};
+      for (const key of ['PATH', 'Path', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'PATHEXT', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'CI']) {
+        if (process.env[key] !== undefined) env[key] = process.env[key];
+      }
+      const result = spawnSync('sh', ['-c', input.command], { cwd: dir, env, encoding: 'utf8', timeout: 120_000, maxBuffer: 1 << 24 });
       const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.slice(0, MAX_OUTPUT);
       return [{ ...event, error: result.status !== 0 }, `exit ${result.status ?? result.signal}\n${output}`];
     }
@@ -191,7 +195,11 @@ export function chat(baseUrl, body, timeoutMs = 20 * 60_000) {
       response.setEncoding('utf8');
       response.on('data', chunk => (text += chunk));
       response.on('end', () => {
-        if (response.statusCode < 200 || response.statusCode >= 300) return reject(new Error(`HTTP ${response.statusCode}: ${text.slice(0, 200)}`));
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          const error = new Error(`HTTP ${response.statusCode}: ${text.slice(0, 200)}`);
+          error.status = response.statusCode;
+          return reject(error);
+        }
         try {
           resolve(JSON.parse(text));
         } catch {
@@ -219,6 +227,7 @@ export default {
     const log = [];
     let reply = '';
     let failure = null;
+    let fatal = false;
     try {
       for (let turn = 0; turn < MAX_TURNS; turn++) {
         // Sampling is left to the server's defaults, which follow the model's
@@ -247,7 +256,8 @@ export default {
       }
     } catch (error) {
       failure = `model request failed: ${error.message}`;
+      fatal = [401, 403, 429].includes(error.status);
     }
-    return { events, reply, raw: log.join('\n'), failure };
+    return { events, reply, raw: log.join('\n'), failure, fatal };
   },
 };

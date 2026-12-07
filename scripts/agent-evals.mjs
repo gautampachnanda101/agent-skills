@@ -51,7 +51,7 @@
  * Usage:
  *   node scripts/agent-evals.mjs --agent <adapter> [--model <model>]
  *     [--base-url <url>] [--skill <name>] [--eval <id>] [--runs <n>]
- *     [--out <dir>] [--keep] [--record]
+ *     [--out <dir>] [--keep] [--record] [--stale-only]
  *   node scripts/agent-evals.mjs --grade <skill> <eval-id> <record.json> [--save]
  *   node scripts/agent-evals.mjs --stale   recordings older than their skill
  *
@@ -458,14 +458,20 @@ async function main() {
   const onlyEval = option('--eval');
   const keep = process.argv.includes('--keep');
   const recordDir = process.argv.includes('--record');
+  const pending = process.argv.includes('--stale-only')
+    ? new Set(staleRecordings().map(item => `${item.skill}#${item.eval}`))
+    : null;
   const out = path.resolve(option('--out', path.join(root, '.eval-results', 'agent', agent)));
   const skills = only ? [only] : fs.readdirSync(path.join(root, 'skills')).filter(skill => loadCases(skill));
   fs.mkdirSync(out, { recursive: true });
   const summary = [];
+  let matchedCases = 0;
   for (const skill of skills) {
     const spec = loadCases(skill);
     if (!spec) usageError(`no evals/agent-evals.json for skill "${skill}"`);
     for (const evalCase of spec.evals.filter(e => !onlyEval || String(e.id) === onlyEval)) {
+      matchedCases++;
+      if (pending && !pending.has(`${skill}#${evalCase.id}`)) continue;
       for (let run = 1; run <= runs; run++) {
         const label = `${skill}#${evalCase.id} run ${run}/${runs}`;
         const dir = scaffold(skill, evalCase, adapter.skillsDir);
@@ -504,6 +510,10 @@ async function main() {
   }
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
   if (!summary.length) {
+    if (pending && matchedCases) {
+      console.log('No stale or missing recordings matched; no model calls were made.');
+      process.exit(0);
+    }
     console.error('agent-evals: no cases matched');
     process.exit(1);
   }

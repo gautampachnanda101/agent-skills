@@ -226,6 +226,111 @@ test('the built-in agent runs a tool loop against an OpenAI-compatible server', 
   assert.equal(fs.existsSync(path.join(dir, 'notes.txt')), false);
 });
 
+test('fixture commands cannot inherit model credentials or GitHub workflow control variables', async t => {
+  const { execute } = await loadAdapter('openai');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-env-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const keys = ['OPENAI_API_KEY', 'OLLAMA_API_KEY', 'ACTIONS_RUNTIME_TOKEN', 'GITHUB_ENV', 'GITHUB_OUTPUT'];
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  t.after(() => {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  for (const key of keys) process.env[key] = 'test-only-value';
+  fs.writeFileSync(path.join(dir, 'probe.cjs'), `console.log(JSON.stringify(${JSON.stringify(keys)}.map(key => process.env[key] === undefined)));\n`);
+  const [event, output] = execute(dir, { run: ['node probe.cjs'], write: [] }, 'run_command', { command: 'node probe.cjs' });
+  assert.equal(event.error, false, output);
+  assert.deepEqual(JSON.parse(output.split('\n')[1]), keys.map(() => true));
+});
+
+test('cloud requests authenticate and stop on authentication or quota failures', async t => {
+  const adapter = (await loadAdapter('openai')).default;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cloud-agent-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const previous = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'test-only-cloud-key';
+  t.after(() => {
+    if (previous === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previous;
+  });
+  let status = 401;
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push({ path: req.url, authorization: req.headers.authorization });
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'test rejection' }));
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  for (status of [401, 403, 429]) {
+    const result = await adapter.run({
+      dir, prompt: 'Test request', allow: { run: [], write: [] }, model: 'test',
+      baseUrl: `http://127.0.0.1:${server.address().port}/v1`,
+    });
+    assert.equal(result.fatal, true);
+    assert.match(result.failure, new RegExp(`HTTP ${status}`));
+    assert.deepEqual(result.events, []);
+  }
+  assert.deepEqual(requests, [401, 403, 429].map(() => ({
+    path: '/v1/chat/completions', authorization: 'Bearer test-only-cloud-key',
+  })));
+});
+
+test('--stale-only records missing and stale cases, skips current cases, and rejects unknown cases', async t => {
+  const { skillDigest } = await load();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stale-only-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, 'scripts'), path.join(dir, 'scripts'), { recursive: true });
+  const skillDir = path.join(dir, 'skills', 'demo');
+  const fixture = path.join(skillDir, 'tests', 'fixtures', 'agent', 'demo', 'base');
+  const recordings = path.join(skillDir, 'tests', 'agent-transcripts');
+  fs.mkdirSync(fixture, { recursive: true });
+  fs.mkdirSync(recordings, { recursive: true });
+  fs.mkdirSync(path.join(skillDir, 'evals'));
+  fs.writeFileSync(path.join(fixture, 'README.md'), '# Demo\n');
+  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '---\nname: demo\ndescription: Test-only skill.\nmetadata:\n  version: "1.0.0"\n---\n# Demo\n');
+  fs.writeFileSync(path.join(skillDir, 'evals', 'agent-evals.json'), JSON.stringify({
+    skill_name: 'demo',
+    evals: ['current', 'stale', 'missing'].map(id => ({
+      id, fixture: 'tests/fixtures/agent/demo', prompt: 'Run the demo.',
+      checks: { skill: 'demo', must_match: ['^demo$'] },
+    })),
+  }));
+  const current = JSON.stringify({ skill_version: '1.0.0', skill_digest: skillDigest('demo', path.join(dir, 'skills')) });
+  fs.writeFileSync(path.join(recordings, 'current.json'), current);
+  fs.writeFileSync(path.join(recordings, 'stale.json'), JSON.stringify({ skill_version: '1.0.0', skill_digest: 'old' }));
+  const fake = path.join(dir, 'claude');
+  const events = [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 's', name: 'Skill', input: { skill: 'demo' } }] } },
+    { type: 'result', result: 'demo' },
+  ];
+  fs.writeFileSync(fake, `#!/bin/sh\ncat >/dev/null\nprintf '%s\\n' ${events.map(event => `'${JSON.stringify(event)}'`).join(' ')}\n`, { mode: 0o755 });
+  const args = [
+    path.join(dir, 'scripts', 'agent-evals.mjs'), '--agent', 'claude-code',
+    '--model', 'test', '--stale-only', '--record', '--out', path.join(dir, 'out'),
+  ];
+  const result = spawnSync(process.execPath, args, { env: { ...process.env, CLAUDE_BIN: fake }, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /2\/2 runs passed/);
+  assert.equal(fs.readFileSync(path.join(recordings, 'current.json'), 'utf8'), current);
+  for (const id of ['stale', 'missing']) {
+    const recorded = JSON.parse(fs.readFileSync(path.join(recordings, `${id}.json`), 'utf8'));
+    assert.equal(recorded.skill_digest, JSON.parse(current).skill_digest);
+    assert.equal(recorded.reply, 'demo');
+  }
+  const noCalls = spawnSync(process.execPath, args, { env: { ...process.env, CLAUDE_BIN: path.join(dir, 'does-not-exist') }, encoding: 'utf8' });
+  assert.equal(noCalls.status, 0, noCalls.stdout + noCalls.stderr);
+  assert.match(noCalls.stdout, /no model calls were made/);
+  const invalid = spawnSync(process.execPath, [...args, '--eval', 'unknown'], { encoding: 'utf8' });
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /no cases matched/);
+});
+
 test('paths are matched across /private, and recordings hold no machine paths', async () => {
   const { relativeTo, redact } = await load();
   assert.equal(relativeTo('/var/folders/x/T/agent-eval-abc', '/private/var/folders/x/T/agent-eval-abc/docs/setup.md'), 'docs/setup.md');

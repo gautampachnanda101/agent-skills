@@ -228,8 +228,14 @@ job in `Verify` waits for all eight checks, checks out the same commit, and
 compares `package.json` with the previous push commit. An unchanged version
 skips publication; a decrease or invalid package fails. Package versions are
 independent of plugin and skill versions. Before publishing a changed package
-version, CI also requires current genuine behaviour recordings through
-`scripts/check-release-evidence.mjs`; synthetic grader fixtures do not qualify.
+version, a separate read-only job refreshes stale or missing recordings with
+Ollama Cloud (`gpt-oss:120b`) using the repository secret `OLLAMA_API_KEY`.
+This job runs only for verified `main` releases, never for pull requests.
+It consumes Cloud quota and preserves recordings as an artifact, not a Git
+commit. The publisher restores that artifact and requires current genuine
+behaviour recordings through `scripts/check-release-evidence.mjs`; synthetic
+grader fixtures do not qualify. See [Behaviour evals](verification.md#run-the-behaviour-evals)
+for the credential boundary and artifact retention.
 
 Before merging a release PR, document the new package version in the
 changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all
@@ -239,6 +245,20 @@ create GitHub releases, or store an npm token. Do not reuse published versions:
 a rerun after successful publication fails explicitly at npm rather than
 overwriting or silently ignoring it. Check npm before retrying an ambiguous
 publish failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
+
+If publication failed before npm accepted the version, use **Run workflow**
+for `Verify` on `main`, with `release_base` set to the full commit SHA before
+the failed package-version bump. This retries evidence generation and
+publication without inventing a new package version:
+
+```sh
+gh workflow run verify.yml --ref main -f release_base=FULL_PRE_BUMP_COMMIT_SHA
+```
+
+The manual path runs the same checks and cannot publish from a feature
+branch. A rerun uses its original workflow definition; to use workflow
+changes, merge them before starting a new manual run. Do not retry a version
+npm already accepted.
 
 #### One-time trusted-publisher setup
 

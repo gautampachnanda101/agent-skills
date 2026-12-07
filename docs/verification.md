@@ -244,8 +244,8 @@ A local model costs nothing, but needs one that calls tools; for example,
 start llama.cpp with `llama-server -m <model.gguf> --jinja`. Add `SKILL=`,
 `RUNS=`, or `RECORD=1`. Transcripts and grades go to `.eval-results/agent/`.
 
-These evals call a model, so CI never runs them. Instead, `RECORD=1` saves
-each passing run to the skill's `tests/agent-transcripts/`. The test suite
+Pull-request checks do not call a hosted model. `RECORD=1` saves each
+passing run to the skill's `tests/agent-transcripts/`. The test suite
 grades every recording against its contract, and breaks each clause in turn
 to check that grading fails. If a case has no recording yet, CI requires an
 explicitly synthetic sample under `tests/contract-fixtures/` instead. Such
@@ -258,6 +258,37 @@ cannot hide a failing recording.
 Release verification remains separate: `make release-evidence` requires
 genuine, current recordings for every case and does not read contract
 fixtures. Re-record after changing a skill.
+To refresh only stale or missing cases with Ollama Cloud from your machine:
+
+```sh
+node scripts/agent-evals.mjs --agent openai --model gpt-oss:120b \
+  --base-url https://ollama.com/v1 --stale-only --record
+```
+
+Set `OPENAI_API_KEY` in your environment through your credential tooling;
+never put the value in a command, file, or workflow.
+
+For package releases on `main`, `Verify` refreshes stale or missing cases
+with Ollama Cloud's `gpt-oss:120b` at `https://ollama.com/v1`, using the
+repository secret `OLLAMA_API_KEY`. This consumes your Cloud quota; a model
+is not assumed to pass merely because another one did. Missing credentials,
+failed contracts, authentication errors and quota limits block publication.
+Authentication and quota errors stop the remaining runs rather than
+repeating the same failed request for every case.
+
+The recording job runs only after the eight verification checks pass, with
+read-only repository permissions and no npm publishing or OIDC permission.
+It has a 180-minute timeout.
+Only the model-request step receives the secret. Fixture commands receive a
+limited environment without model credentials or GitHub workflow-control
+variables. Pull requests never receive this secret.
+
+Recordings are retained for 14 days in the `release-evidence-<commit-sha>`
+artifact. Publication downloads that run's artifact and rechecks the release
+gate. The workflow never commits generated recordings to the repository.
+Download, review and commit them if you want to reuse them in later runs;
+otherwise stale cases run again on the next release. Artifacts from failed
+jobs may contain partial results and old recordings, not a passing release.
 
 Results on 2026-11-26 with Claude Code and Claude Opus 5.5, after fixing the
 harness problems the first run exposed:
