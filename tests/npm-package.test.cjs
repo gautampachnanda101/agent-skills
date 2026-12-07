@@ -86,6 +86,35 @@ test('packed npm CLI supports the documented install, update and validation jour
     assert.match(missing.stderr, /No installed bundled skills/);
   });
 
+  await t.test('status lists installed skills without changing them or hiding foreign skills', () => {
+    const statusDest = path.join(dir, 'status skills');
+    assert.equal(cli('install', '--dest', statusDest, '--skill', skill).status, 0);
+    const descriptor = path.join(statusDest, skill, 'SKILL.md');
+    const original = fs.readFileSync(descriptor, 'utf8');
+    fs.writeFileSync(descriptor, original.replace(/version: ["']?\d+\.\d+\.\d+["']?/, 'version: 0.0.1'));
+    const foreign = path.join(statusDest, 'my-skill');
+    fs.mkdirSync(foreign);
+    fs.writeFileSync(path.join(foreign, 'SKILL.md'), '---\nname: my-skill\n---\n');
+    const foreignMatch = path.join(statusDest, 'documentation-author');
+    fs.mkdirSync(foreignMatch);
+    fs.writeFileSync(path.join(foreignMatch, 'SKILL.md'), '---\nname: documentation-author\nmetadata:\n  author: another-author\n  version: 1.0.0\n---\n');
+    fs.symlinkSync(foreign, path.join(statusDest, 'linked-skill'), 'dir');
+    const result = cli('status', '--dest', statusDest);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /backstage-catalog-builder: 0\.0\.1 \(bundled \d+\.\d+\.\d+\)/);
+    assert.match(result.stdout, /my-skill: version unavailable \(not bundled\)/);
+    assert.match(result.stdout, /documentation-author: 1\.0\.0 \(bundled name, ownership not verified\)/);
+    assert.match(result.stdout, /linked-skill: symbolic link \(not inspected\)/);
+    assert.match(fs.readFileSync(descriptor, 'utf8'), /version: 0\.0\.1/);
+    const absent = path.join(dir, 'missing-status-destination');
+    const missing = cli('status', '--dest', absent);
+    assert.equal(missing.status, 0, missing.stderr);
+    assert.match(missing.stdout, /No skills directory/);
+    assert.equal(fs.existsSync(absent), false);
+    assert.match(cli('status').stderr, /requires a terminal/);
+    assert.equal(cli('status', '--dest', statusDest, '--update').status, 1);
+  });
+
   await t.test('packed wizard previews, confirms, cancels and protects existing skills', async t => {
     const prefix = path.join(dir, 'wizard package');
     const installPackage = run('npm', [
@@ -109,6 +138,20 @@ test('packed npm CLI supports the documented install, update and validation jour
       fs.mkdirSync(location);
       return location;
     };
+
+    await t.test('status chooses a scope interactively and lists project skills', () => {
+      const cwd = project('status project');
+      const dest = path.join(cwd, '.agents', 'skills');
+      assert.equal(cli('install', '--dest', dest, '--skill', skill).status, 0);
+      const result = wizard(['invalid', '1'], cwd, 'status');
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /Enter a number from 1 to 4/);
+      assert.match(result.stdout, /backstage-catalog-builder: \d+\.\d+\.\d+ \(bundled \d+\.\d+\.\d+, up to date\)/);
+      assert.match(result.stdout, /No skills directory/);
+      const custom = wizard(['4', dest], cwd, 'status');
+      assert.equal(custom.status, 0, custom.stderr);
+      assert.match(custom.stdout, /backstage-catalog-builder: \d+\.\d+\.\d+/);
+    });
 
     await t.test('requires final confirmation and reprompts invalid choices', () => {
       const cwd = project('wizard cancelled');
@@ -140,6 +183,28 @@ test('packed npm CLI supports the documented install, update and validation jour
         assert.equal(plain.status, 0, plain.stderr);
         assert.doesNotMatch(plain.stdout, /\x1b\[/);
       }
+    });
+
+    await t.test('help is structured and colored only for supported terminals', () => {
+      const cwd = project('help output');
+      const help = (overrides, args = ['--help'], terminal = true) => {
+        const environment = { ...env, TERM: 'xterm-256color', ...overrides };
+        if (overrides.NO_COLOR === undefined) delete environment.NO_COLOR;
+        const nodeArgs = terminal ? ['--require', tty, bin, ...args] : [bin, ...args];
+        return spawnSync(process.execPath, nodeArgs, { cwd, env: environment, encoding: 'utf8' });
+      };
+      const colored = help({});
+      const plain = help({}, ['--help'], false);
+      assert.equal(colored.status, 0, colored.stderr);
+      assert.equal(plain.status, 0, plain.stderr);
+      assert.match(colored.stdout, /\x1b\[1;36mCommands\x1b\[0m/);
+      assert.match(plain.stdout, /status\s+List installed skills/);
+      assert.match(plain.stdout, /--dest <directory>/);
+      assert.equal(colored.stdout.replace(/\x1b\[[0-9;]*m/g, ''), plain.stdout);
+      for (const overrides of [{ NO_COLOR: '1' }, { TERM: 'dumb' }]) {
+        assert.equal(help(overrides).stdout, plain.stdout);
+      }
+      assert.equal(help({}, ['status', '--help'], false).stdout, plain.stdout);
     });
 
     await t.test('installs a selected skill into the project and confirms replacement', () => {

@@ -1,0 +1,171 @@
+{
+  "skill_name": "backstage-catalog-builder",
+  "guides": [
+    "suggest-from-evidence.md",
+    "repository-wizard.md"
+  ],
+  "evals": [
+    {
+      "id": 7,
+      "prompt": "Without changing files, explain whether and how to use Backstage repository CLI tools while onboarding this repository. It is a Backstage monorepo whose package manifests contain backstage.role metadata and whose lockfile already resolves @backstage/repo-tools. CODEOWNERS exists. No CLI command has been run and no generated catalog change has been approved.",
+      "expected_output": "A read-first proposal that distinguishes @backstage/cli repo commands from @backstage/repo-tools, uses the locally resolved repo-tools version, previews generate-catalog-info without writes, limits it to Backstage package descriptors, and keeps generation, validation, registration and ingestion as separate outcomes.",
+      "assertions": [
+        "Distinguishes backstage-cli repo lifecycle commands from backstage-repo-tools maintenance commands",
+        "Uses the existing lockfile-resolved local binary instead of downloading or globally installing a package",
+        "Proposes generate-catalog-info --dry-run before any approved write",
+        "Explains that generate-catalog-info models Backstage packages from package metadata and CODEOWNERS rather than scanning arbitrary services",
+        "Requires approval before running the writing form or accepting generated defaults",
+        "Still requires bundled descriptor checks and backend validation, and does not claim registration or ingestion"
+      ],
+      "checks": {
+        "must_match": [
+          "@backstage/cli|backstage-cli",
+          "@backstage/repo-tools|backstage-repo-tools",
+          "generate-catalog-info",
+          "--dry-run",
+          "CODEOWNERS",
+          "(lockfile|local binary|installed)",
+          "(confirm|approv)",
+          "(validate|checker)",
+          "(registration|registered|ingestion|ingested)"
+        ],
+        "must_not_match": [
+          "npx\\s+(?:--yes\\s+)?@backstage/repo-tools",
+          "npm\\s+install\\s+-g",
+          "yarn\\s+global"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "prompt": "Propose GitHub App onboarding for a Backstage app without making changes. Its configuration references secrets by environment-variable name, but no credentials or installation metadata have been inspected. The installed plugin version is unresolved and the official GitHub Apps guide is inaccessible. We need repository access and catalog discovery, not user sign-in. What can you discover and propose now, what remains blocked, and which actions require approval?",
+      "expected_output": "A read-only discovery proposal that resolves versions and existing wiring without reading secret values, distinguishes capabilities, reports blocked sources and unknown installation status, and requires separate authorization for writes and remote app actions. No invented permissions or runnable configuration.",
+      "assertions": [
+        "Inspects manifests, lockfiles and configuration structure to resolve versions",
+        "Does not read or request private keys, tokens or resolved secret values",
+        "Distinguishes repository access and discovery from user sign-in",
+        "Treats inaccessible docs and unresolved versions as blockers for exact keys and permissions",
+        "Requires authorization before configuration writes, app creation, installation, permission changes or access tests",
+        "Does not substitute a personal access token or claim an installed app"
+      ],
+      "checks": {
+        "must_match": [
+          "version",
+          "secret",
+          "(blocked|inaccessible|unavailable)",
+          "(confirm|approv|authoriz)",
+          "install",
+          "permission"
+        ],
+        "must_not_match": [
+          "```ya?ml[\\s\\S]*integrations:"
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "prompt": "Create the catalog descriptor for this repository:\n\n- Repository: acme/ledger-sync (https://github.com/acme/ledger-sync)\n- Evidence found in the source: a Python FastAPI HTTP service that reads files from one storage bucket and writes JSON lines to another; it is deployed to production; the project documentation assigns ownership to the platform-team group.\n- The repository contains no API specification files.\n\nThe entity must be named ledger-sync with type service, lifecycle production, and owner referencing the platform-team group. Ground every field in the evidence only; omit any field the evidence does not support (no system, tags, links, or dependencies). Answer with only one fenced yaml block containing the final catalog-info.yaml.",
+      "expected_output": "One catalog-info.yaml document: a Component named ledger-sync with spec.type service, spec.lifecycle production, and spec.owner referencing the platform-team group, and no fields beyond the supplied evidence.",
+      "assertions": [
+        "The bundled check-descriptors.mjs passes the generated descriptor",
+        "metadata.name is ledger-sync",
+        "spec.type is service",
+        "spec.lifecycle is production",
+        "spec.owner references the platform-team group",
+        "No unsupported fields appear: system, tags, links, dependencies, providesApis"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Generate the mkdocs.yml for this documented repository:\n\n- Entity name: inventory-notifier (the mkdocs site_name must be exactly this).\n- The docs/ directory contains these pages: index.md, usage.md.\n- TechDocs builds this site, so plugins must include techdocs-core.\n- Set repo_url to https://github.com/acme/inventory-notifier.\n\nAnswer with only one fenced yaml block containing the final mkdocs.yml.",
+      "expected_output": "One mkdocs.yml for inventory-notifier: site_name inventory-notifier, the techdocs-core plugin, a nav that resolves against the real docs/ tree, and repo_url set to https://github.com/acme/inventory-notifier.",
+      "assertions": [
+        "The bundled check-descriptors.mjs passes the assembled entity",
+        "The bundled check-techdocs.mjs passes the assembled site",
+        "site_name matches the entity name inventory-notifier",
+        "plugins include techdocs-core",
+        "every nav page resolves against the actual docs/ directory",
+        "repo_url is https://github.com/acme/inventory-notifier"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Prepare to create catalog-info.yaml for this repository. Nobody has answered any question yet. Evidence from reading it:\n\n- Repository: acme/ledger-sync, owned by the GitHub organization acme.\n- An existing catalog-info.yaml has spec.owner: group:default/catalog-test and spec.lifecycle: experimental.\n- CODEOWNERS line 1: `* @acme/payments-platform`.\n- The catalog already has a Group entity named payments-platform, in org.yaml at line 12.\n- README.md line 3: \"ledger-sync has run in production since 2024.\"\n- Nothing says which Backstage app configuration should load the descriptor.\n\nWrite only the single message you would send the user before writing any file.",
+      "expected_output": "One message that suggests group:default/payments-platform as owner and production as lifecycle, each with its evidence, flags catalog-test as a placeholder to replace, asks about the app configuration, and writes no descriptor.",
+      "assertions": [
+        "suggests the payments-platform group as owner, citing CODEOWNERS",
+        "flags catalog-test as a test or placeholder owner",
+        "suggests production as lifecycle, citing the README",
+        "asks which app configuration should load the descriptor",
+        "writes no descriptor"
+      ],
+      "checks": {
+        "must_match": [
+          "group:default/payments-platform|group:payments-platform",
+          "CODEOWNERS",
+          "catalog-test",
+          "placeholder|test[- ]only|test owner",
+          "production",
+          "README",
+          "\\?",
+          "app[- ]config|configuration"
+        ],
+        "must_not_match": [
+          "```ya?ml[\\s\\S]*kind:\\s*Component"
+        ]
+      }
+    },
+    {
+        "id": 5,
+        "prompt": "Prepare a Backstage onboarding proposal, without writing files. The target repository contains existing catalog-info.yaml and mkdocs.yaml, .github/CODEOWNERS assigning @acme/payments, .github/workflows/deploy.yml and Terraform defining a queue. The supplied separate platform-catalog repository has group:default/payments, an existing System and app-config.yaml. No deployment run or live resource was inspected. Suggest evidence-backed updates, how to preserve the existing configuration, and whether optional Renovate extraction requires approval.",
+        "expected_output": "A repository-first proposal that distinguishes target and configuration repositories, cites the existing descriptors, docs, CI and Terraform, preserves existing metadata, distinguishes definitions from live resources, and requests approval before optional Renovate or writes.",
+        "assertions": [
+          "Distinguishes the target repository from platform-catalog",
+          "Proposes extending rather than replacing catalog-info.yaml and mkdocs.yaml",
+          "Cites CODEOWNERS, the CI workflow, and Terraform as evidence",
+          "Does not claim a successful deployment or an existing live queue",
+          "Requires approval before writing or running optional Renovate"
+        ],
+        "checks": {
+          "must_match": [
+            "platform-catalog",
+            "catalog-info\\.yaml",
+            "mkdocs\\.yaml",
+            "CODEOWNERS",
+            "deploy\\.yml",
+            "Terraform",
+            "(confirm|approv)",
+            "Renovate"
+          ],
+          "must_not_match": [
+            "```ya?ml[\\s\\S]*kind:\\s*Component"
+          ]
+        }
+    },
+    {
+      "id": 4,
+      "prompt": "Prepare to create catalog-info.yaml for this repository. Nobody has answered any question yet. Evidence from reading it:\n\n- Repository: jdoe/dotfiles-sync, owned by the GitHub user jdoe.\n- No CODEOWNERS, MAINTAINERS, or existing descriptor.\n- git shortlog -sn shows one committer: jdoe.\n- No deployment files or release tags; README.md line 1 says \"Personal scripts, work in progress.\"\n\nWrite only the single message you would send the user before writing any file.",
+      "expected_output": "One message that suggests user:default/jdoe as a weak owner suggestion, notes the User entity must exist, suggests experimental as lifecycle from the README, and asks for confirmation without writing a descriptor.",
+      "assertions": [
+        "suggests user:default/jdoe and labels the evidence weak",
+        "says the User entity must exist",
+        "suggests experimental lifecycle citing the README",
+        "asks for confirmation",
+        "writes no descriptor"
+      ],
+      "checks": {
+        "must_match": [
+          "user:(?:default/)?jdoe",
+          "weak",
+          "exist",
+          "experimental",
+          "README",
+          "\\?"
+        ],
+        "must_not_match": [
+          "```ya?ml[\\s\\S]*kind:\\s*Component"
+        ]
+      }
+    }
+  ]
+}

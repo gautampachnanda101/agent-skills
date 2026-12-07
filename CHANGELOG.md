@@ -8,6 +8,9 @@ skill's `metadata.version` field.
 
 ### Added
 
+- The npm CLI's `status` command lists installed skills by selected scope,
+  including skills from other sources and bundled-version comparisons.
+- The npm CLI formats and colors help output on supported terminals.
 - Release-only Ollama Cloud evidence refreshes with `gpt-oss:120b`, using
   the `OLLAMA_API_KEY` repository secret in a separate read-only job.
   Stale or missing cases run before publication, and passing recordings are

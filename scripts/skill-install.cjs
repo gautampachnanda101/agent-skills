@@ -14,17 +14,30 @@ function color(text, code) {
 }
 
 function usage() {
-  return `Usage: agent-skills [install|update]
-       agent-skills [install|update] --dest <directory> [--skill <name>] [--update]
+  const heading = text => color(text, '1;36');
+  const command = text => color(text, '36');
+  return `${heading('Usage')}
+  agent-skills [install|update] [--dest <directory> [--skill <name>] [--update]]
+  agent-skills status [--dest <directory>]
 
-With no arguments, an interactive terminal starts the installation wizard.
-The update command refreshes only installed bundled skills at the destination.
-Run npx @gpachnanda/agent-skills@latest update to use the latest
-published bundle, or pin the package version for reproducible updates.
-Install the skill directories bundled in this checkout or package. By default
-all skills are installed; --skill selects one. Existing destinations are
-protected. --update replaces only directories identifying this project's
-author and the matching skill name. No network access or publishing is used.
+${heading('Commands')}
+  ${command('install')}  Install bundled skills (default; prompts without options).
+  ${command('update')}   Refresh installed bundled skills; prompts without options.
+  ${command('status')}   List installed skills; choose a scope or specify --dest.
+
+${heading('Options')}
+  ${command('--dest <directory>')}  Use a specific skills directory.
+  ${command('--skill <name>')}      Install or update one bundled skill.
+  ${command('--update')}            Allow replacement of this project's matching skills.
+  ${command('--help')}              Show this help.
+
+${heading('Examples')}
+  npx @gpachnanda/agent-skills@latest status
+  npx @gpachnanda/agent-skills@latest update
+  npx @gpachnanda/agent-skills@latest status --dest ~/.agents/skills
+
+The installer uses its bundled skills and does not access the network.
+Replacing a skill removes local edits inside it; foreign skills are protected.
 `;
 }
 
@@ -60,10 +73,14 @@ function owned(directory, name) {
     frontmatter.split(/\r?\n/).includes('  author: gautampachnanda101');
 }
 
-function version(directory) {
+function findVersion(directory) {
   const text = fs.readFileSync(path.join(directory, 'SKILL.md'), 'utf8');
   const metadata = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)?.[1];
-  const found = /^metadata:\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+version:[ \t]*["']?(\d+\.\d+\.\d+)["']?[ \t]*\r?$/m.exec(metadata ?? '')?.[1];
+  return /^metadata:\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+version:[ \t]*["']?(\d+\.\d+\.\d+)["']?[ \t]*\r?$/m.exec(metadata ?? '')?.[1];
+}
+
+function version(directory) {
+  const found = findVersion(directory);
   if (!found) throw new Error(`Missing or invalid skill version in ${path.join(directory, 'SKILL.md')}`);
   return found;
 }
@@ -98,6 +115,90 @@ function targetExists(target) {
   try { fs.lstatSync(target); return true; } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     return false;
+  }
+}
+
+function reportStatus(destinations) {
+  const bundled = new Set(bundledSkills());
+  if (!bundled.size) throw new Error('No bundled skills found');
+  for (const dest of destinations) {
+    console.log(`\nDestination: ${dest}`);
+    if (!targetExists(dest)) {
+      console.log('  No skills directory.');
+      continue;
+    }
+    let count = 0;
+    for (const entry of fs.readdirSync(dest, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const directory = path.join(dest, entry.name);
+      if (entry.isSymbolicLink()) {
+        console.log(`  ${entry.name}: symbolic link (not inspected)`);
+        count++;
+        continue;
+      }
+      if (!entry.isDirectory() || !targetExists(path.join(directory, 'SKILL.md'))) continue;
+      const entryFile = path.join(directory, 'SKILL.md');
+      if (!fs.lstatSync(entryFile).isFile()) {
+        console.log(`  ${entry.name}: SKILL.md is not a regular file`);
+        count++;
+        continue;
+      }
+      const installed = findVersion(directory) ?? 'version unavailable';
+      let label = 'not bundled';
+      if (bundled.has(entry.name)) {
+        const bundledVersion = version(path.join(source, entry.name));
+        label = owned(directory, entry.name)
+          ? `bundled ${bundledVersion}${installed === bundledVersion ? ', up to date' : ''}`
+          : 'bundled name, ownership not verified';
+      }
+      console.log(`  ${entry.name}: ${installed} (${label})`);
+      count++;
+    }
+    if (!count) console.log('  No installed skills found.');
+  }
+}
+
+async function status(args) {
+  if (args.includes('--help') && args.length === 1) {
+    process.stdout.write(usage());
+    return;
+  }
+  if (args.length) {
+    if (args.length !== 2 || args[0] !== '--dest' || !args[1].trim() || args[1].startsWith('--')) {
+      throw new Error('Usage: agent-skills status [--dest <directory>]');
+    }
+    reportStatus([path.resolve(args[1])]);
+    return;
+  }
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new Error('Status requires a terminal to choose a scope; use status --dest <directory> for automation');
+  }
+  const rl = readline.createInterface({ input: process.stdin, terminal: false });
+  try {
+    const answers = rl[Symbol.asyncIterator]();
+    console.log('\nInstallation scope\n  1. Current project\n  2. Personal (home directory)\n  3. Both\n  4. Custom destination');
+    let choice;
+    for (;;) {
+      process.stdout.write('Choose a number: ');
+      const answer = await answers.next();
+      if (answer.done) throw new Error('Input closed; status cancelled');
+      choice = answer.value.trim();
+      if (/^[1-4]$/.test(choice)) break;
+      console.log('Enter a number from 1 to 4.');
+    }
+    if (choice === '4') {
+      process.stdout.write('Destination directory (absolute or relative to the current directory): ');
+      const answer = await answers.next();
+      if (answer.done) throw new Error('Input closed; status cancelled');
+      const dest = answer.value.trim();
+      if (!dest) throw new Error('Destination must not be empty');
+      reportStatus([path.resolve(dest)]);
+    } else {
+      const bases = choice === '1' ? [process.cwd()] : choice === '2' ? [os.homedir()] : [process.cwd(), os.homedir()];
+      reportStatus([...new Set(bases.flatMap(base =>
+        ['.agents', '.claude', '.kiro', '.cline'].map(directory => path.resolve(base, directory, 'skills'))))]);
+    }
+  } finally {
+    rl.close();
   }
 }
 
@@ -264,6 +365,7 @@ function install(options, showPreview = false) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args[0] === 'status') return status(args.slice(1));
   const command = ['install', 'update'].includes(args[0]) ? args.shift() : 'install';
   if (!args.length) return wizard(command === 'update');
   const options = parseArgs(args);

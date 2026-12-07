@@ -69,6 +69,19 @@ and symlinks. Local edits inside a confirmed replacement are overwritten.
 It does not remove renamed skills or discover installations at custom destinations
 not selected in the wizard.
 
+To list installed skills without changing them, choose a project, personal,
+or custom scope:
+
+```sh
+npx @gpachnanda/agent-skills@latest status
+```
+
+The report includes skills from other sources and compares matching skills
+owned by this project with the versions bundled in the npm package. It
+reports symbolic links without following them. For a specific directory or
+non-interactive use, pass `status --dest /path/to/skills`. The command does
+not search custom directories unless you select or specify them.
+
 npm may download and execute the package before the wizard starts; review npm's
 package execution prompt. The installer itself does not access the network.
 Use explicit flags for automation:
@@ -110,7 +123,7 @@ fails after others succeed, the wizard reports the completed destinations.
 
 The wizard requires both input and output to be terminals. Piped or CI
 invocations with no flags fail with guidance instead of waiting for input.
-Terminal headings and option numbers use color where supported; set
+Terminal help, headings, and option numbers use color where supported; set
 `NO_COLOR` or `TERM=dumb` to disable it.
 Flags keep the existing non-interactive interface; for example:
 
