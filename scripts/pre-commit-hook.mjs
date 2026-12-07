@@ -31,6 +31,8 @@ export const CHECKERS = {
   'check-test-plan': ['test-plan-author', true],
   'check-release-notes': ['release-notes-author', true],
   'check-vetted-sources': ['grounded-question-answering', true],
+  'check-guardrails': ['repository-guardrails', true],
+  'check-repository-instructions': ['repository-instructions-author', true],
   'check-grounded-answer': ['grounded-question-answering', true],
 };
 

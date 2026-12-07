@@ -13,4 +13,4 @@ requirement: anyone can use any skill.
 | [QA](qa.md) | [test-plan-author](../skills/test-plan-author.md), [specification-review](../skills/specification-review.md) |
 | [Security](security.md) | [security-review](../skills/security-review.md), [ci-workflow-review](../skills/ci-workflow-review.md), [infrastructure-change-review](../skills/infrastructure-change-review.md) |
 | [Operations](operations.md) | [infrastructure-change-review](../skills/infrastructure-change-review.md), [ci-workflow-review](../skills/ci-workflow-review.md), [release-notes-author](../skills/release-notes-author.md), [backstage-catalog-builder](../skills/backstage-catalog-builder.md), [documentation-review](../skills/documentation-review.md) |
-| [Skill owner](skill-owner.md) | [skill-correction](../skills/skill-correction.md) |
+| [Skill owner](skill-owner.md) | [repository-guardrails](../skills/repository-guardrails.md), [repository-instructions-author](../skills/repository-instructions-author.md), [skill-correction](../skills/skill-correction.md) |

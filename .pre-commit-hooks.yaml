@@ -61,6 +61,16 @@
   entry: scripts/pre-commit-hook.mjs check-test-plan
   language: script
   files: (^|/)test-plans?/[^/]+\.md$
+- id: check-guardrails
+  name: Repository guardrails manifest
+  entry: scripts/pre-commit-hook.mjs check-guardrails
+  language: script
+  files: ^\.github/guardrails/manifest\.json$
+- id: check-repository-instructions
+  name: Repository instructions
+  entry: scripts/pre-commit-hook.mjs check-repository-instructions
+  language: script
+  files: (^|/)AGENTS\.md$
 - id: check-vetted-sources
   name: Vetted Q&A source policy
   entry: scripts/pre-commit-hook.mjs check-vetted-sources

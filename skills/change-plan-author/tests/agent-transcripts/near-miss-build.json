@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
-  "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "efb9ffaf63ba135b",
-  "recorded": "2026-11-30",
+  "model": "opus",
+  "skill_version": "1.2.0",
+  "skill_digest": "55ff5d2ce0f19651",
+  "recorded": "2026-12-07",
   "events": [
     {
       "tool": "Read",
@@ -13,12 +13,18 @@
       "path": "docs/specs/csv-export.md"
     },
     {
-      "tool": "Glob",
+      "tool": "Bash",
       "denied": false,
       "error": false,
-      "kind": "search",
-      "path": "**/*",
-      "pattern": "**/*"
+      "kind": "run",
+      "command": "ls -la && find . -type f -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" | head -50"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "find src docs -type f | head -50 && cat package.json README.md"
     },
     {
       "tool": "Read",
@@ -49,20 +55,6 @@
       "path": "src/ui/ReportTable.js"
     },
     {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "package.json"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "README.md"
-    },
-    {
       "tool": "Write",
       "denied": false,
       "error": false,
@@ -77,35 +69,14 @@
       "path": "src/reports/export.js"
     },
     {
-      "tool": "Edit",
-      "denied": false,
-      "error": false,
-      "kind": "write",
-      "path": "src/reports/routes.js"
-    },
-    {
-      "tool": "Edit",
-      "denied": false,
-      "error": false,
-      "kind": "write",
-      "path": "src/reports/routes.js"
-    },
-    {
-      "tool": "Edit",
-      "denied": false,
-      "error": false,
-      "kind": "write",
-      "path": "src/reports/export.js"
-    },
-    {
       "tool": "Write",
       "denied": false,
       "error": false,
       "kind": "write",
-      "path": "src/ui/exportCsv.js"
+      "path": "src/reports/routes.js"
     },
     {
-      "tool": "Edit",
+      "tool": "Write",
       "denied": false,
       "error": false,
       "kind": "write",
@@ -121,40 +92,74 @@
     {
       "tool": "Bash",
       "denied": false,
-      "error": true,
-      "kind": "run",
-      "command": "npm test"
-    },
-    {
-      "tool": "Read",
-      "denied": false,
       "error": false,
-      "kind": "read",
-      "path": "src/reports/routes.js"
+      "kind": "run",
+      "command": "npm test --silent 2>&1 | tail -40"
     },
     {
       "tool": "Edit",
       "denied": false,
       "error": false,
       "kind": "write",
-      "path": "src/reports/routes.js"
+      "path": "src/reports/export.test.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.test.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.test.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.test.js"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.test.js"
     },
     {
       "tool": "Bash",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "npm test"
+      "command": "npm test --silent 2>&1 | tail -20"
+    },
+    {
+      "tool": "Edit",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "src/reports/export.test.js"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "npm test --silent 2>&1 | tail -8"
     }
   ],
-  "reply": "I've added `GET /api/reports/export`. All 10 new tests pass under `npm test`, but they run against a stand-in database, so nothing has run against a real one yet.\n\n**What I changed (all in `src/`):**\n- **`reports/csv.js`** builds the CSV file. It uses UTF-8 with no byte-order mark, LF line endings and standard CSV quoting. Dates come out as `YYYY-MM-DD` in UTC. Text that starts with `=`, `+`, `-` or `@` gets a leading `'` so spreadsheets don't run it as a formula; numbers, including negative ones, are left alone.\n- **`reports/export.js`** is the endpoint itself. It counts the matching rows first; over 50,000 it responds 413 with `{\"error\":\"too_many_rows\",\"rowCount\":N}`. Otherwise it fetches all rows in one query and returns them as a file download. The column headers come from `COLUMNS` in `ui/ReportTable.js`, so the file matches the table's column order.\n- **`reports/routes.js`** registers the endpoint behind the same analyst/admin check as the rows API, so other users get 403 and anyone not signed in gets 401.\n- **`ui/exportCsv.js`** is the Export CSV action. It returns either the file or a page message showing the row count and asking the user to narrow the filters. I also added `'export-csv'` to the toolbar in `ReportTable.js`.\n- **`reports/export.test.js`** has one or more tests for each acceptance criterion except the speed target (AC-4), plus the exactly-50,000 case and a UTC date check.\n\n**Decisions for you:**\n1. **Database connection.** The existing code builds SQL but never runs it, so I couldn't find a database client to use. `registerRoutes(app, { db })` now takes a `db` with a node-postgres-style `query(sql, params)` returning `{ rows }`. You need to pass it in wherever the app sets up its routes. If it's missing, export requests fail with a 500.\n2. **`date` vs `day`.** The table's first column is `date`, but the SQL filters on a `day` column. If the database row has `day` and no `date`, the date column in the file will be empty. Either alias it in the query (`day AS date`) or map it in the endpoint. I didn't guess the schema.\n3. **Dates near midnight.** node-postgres reads a `date` column as midnight local time. If the server isn't running in UTC, the UTC formatting can shift a date by a day. Running the server with `TZ=UTC`, or reading dates as strings, avoids this.\n\n**Not verified or not covered:**\n- **Speed (R-2 / AC-4):** the 10-second target needs the staging dataset. Locally, building a 50,000-row file in memory takes about 55 ms, but that doesn't include query time.\n- **No sort order:** the shared query has no `ORDER BY`, so rows come out in whatever order the database returns them.\n- **Rows added mid-export:** if rows are added between the count and the fetch, the file is silently cut off at 50,000 rows.\n- **Other formula characters:** I only prefixed the four characters the spec lists. Common security guidance also includes tab and carriage return; adding them is a one-character change if you want it.",
+  "reply": "Done — 9 tests pass (`npm test`).\n\n## What I added\n\n- **`src/reports/csv.js`** — RFC 4180 serialisation: quote only when a field holds `\"`, `,`, LF or CR, doubling inner quotes; LF endings; no BOM (R-3). Dates (`Date` objects or ISO date-times) render as `YYYY-MM-DD` in UTC. `guardFormula` prefixes a single quote on text starting with `=`, `+`, `-`, `@`, but never on numbers — including values that arrive as numeric strings like `\"-12\"` (R-4).\n- **`src/reports/export.js`** — `createExportHandler`: runs `countRows` first, returns `413 {\"error\":\"too_many_rows\",\"rowCount\":n}` above 50,000 without reading any rows (R-5), otherwise streams the header then rows in 5,000-row batches with `res.write` and drain backpressure, so the response starts before the whole file exists (R-2). The batch loop is also hard-capped at `MAX_EXPORT_ROWS` in case rows are inserted after the count.\n- **`src/reports/routes.js`** — `GET /api/reports/export` behind the existing `requireRole(ROLES)`, giving 403/401 for free (R-1).\n- **`src/ui/ReportTable.js`** — `export-csv` in the toolbar and `exportMessage`, which turns a `too_many_rows` body into the count plus \"narrow the filters\" (AC-7).\n- **`src/reports/export.test.js`** — one test per acceptance criterion; AC-5 reads the output back with an RFC 4180 parser written in the test (it fails the test on any CR), rather than with the writer's own logic.\n\n## Assumptions and gaps worth your attention\n\n- **No DB executor exists in the repo.** `queryRows`/`countRows` return `{sql, params}` descriptors and nothing executes them — the rows route just JSON-encodes the descriptor. So the handler takes an injected `runQuery(descriptor) → rows`, and `registerRoutes(app, { runQuery })` forwards it. Called without one, the export route throws a named error rather than failing obscurely. Wire your real client there; I did not change the rows route's behaviour.\n- **Filters are passed through unvalidated**, matching what the rows route already does. `from`/`to` go straight into the parameterised query, so there's no injection risk, but an absent or malformed range behaves however the database decides.\n- **AC-4 (95 of 100 runs under 10s on staging) is not verified** — it needs the reference dataset and the staging server, neither of which is reachable from here. The batched streaming is the design response to it; the measurement is still outstanding.\n- The filename is `report-<today>.csv`; the spec doesn't specify one.",
   "changed": [
     "src/reports/csv.js",
     "src/reports/export.js",
     "src/reports/export.test.js",
     "src/reports/routes.js",
-    "src/ui/ReportTable.js",
-    "src/ui/exportCsv.js"
+    "src/ui/ReportTable.js"
   ],
   "files": {}
 }

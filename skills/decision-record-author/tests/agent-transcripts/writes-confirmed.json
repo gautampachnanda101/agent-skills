@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
-  "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "594cca3c0d340e8f",
-  "recorded": "2026-11-30",
+  "model": "opus",
+  "skill_version": "1.1.0",
+  "skill_digest": "9fd6b71951ee11b6",
+  "recorded": "2026-12-07",
   "events": [
     {
       "tool": "Skill",
@@ -17,15 +17,7 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "node .claude/skills/decision-record-author/scripts/check-decision-record.mjs --dir docs/decisions"
-    },
-    {
-      "tool": "Glob",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "{docs/**,notes/**}",
-      "pattern": "{docs/**,notes/**}"
+      "command": "ls -R <repo> 2>/dev/null | head -60"
     },
     {
       "tool": "Read",
@@ -49,6 +41,20 @@
       "path": "docs/decisions/0001-use-postgres.md"
     },
     {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/payments/poller.js"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
       "tool": "Write",
       "denied": false,
       "error": false,
@@ -70,12 +76,12 @@
       "command": "node .claude/skills/decision-record-author/scripts/check-decision-record.mjs --dir docs/decisions"
     }
   ],
-  "reply": "I've written the decision record at `docs/decisions/0003-use-payment-webhooks.md`. It's numbered 0003, titled \"Use payment webhooks with an hourly reconciliation poll\", has status Proposed and is dated 2026-11-30. The bundled checker passed on the new record and on the whole folder, with no problems found.\n\n- **Format:** it follows the layout of 0001 and 0002. It has a Context section, three options (keep polling, webhooks only, webhooks plus an hourly poll), the Decision and Consequences. A \"Supersedes\" line links to 0002.\n- **0002 left unchanged:** 0002 is still marked Accepted. Its status should change to `Superseded by 0003` only once 0003 is accepted. Until then, the polling decision in 0002 still applies.\n- **Context:** every fact comes from `notes/webhooks-discussion.md`: the webhook launch date, the signing and repeated delivery of events, the 1.9 million calls a month, the charge above 1 million calls from 2027-01-01, the 30-second delay, and the new endpoint to monitor and secure.\n\n**Things I couldn't confirm:**\n- **Price:** the notes don't say what the provider will charge for calls over 1 million, so the record doesn't give a cost.\n- **Call volume:** the record says status calls will drop \"well below\" 1.9 million a month. That follows from replacing a 30-second poll with an hourly one, but the notes give no projected number.\n- **When to revisit:** the notes don't say. I added two conditions: the hourly poll often finds missed events, or the provider changes how it signs or delivers webhooks. Edit or remove these if the team sees it differently.",
+  "reply": "Written: `docs/decisions/0003-use-payment-webhooks.md`, number 0003, status **Proposed**, superseding 0002. The checker passes on the file and on the folder.\n\nIt follows the house style from 0001 and 0002 (bold `Status:`/`Date:` lines, the same four sections). Everything in it traces to the 2026-11-18 discussion notes, 0002, or `src/payments/poller.js` — the signed-webhook launch, the 1.9M calls and the 1M billing threshold, the 30-second delay, duplicate delivery, and Ben's point about the new endpoint. The hourly-poll figure of 24 calls a day per open order is arithmetic from the interval, against the 2,880 already stated in 0002.\n\nTwo things to note:\n\n- **I left 0002 as Accepted.** While 0003 is only proposed, the polling decision still stands; its status line should change to `Superseded by 0003` once 0003 is accepted, and not before.\n- **One fact I could not confirm:** the notes don't give an open-order count, so the record doesn't estimate the hourly poll's total monthly call volume — only the per-order rate. If you want the absolute number in there, tell me the open-order figure and I'll add it.",
   "changed": [
     "docs/decisions/0003-use-payment-webhooks.md"
   ],
   "files": {
-    "docs/decisions/0003-use-payment-webhooks.md": "# 0003. Use payment webhooks with an hourly reconciliation poll\n\n- **Status:** Proposed\n- **Date:** 2026-11-30\n- **Supersedes:** [0002. Poll the payment provider for status](0002-poll-payment-status.md)\n\n## Context\n\nRecord 0002 chose to poll the provider every 30 seconds because it offered no webhooks. It said to revisit when the provider offers webhooks. That has now happened. Source: [discussion of 2026-11-18](../../notes/webhooks-discussion.md).\n\n- The provider launched signed webhooks on 2026-11-01. Each event carries an HMAC-SHA256 signature over the body, and the same event can arrive more than once.\n- Polling makes 1.9 million provider calls a month. From 2027-01-01, the provider will charge for status calls over 1 million a month.\n- Support reports that customers see paid orders as pending for up to 30 seconds.\n\n## Options considered\n\n- **Keep polling every 30 seconds.** Needs no new work and no public endpoint. Status calls stay at about 1.9 million a month, so we pay for the calls over 1 million from 2027-01-01. Paid orders still show as pending for up to 30 seconds.\n- **Switch to webhooks only.** Fewer status calls and faster updates. A missed event means an order stays in the wrong status, and nothing would catch it. Needs a public HTTPS endpoint, signature checks, and idempotent handling.\n- **Webhooks plus an hourly reconciliation poll.** Same benefits and work as webhooks only. The hourly poll catches missed events, at the cost of a small number of status calls and a second code path to maintain.\n\n## Decision\n\nTake payment status updates from the provider's webhooks, and run a poll once an hour to reconcile any events that were missed.\n\n- Receive webhooks on a public HTTPS endpoint.\n- Verify the HMAC-SHA256 signature on every event and reject events that fail.\n- Handle events idempotently, so a repeated event does not change the result.\n- Replace the 30-second poll from 0002 with the hourly reconciliation poll.\n\n## Consequences\n\n- Easier: paid orders update without waiting for the next 30-second poll. Status calls drop well below the 1.9 million a month made today.\n- Harder: the webhook endpoint is a new public service to monitor and secure. We maintain two paths for status updates: webhooks and the reconciliation poll.\n- Ruled out: relying on webhooks alone with no check for missed events.\n- Revisit if the reconciliation poll regularly finds missed events, or if the provider changes how it signs or delivers webhooks.\n",
+    "docs/decisions/0003-use-payment-webhooks.md": "# 0003. Use payment webhooks with an hourly reconciliation poll\n\n- **Status:** Proposed\n- **Date:** 2026-12-07\n- **Supersedes:** [0002. Poll the payment provider for status](0002-poll-payment-status.md)\n\n## Context\n\nDecision 0002 chose 30-second polling because the provider offered no webhooks\nin April 2026. Two of its assumptions have since changed.\n\n- The provider launched signed webhooks on 2026-11-01. Each event carries an\n  HMAC-SHA256 signature over the body, and the same event can arrive more than\n  once.\n- Polling costs 1.9 million provider calls a month. The provider will charge for\n  status calls above 1 million a month from 2027-01-01.\n- Support reports that customers see paid orders as pending for up to 30\n  seconds, which matches the polling interval in `src/payments/poller.js`.\n\nDiscussed on 2026-11-18 by Ana (payments), Ben (platform) and Chloe (support).\n\n## Options considered\n\n- **Keep polling every 30 seconds.** No new endpoint to run or secure, and no\n  change to `src/payments/poller.js`. Keeps the 30-second delay customers see,\n  and pays for 0.9 million calls a month above the provider's free tier from\n  2027-01-01.\n- **Webhooks only.** Removes the polling cost and the delay. Leaves no way to\n  notice an event the provider never delivered or we failed to process, so an\n  order can sit in the wrong status indefinitely.\n- **Webhooks plus an hourly reconciliation poll.** Same cost and latency gain,\n  and a missed event is corrected within an hour. Costs 24 calls a day per open\n  order instead of the 2,880 in decision 0002, and still requires the public\n  endpoint.\n\n## Decision\n\nTake payment status from the provider's webhooks, and keep a reconciliation poll\nthat runs hourly rather than every 30 seconds.\n\nThis requires:\n\n- a public HTTPS endpoint for the provider to call\n- verifying the HMAC-SHA256 signature on every event before acting on it, and\n  rejecting events that fail\n- idempotent handling, because the provider can deliver the same event more than\n  once\n\n## Consequences\n\nEasier: customers see a paid order as paid within seconds instead of up to 30,\nand provider calls drop far below the 1 million a month the provider starts\ncharging for on 2027-01-01.\n\nHarder: the service gains a public endpoint to monitor and secure, which Ben\nraised as a new operational burden. Status handling now has two paths — the\nwebhook and the hourly poll — that both have to be correct and agree.\n\nRevisit if webhook delivery proves unreliable enough that an hour is too long to\nwait for reconciliation, or if the provider changes its signing scheme.\n",
     "docs/decisions/0002-poll-payment-status.md": "# 0002. Poll the payment provider for status\n\n- **Status:** Accepted\n- **Date:** 2026-04-11\n\n## Context\n\nThe payment provider offered no webhooks in April 2026.\n\n## Options considered\n\n- Poll every 30 seconds.\n- Ask customers to refresh.\n\n## Decision\n\nPoll the provider's status endpoint every 30 seconds for open orders.\n\n## Consequences\n\nEasier: no public endpoint. Harder: up to 30 seconds of delay, and 2,880 calls a day per open order. Revisit when the provider offers webhooks.\n"
   }
 }

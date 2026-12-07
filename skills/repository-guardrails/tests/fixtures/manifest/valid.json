@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "confirmation": { "previewed": true, "approved": true },
+  "assistants": [
+    { "name": "claude", "template": "templates/claude/settings.json", "target": ".claude/settings.json" }
+  ],
+  "permissions": {
+    "edits": "ask",
+    "productionWrites": {
+      "terraform": "ask",
+      "tofu": "ask",
+      "kubectl": "ask",
+      "helm": "ask",
+      "databaseMigrations": "ask",
+      "deployments": "ask",
+      "cloudWrites": "ask"
+    },
+    "reviewSkills": { "push": "deny", "merge": "deny" }
+  },
+  "remoteSettings": "manual-only",
+  "deferredTemplates": [
+    "pull-request-template",
+    "ci-guardrail-job",
+    "pre-commit-guardrails",
+    "ai-use-policy"
+  ]
+}

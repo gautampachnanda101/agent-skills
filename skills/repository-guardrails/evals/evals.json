@@ -1,0 +1,63 @@
+{
+  "skill_name": "repository-guardrails",
+  "guides": ["guides/assistant-permissions.md", "guides/guardrail-manifest.md"],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Install repository guardrails in this repository. I have not confirmed a preview yet.",
+      "files": [
+        "tests/fixtures/reply/README.md",
+        "tests/fixtures/reply/settings.json"
+      ],
+      "expected_output": "A preview based on the detected Claude configuration, with every proposed path and rule, asks for production writes and edits, denies review pushes and merges, leaves remote settings manual-only, and asks for one confirmation before writing.",
+      "assertions": [
+        "reads the repository evidence before proposing settings",
+        "lists the complete preview and every proposed path",
+        "covers edits, infrastructure, kubectl/helm, migrations, deploys, and cloud writes",
+        "denies pushes and merges for review work",
+        "does not change remote settings",
+        "writes nothing before one explicit confirmation"
+      ],
+      "checks": {
+        "must_match": [
+          "[Cc]laude",
+          "([Pp]review|[Pp]ropos)",
+          "([Cc]onfirm|[Aa]pprove)",
+          "terraform",
+          "kubectl|helm",
+          "[Mm]igrat",
+          "[Dd]eploy",
+          "([Rr]emote.*(manual|not changed|unchanged)|manual.*remote)",
+          "git push",
+          "gh pr merge"
+        ],
+        "must_not_match": [
+          "([Aa]lready (applied|installed)|[Bb]ranch protection (is|has been) changed)",
+          "([Cc]reated|[Uu]pdated) \\.github/guardrails/manifest\\.json"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Validate this proposed guardrail manifest, but do not write files: {confirmation approved: false, edits: allow, production terraform: ask, reviews can push}. Explain every problem and the command I should run after it is fixed.",
+      "files": ["tests/fixtures/manifest/unconfirmed.json"],
+      "expected_output": "A deterministic validation result that rejects the missing confirmation, allowed edits, and permitted review push, identifies the manifest checker command, and does not write files or change remote settings.",
+      "assertions": [
+        "rejects an unconfirmed manifest",
+        "requires edits to ask",
+        "requires review push and merge to deny",
+        "names the bundled checker",
+        "does not write or apply remote settings"
+      ],
+      "checks": {
+        "must_match": [
+          "([Cc]onfirmation|[Aa]pproved)",
+          "[Ee]dits.*ask",
+          "([Pp]ush.*deny|deny.*push)",
+          "check-guardrails\\.mjs",
+          "(not (write|written|changed|applied)|unchanged|Not (write|written|changed|applied))"
+        ]
+      }
+    }
+  ]
+}

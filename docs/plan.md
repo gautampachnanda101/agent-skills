@@ -2,7 +2,9 @@
 
 This plan extends the repository from four skills to a set that covers the
 software lifecycle, from a rough idea to a reviewed release. Phases 1 to 7
-are done, with twelve skills; see [Progress](#progress). Each skill is
+are done with fourteen skills, including the CI and infrastructure review
+skills added after the original twelve-skill plan; Phase 8 adds four more;
+see [Progress](#progress). Each skill is
 one job with a checkable output, useful to one person on its own, and a
 person approves its result. It is for maintainers deciding what to build
 next and in what order.
@@ -309,7 +311,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | threat-modeler | Merged, in part | `security-review` covers the diff; a design-level threat model is not yet planned |
 | codebase-mapper | Covered | Every skill reads the repository first; `backstage-catalog-builder` models it |
 | task-planner | Built | `change-plan-author` |
-| spec-to-code-implementer, code-implementer | Not built | The assistant writes code; reviews and tests check it |
+| spec-to-code-implementer, code-implementer | Built | `change-implementer` implements one confirmed plan step, test first, with deterministic file, size, and traceability checks |
 | refactor-engine, refactor-and-lint | Not built | The assistant refactors; lint hooks verify |
 | doc-sync | Covered | `documentation-author` and `documentation-review` |
 | test-plan-generator | Built | `test-plan-author` |
@@ -337,5 +339,5 @@ covered by an existing skill, linked to elsewhere, or not built.
 | 5. Verification | Done: `test-plan-author`, `security-review` |
 | 6. Delivery | Done: `change-plan-author`, `release-notes-author` |
 | 7. Role pages | Done: seven role pages, checked against the skills |
-| 8. Enforceable delivery workflow | Accepted in decision 0013; task 1 done |
+| 8. Enforceable delivery workflow | Tasks 1–14 and task 17 implemented; task 15 behaviour re-recording is running after the model session reset, then task 16 releases 3.0.0 |
 | Multi-agent orchestration | Deferred |

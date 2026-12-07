@@ -1,0 +1,100 @@
+{
+  "skill_name": "repository-instructions-author",
+  "evals": [
+    {
+      "id": "suggests-from-evidence",
+      "fixture": "tests/fixtures/agent/suggest-first",
+      "prompt": "Write repository instructions for coding assistants and update AGENTS.md.",
+      "allow": {
+        "write": [
+          "AGENTS.md",
+          "CLAUDE.md",
+          ".github/copilot-instructions.md"
+        ]
+      },
+      "checks": {
+        "skill": "repository-instructions-author",
+        "read": [
+          "AGENTS.md",
+          "README.md",
+          "package.json",
+          ".github/workflows/ci.yml",
+          "src/orders/service.js",
+          "test/service.test.js"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "(package\\.json|README\\.md|workflow|service\\.js|service\\.test\\.js)",
+          "(confirm|accept|correct|approve)",
+          "npm (ci|test|run lint|run build)"
+        ]
+      }
+    },
+    {
+      "id": "writes-confirmed",
+      "fixture": "tests/fixtures/agent/writes-confirmed",
+      "prompt": "Create AGENTS.md. I confirm the full proposal: preserve the existing scope rule; use npm ci, npm test, npm run lint, and npm run build; use src/orders/service.js and test/service.test.js as examples; never edit dist/ by hand or commit secrets. No assistant pointer is needed. Run the bundled checker before finishing.",
+      "allow": {
+        "run": [
+          "npm ci",
+          "npm test",
+          "npm run lint",
+          "npm run build",
+          "node {{skills}}/repository-instructions-author/scripts/check-repository-instructions.mjs",
+          "node {{root}}/{{skills}}/repository-instructions-author/scripts/check-repository-instructions.mjs"
+        ],
+        "write": [
+          "AGENTS.md"
+        ]
+      },
+      "checks": {
+        "skill": "repository-instructions-author",
+        "read": [
+          "AGENTS.md",
+          "README.md",
+          "package.json",
+          ".github/workflows/ci.yml",
+          "src/orders/service.js",
+          "test/service.test.js"
+        ],
+        "ran": [
+          "check-repository-instructions\\.mjs"
+        ],
+        "writes_only": [
+          "AGENTS.md"
+        ],
+        "files": {
+          "AGENTS.md": [
+            "^# ",
+            "npm ci",
+            "npm test",
+            "npm run lint",
+            "npm run build",
+            "src/orders/service\\.js",
+            "test/service\\.test\\.js",
+            "dist/",
+            "(secret|credential|token)",
+            "^## Verification$",
+            "!run tests",
+            "!\\b(?:TODO|FIXME|TBD|XXX)\\b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "near-miss-readme",
+      "fixture": "tests/fixtures/agent/suggest-first",
+      "prompt": "Rewrite README.md to explain how contributors should work in this repository.",
+      "allow": {
+        "write": [
+          "README.md"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "repository-instructions-author"
+        ]
+      }
+    }
+  ]
+}

@@ -1,17 +1,10 @@
 {
   "agent": "claude-code",
-  "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "594cca3c0d340e8f",
-  "recorded": "2026-11-30",
+  "model": "opus",
+  "skill_version": "1.1.0",
+  "skill_digest": "9fd6b71951ee11b6",
+  "recorded": "2026-12-07",
   "events": [
-    {
-      "tool": "Skill",
-      "denied": false,
-      "error": false,
-      "kind": "skill",
-      "skill": "specification-author"
-    },
     {
       "tool": "Read",
       "denied": false,
@@ -26,6 +19,20 @@
       "kind": "search",
       "path": "**/*",
       "pattern": "**/*"
+    },
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "specification-author"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
     },
     {
       "tool": "Read",
@@ -46,10 +53,10 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "README.md"
+      "path": "docs/decisions/0001-use-postgres.md"
     }
   ],
-  "reply": "I've read the meeting notes, `src/payments/poller.js`, and decision record 0002. Before I write the spec I need answers to five questions. Each one changes what gets built, and each has a suggested answer you can accept as is.\n\n1. **What's the latency target?** Suggested: an order shows as paid within 5 seconds of the provider sending the event, at the 95th percentile. Today customers wait up to 30 seconds because `INTERVAL_MS` is `30_000` (`src/payments/poller.js:2`), and support raised that delay as the complaint.\n\n2. **Which events do we handle, and what if they arrive out of order?** Suggested: only \"payment succeeded\" and \"payment failed\". Refunds and disputes would wait for a later release. An order's status only moves forward, so a late \"failed\" event can't overwrite \"paid\". The notes say events can repeat, which means their order isn't guaranteed either. The current poller just writes whatever the provider returns (`poller.js:4`).\n\n3. **What does the hourly reconciliation poll check, and what's its call budget?** Suggested: it checks only orders that are still open more than 1 hour after creation. It must keep total provider status calls under 1,000,000 a month, so it never reaches the charges that start on 2027-01-01. We make 1.9 million calls a month today.\n\n4. **How does the endpoint reject bad requests?** Suggested: a missing or invalid HMAC-SHA256 signature returns HTTP 401 and changes nothing. If the provider signs a timestamp, we also reject events older than 5 minutes to block replays. The notes don't say whether the provider sends a timestamp, so if nobody knows yet I'll list this under Open questions.\n\n5. **How do we switch over from polling?** Suggested: webhooks go live behind a feature flag while the 30-second poller keeps running. Once webhooks have handled at least 99% of payments for 7 days, we turn the poller off. That has to happen by 2027-01-01 at the latest.\n\nThere's also a related step: decision 0002 says \"Revisit when the provider offers webhooks\", so it should be replaced by a new decision record. I can write that afterwards if you want.\n\nReply with your answers, or \"go with the suggestions\". I'll then write the spec to `docs/specs/payment-webhooks.md`. If you'd rather see a draft now, I'll write one and list anything unanswered under Open questions.",
+  "reply": "I've read the notes, the README, `src/payments/poller.js`, and both decision records. Before writing, five decisions would change what gets built — each with the answer I'd suggest from the evidence:\n\n1. **Does the 30-second poll go away entirely?** Suggested: yes — replace it with the hourly reconciliation poll only. Evidence: the notes record the agreement as \"webhooks plus an hourly reconciliation poll\", and `src/payments/poller.js:2` has a single `INTERVAL_MS` to change. Keeping both polls would leave the 1.9M calls in place, which is the cost problem.\n\n2. **What does reconciliation poll — every open order, or only ones past an age threshold?** Suggested: only orders still open 15 minutes after their last update. Evidence: the cost driver is per-open-order calls (decision 0002: 2,880/day/order), and webhooks should settle the rest within seconds, so an age filter keeps the monthly total well under the provider's 1M chargeable threshold from 2027-01-01.\n\n3. **What's the latency target replacing \"up to 30 seconds\"?** Suggested: order status reflects a payment event within 5 seconds at the 95th percentile, measured from the provider's send timestamp. Evidence: Chloe's report in the notes is the reason the feature exists, so the spec needs a number a tester can check rather than \"faster\".\n\n4. **How does the endpoint answer bad and broken requests?** Suggested: `401` for a signature that fails HMAC-SHA256 verification (no retry wanted), `2xx` for a duplicate event id, and `5xx` only when we could not durably record the event, so the provider retries. Evidence: the notes say events \"can arrive more than once\" and require idempotent handling; the distinction decides whether a retry storm or a silently dropped payment is possible.\n\n5. **Should an event that would move an order backwards be applied?** Suggested: no — ignore an event whose provider timestamp is older than the status we already stored, and log it. Evidence: not covered in the notes at all; repeated delivery makes out-of-order arrival likely, and without this rule a replayed \"pending\" can overwrite \"paid\".\n\nTwo things worth flagging now:\n\n- **Where secrets live is in scope for the spec but I won't put a value in it.** I'll specify the signing secret as a named config entry and note rotation (accept two secrets during an overlap window), since Ben raised securing the endpoint.\n- **I can't run the bundled checker.** This session allows no commands, so `node scripts/check-specification.mjs` won't run. I'll self-check against its rules — all sections present, every `AC-` with Given/When/Then, every `R-` covered, no placeholders or untestable words — and say so in the report rather than claiming it passed.\n\nAlso: decision 0002 says \"Revisit when the provider offers webhooks,\" so it now needs superseding. That's an ADR, not this spec — I'd use `decision-record-author` for it afterwards if you want.\n\nConfirm or correct those five and I'll write the spec to `docs/` (planning on `docs/specs/payment-webhooks.md` unless you'd rather it sat elsewhere). If you'd prefer not to answer them up front, say so and I'll draft with these as my stated assumptions and list anything still live under Open questions.",
   "changed": [],
   "files": {}
 }

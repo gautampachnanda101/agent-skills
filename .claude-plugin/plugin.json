@@ -1,8 +1,8 @@
 {
   "name": "agent-skills",
   "displayName": "Agent Skills",
-  "version": "2.1.0",
-  "description": "Evidence-based Agent Skills for the development lifecycle: specifications and their review, decision records, change and test plans, code, security, and documentation reviews, release notes, Backstage catalogs, and correcting the skills themselves. Each is tested with reply and behaviour evals.",
+  "version": "3.0.0",
+  "description": "Eighteen evidence-based Agent Skills for the development lifecycle: grounded Q&A, specifications, test-first implementation, repository guardrails and instructions, verification and review, release, documentation, Backstage, and skill correction. Each is tested with reply and behaviour evals.",
   "author": {
     "name": "Gautam Pachnanda",
     "url": "https://github.com/gautampachnanda101"

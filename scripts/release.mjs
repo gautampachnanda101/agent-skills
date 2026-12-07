@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertCurrentEvidence, releaseEvidence } from './check-release-evidence.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -68,6 +69,12 @@ function main() {
   if (!target || !/^[0-9a-f]{40}$/.test(target)) {
     console.error('release: --target needs a full commit SHA');
     process.exit(2);
+  }
+  try {
+    assertCurrentEvidence(releaseEvidence());
+  } catch (error) {
+    console.error(`release: ${error.message}\n  run make status and re-record before publishing`);
+    process.exit(1);
   }
   if (gh(['release', 'view', release.tag, '--json', 'tagName']).status === 0) {
     console.log(`${release.tag} is already released; nothing to do.`);

@@ -36,6 +36,8 @@ the Claude plugin route.
 - [change-implementer](change-implementer.md) — implements one confirmed plan step at a time, test first, inside the step's files and size, and ends at one commit with red and green evidence.
 - [release-notes-author](release-notes-author.md) — drafts release notes that lead with what readers must do: breaking changes with upgrade steps, migrations, and how to roll back.
 - [ci-workflow-review](ci-workflow-review.md) — reviews CI pipelines, GitHub Actions first, for untrusted code with secrets, script injection, broad tokens, unpinned actions, and leaked secrets.
+- [repository-guardrails](repository-guardrails.md) — installs confirmed, repository-local assistant permissions and merge-ready PR, CI, pre-commit, and AI-use templates.
+- [repository-instructions-author](repository-instructions-author.md) — creates concise, evidence-backed `AGENTS.md` instructions and assistant pointers.
 - [grounded-question-answering](grounded-question-answering.md) — factual, cited answers from supplied files, URLs, standards, APIs, and source repositories, with conflicts and gaps.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
 
@@ -46,24 +48,26 @@ A skill can serve one person, a team, or a business process; see
 asked to review changes to it, from
 [`.github/CODEOWNERS`](https://github.com/gautampachnanda101/agent-skills/blob/main/.github/CODEOWNERS).
 
-| Skill | Level | Who checks its output | Owner |
-| --- | --- | --- | --- |
-| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 |
-| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 |
-| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 |
-| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 |
-| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 |
-| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 |
-| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 |
-| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 |
-| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 |
-| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 |
-| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 |
-| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 |
-| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 |
-| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 |
-| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 |
-| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 |
+| Skill | Level | Who checks its output | Owner | Verified with (current recording) |
+| --- | --- | --- | --- | --- |
+| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

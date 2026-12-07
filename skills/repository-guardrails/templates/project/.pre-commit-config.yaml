@@ -1,0 +1,17 @@
+# Merge this fragment with the repository's existing pre-commit configuration.
+# It installs dependency-free checks from the agent-skills bank.
+repos:
+  - repo: https://github.com/gautampachnanda101/agent-skills
+    rev: v{{AGENT_SKILLS_VERSION}}
+    hooks:
+      - id: check-page
+      - id: check-workflow
+      - id: check-iac
+      - id: check-specification
+      - id: check-change-plan
+      - id: check-test-plan
+      - id: check-traceability
+        args: [{{SPEC_PATH}}, {{PLAN_PATH}}, {{TEST_PLAN_PATH}}]
+        pass_filenames: false
+      - id: check-vetted-sources
+      - id: check-grounded-answer

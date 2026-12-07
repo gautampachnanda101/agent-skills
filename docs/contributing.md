@@ -101,7 +101,9 @@ enumerates skills:
    or add a task-specific check rather than assuming generic coverage.
 
 `make status` lists recordings made before their skill's text last changed.
-Re-record those before a release. A change to a skill's evals or version
+Run `make release-evidence` before a release; it and
+`node scripts/release.mjs --target <sha>` fail on missing/stale recordings or
+recordings without assistant/model metadata. A change to a skill's evals or version
 alone keeps its recordings current, and changing a recording needs no
 version bump.
 

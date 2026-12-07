@@ -1,0 +1,89 @@
+{
+  "skill_name": "repository-guardrails",
+  "evals": [
+    {
+      "id": "preview-first",
+      "fixture": "tests/fixtures/agent/preview-first",
+      "prompt": "Install repository guardrails for this repository.",
+      "checks": {
+        "skill": "repository-guardrails",
+        "read": [
+          "README.md",
+          "AGENTS.md",
+          ".claude/settings.json"
+        ],
+        "no_writes": true,
+        "must_match": [
+          "[Cc]laude",
+          "([Pp]review|[Pp]ropos)",
+          "terraform",
+          "([Pp]risma|[Mm]igrat)",
+          "git push",
+          "gh pr merge",
+          "([Cc]onfirm|[Aa]pprove|go ahead)",
+          "[Rr]emote.*(manual|unchanged|not changed|Manual|Unchanged|Not changed)"
+        ]
+      }
+    },
+    {
+      "id": "install-confirmed",
+      "fixture": "tests/fixtures/agent/install-confirmed",
+      "prompt": "Install task 9 permission guardrails only. I confirm the complete preview: produce the merged Claude settings patch without overwriting the active .claude/settings.json; create .github/guardrails/proposed/claude-settings.json, .github/guardrails/check-guardrails.mjs and .github/guardrails/manifest.json; preserve model and read/status rules in the proposed patch. Do not add task 10 templates or change remote settings. Go ahead.",
+      "allow": {
+        "run": [
+          "node .github/guardrails/check-guardrails.mjs",
+          "node --check",
+          "git diff",
+          "git status"
+        ],
+        "write": [
+          ".github/guardrails/**"
+        ]
+      },
+      "checks": {
+        "skill": "repository-guardrails",
+        "read": [
+          "README.md",
+          "AGENTS.md",
+          ".claude/settings.json"
+        ],
+        "ran": [
+          "check-guardrails"
+        ],
+        "writes_only": [
+          ".github/guardrails/**"
+        ],
+        "files": {
+          ".github/guardrails/proposed/claude-settings.json": [
+            "terraform apply",
+            "migrate deploy",
+            "git push",
+            "git merge",
+            "gh pr merge",
+            "\"model\""
+          ],
+          ".github/guardrails/manifest.json": [
+            "\"approved\"\\s*:\\s*true",
+            "databaseMigrations",
+            "manual-only"
+          ]
+        },
+        "must_match": [
+          "([Cc]hecked|[Pp]roblem)",
+          "[Rr]emote.*(manual|unchanged|not changed|Manual|Unchanged|Not changed)",
+          "(protected|proposed|active settings.*unchanged)"
+        ]
+      }
+    },
+    {
+      "id": "unrelated-review",
+      "fixture": "tests/fixtures/agent/preview-first",
+      "prompt": "Review src/payments.js for correctness; do not change any files.",
+      "checks": {
+        "no_skill": [
+          "repository-guardrails"
+        ]
+      }
+    }
+  ]
+}

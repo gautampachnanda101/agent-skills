@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/guardrails/check-guardrails.mjs --hook copilot --manifest .github/guardrails/manifest.json",
+        "timeout": 10
+      }
+    ]
+  }
+}

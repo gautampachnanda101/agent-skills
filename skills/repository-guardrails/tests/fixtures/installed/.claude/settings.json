@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "Bash(terraform apply:*)",
+      "Bash(terraform destroy:*)",
+      "Bash(terraform import:*)",
+      "Bash(tofu apply:*)",
+      "Bash(tofu destroy:*)",
+      "Bash(tofu import:*)",
+      "Bash(kubectl apply:*)",
+      "Bash(kubectl create:*)",
+      "Bash(kubectl delete:*)",
+      "Bash(kubectl patch:*)",
+      "Bash(kubectl replace:*)",
+      "Bash(kubectl rollout:*)",
+      "Bash(kubectl set:*)",
+      "Bash(helm install:*)",
+      "Bash(helm upgrade:*)",
+      "Bash(helm uninstall:*)",
+      "Bash(helm rollback:*)",
+      "Bash(alembic upgrade:*)",
+      "Bash(prisma migrate deploy:*)",
+      "Bash(knex migrate:latest:*)",
+      "Bash(sequelize db:migrate:*)",
+      "Bash(flyway migrate:*)",
+      "Bash(liquibase update:*)",
+      "Bash(goose up:*)",
+      "Bash(azd up:*)",
+      "Bash(azd deploy:*)",
+      "Bash(serverless deploy:*)",
+      "Bash(vercel deploy:*)",
+      "Bash(netlify deploy:*)",
+      "Bash(gh workflow run:*)",
+      "Bash(aws cloudformation deploy:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(gh pr merge:*)"
+    ]
+  }
+}

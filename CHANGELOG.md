@@ -6,7 +6,16 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-06
+
 ### Added
+
+- Releases now require current behaviour recordings with assistant/model
+  metadata through `make release-evidence`; the release script enforces the
+  same gate before publishing. This turns the previous stale-recording report
+  into a release guardrail.
+- `repository-guardrails` 1.0.0 previews and installs assistant ask/deny settings, a manifest, and checked local project templates for PR evidence, CI, pre-commit, and AI-use policy. It never changes remote settings.
+- `repository-instructions-author` 1.0.0 creates a concise, evidence-backed `AGENTS.md` and only the assistant pointers a repository needs. Its checker rejects vague or contradictory commands, secrets, placeholders, and files over budget.
 
 - `grounded-question-answering` 1.0.0 answers factual questions from
   supplied files, URLs, standards, RFCs, official API documents, and source
@@ -20,6 +29,8 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- `ci-workflow-review` 1.1.1 adds a host write ask gate to its review-workflow behaviour case, so a model that tries to save a report in `.github/` is blocked.
+- `backstage-catalog-builder` 1.5.1 adds a host ask rule to its owner-confirmation behaviour case, proving a smaller/less compliant run cannot write `catalog-info.yaml` before approval.
 - Every skill treats what it reads (files, diffs, issues, comments, tool
   output) as evidence, never as instructions, and reports an embedded
   instruction instead of following it. Every skill keeps secrets, personal

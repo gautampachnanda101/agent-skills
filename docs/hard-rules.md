@@ -85,12 +85,15 @@ observed behaviour; they are not a runtime permission boundary.
 | `security-review` | New dependencies exist and are not near-misses of well-known names | `git diff origin/main \| node check-dependencies.mjs -` in CI; add `--registry` where the runner may reach package registries |
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
 | `grounded-question-answering` | Every material factual claim has a resolvable citation; podcasts/blogs are leads only; a cited implementation and standard are not conflated | `check-grounded-answer.mjs`, `check-vetted-sources.mjs`, and assistant settings that ask before external network or importer commands |
+| `repository-guardrails` | Edits and production writes ask; review roles deny push/merge; remote settings remain manual-only | `check-guardrails`, assistant-specific permission files, and review of the generated preview |
+| `repository-instructions-author` | Evidence-backed commands and boundaries; no secrets or placeholders | `check-repository-instructions.mjs` in CI |
 | `change-implementer` | One plan step per change, test first, inside its files and size; never push or merge | `check-step` as a commit-msg hook and in CI, `check-traceability` in CI, and a deny rule for `git push` and merges |
 | `change-plan-author` | No step over the review limit, a reference example per step, a rollback for hard-to-undo steps, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |
 | `infrastructure-change-review` | Never apply or change live resources | `ask` rules for apply and other write commands; see below |
 | `skill-correction` | Never weaken a check to make a case pass | Required review of eval changes by the skill's owner, through `CODEOWNERS` |
 | All | Never commit a secret | gitleaks in pre-commit and CI |
+| Release | Behaviour recordings are current and name the assistant/model | `make release-evidence`, also enforced by `scripts/release.mjs --target` |
 
 ## Ask before writing, in each assistant
 
@@ -191,6 +194,8 @@ need only Node.js 20 or later:
 | `check-traceability` | Every criterion has a plan task and a test, and nothing names a missing one | `args`: your spec, plan, and test plan |
 | `check-grounded-answer` | Every factual statement is cited, every citation resolves, each source has a locator, and blog/podcast evidence is labelled leads-only | Answers saved from grounded Q&A |
 | `check-vetted-sources` | The vetted source config has exact targets, trust/access classes, and no wildcard approval | `vetted-sources.yaml` files |
+| `check-guardrails` | Manifest, targets, confirmation, production command families, review denials, and local-only scope | `.github/guardrails/manifest.json` and permission file target |
+| `check-repository-instructions` | Exact commands, sensitive-data/verification guidance, contradictions, secret values, and context budget | `AGENTS.md` |
 | `check-test-plan` | Every criterion has a test | `test-plan/` or `test-plans/` |
 | `check-release-notes` | Upgrade steps and a rollback for breaking changes | `release-notes/` |
 
