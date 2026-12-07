@@ -26,8 +26,14 @@ export const CHECKERS = {
   'check-decision-record': ['decision-record-author', false],
   'check-specification': ['specification-author', false],
   'check-change-plan': ['change-plan-author', true],
+  'check-step': ['change-implementer', true],
+  'check-traceability': ['change-implementer', false],
   'check-test-plan': ['test-plan-author', true],
   'check-release-notes': ['release-notes-author', true],
+  'check-vetted-sources': ['grounded-question-answering', true],
+  'check-guardrails': ['repository-guardrails', true],
+  'check-repository-instructions': ['repository-instructions-author', true],
+  'check-grounded-answer': ['grounded-question-answering', true],
 };
 
 function main() {

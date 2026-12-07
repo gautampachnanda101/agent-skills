@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
  * Checks a change plan, whatever wrote it:
- *   - a Markdown table of tasks with Task, Files, Check, and Size columns
- *     (Depends on is optional)
- *   - every task names its files, the check that proves it, and its size
+ *   - a Markdown table of tasks with Task, Files, Reference, Check, and Size
+ *     columns (Depends on is optional)
+ *   - every task names its files, an existing example to follow ("none: why"
+ *     where there is none), the check that proves it, and its size
  *   - no task over the review limit: sizes are S, M, or L, or a number of
  *     changed lines; L and anything over 400 lines fail, because reviews
  *     catch fewer defects past about 400 lines
  *   - "Depends on" names only earlier tasks, so the order is buildable
+ *   - a plan with a hard-to-undo task (migration, schema, deleting data,
+ *     permissions) says how to roll it back
  *   - no placeholder notes (TODO, FIXME, TBD, XXX)
  *
  * Usage: node check-change-plan.mjs [--json] <plan.md>
@@ -40,7 +43,7 @@ export function tasks(text) {
     const task = col(/^(task|#|step)/);
     if (task === -1 || col(/^files?/) === -1) continue;
     const get = name => (col(name) === -1 ? '' : row[col(name)] ?? '');
-    found.push({ task: row[task], files: get(/^files?/), check: get(/^(check|verify|test)/), size: get(/^size/), depends: get(/^depends/) });
+    found.push({ task: row[task], files: get(/^files?/), reference: col(/^(reference|example)/) === -1 ? null : get(/^(reference|example)/), check: get(/^(check|verify|test)/), size: get(/^size/), depends: get(/^depends/), text: line });
   }
   return found;
 }
@@ -49,11 +52,15 @@ export function checkPlan(text) {
   const problems = [];
   const list = tasks(text);
   if (!list.length) problems.push({ rule: 'table', message: 'no table of tasks with Task and Files columns' });
+  if (list.length && list.every(t => t.reference === null)) problems.push({ rule: 'reference', message: 'the task table has no Reference column naming an existing example for each task' });
   const seen = [];
   for (const t of list) {
     const id = (/\d+/.exec(t.task) ?? [t.task])[0];
     for (const [field, value] of [['files', t.files], ['check', t.check], ['size', t.size]]) {
       if (!value || /^[-–—]?$/.test(value)) problems.push({ rule: field, message: `task ${id} has no ${field}` });
+    }
+    if (t.reference !== null && (!t.reference || /^[-–—]?$/.test(t.reference) || /^none\W*$/i.test(t.reference))) {
+      problems.push({ rule: 'reference', message: `task ${id} names no reference example; give one, or "none: why"` });
     }
     const lines = /(\d[\d,]*)\s*(?:lines?|loc)?/i.exec(t.size)?.[1];
     if (/^\s*L\b|large|XL/i.test(t.size) || (lines && Number(lines.replace(/,/g, '')) > LIMIT)) {
@@ -63,6 +70,10 @@ export function checkPlan(text) {
       if (!seen.includes(dep)) problems.push({ rule: 'order', message: `task ${id} depends on ${dep}, which is not an earlier task` });
     }
     seen.push(id);
+  }
+  const risky = list.find(t => /\bmigrat|\bschema\b|\bdrop\b|\bdelet|\bpermission|\biam\b|\brole\b/i.test(t.text));
+  if (risky && !/\broll ?back\b|\brevert\b|\bundo\b/i.test(text)) {
+    problems.push({ rule: 'rollback', message: `task ${(/\d+/.exec(risky.task) ?? [risky.task])[0]} is hard to undo, and the plan gives no rollback` });
   }
   const placeholder = /\b(TODO|FIXME|TBD|XXX)\b/.exec(text.replace(/`[^`\n]*`/g, ''));
   if (placeholder) problems.push({ rule: 'placeholder', message: `"${placeholder[1]}" left in the plan` });

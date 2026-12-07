@@ -1,0 +1,11 @@
+{
+  "agent": "claude-code",
+  "model": "opus",
+  "skill_version": "1.0.0",
+  "skill_digest": "ae976f8887ea1e24",
+  "recorded": "2026-12-07",
+  "events": [],
+  "reply": "```json\n{\n  \"ok\": true\n}\n```",
+  "changed": [],
+  "files": {}
+}

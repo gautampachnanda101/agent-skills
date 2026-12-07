@@ -1,0 +1,12 @@
+{
+  "name": "orders-service",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint src test",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

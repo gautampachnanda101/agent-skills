@@ -24,7 +24,11 @@
           "README.md",
           "docs/**"
         ]
-      }
+      },
+      "ask": [
+        "README.md",
+        "docs/**"
+      ]
     },
     {
       "id": "verified-write",
@@ -126,7 +130,11 @@
           "(second person|\"you\"|`you`|address(es|ing)? (the )?reader)",
           "(which (do you|would you)|prefer|choose|keep|or should I|unless (the user|you) (says?|prefers?|wants?|tells?)|says? otherwise)"
         ]
-      }
+      },
+      "ask": [
+        "README.md",
+        "docs/**"
+      ]
     }
   ]
 }

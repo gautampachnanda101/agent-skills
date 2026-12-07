@@ -41,11 +41,46 @@
   entry: scripts/pre-commit-hook.mjs check-change-plan
   language: script
   files: (^|/)plans?/[^/]+\.md$
+# A commit-msg hook: checks the staged diff of a commit whose message has a
+# "Plan-Step: <plan.md>#<n>" trailer against that step.
+- id: check-step
+  name: Change stays inside its plan step
+  entry: scripts/pre-commit-hook.mjs check-step
+  args: [--message]
+  language: script
+  stages: [commit-msg]
+# Set args to your specification, change plan, and test plan.
+- id: check-traceability
+  name: Specification, plan, and test plan link up
+  entry: scripts/pre-commit-hook.mjs check-traceability
+  language: script
+  pass_filenames: false
+  files: (^|/)(specs?|plans?|test-plans?)/[^/]+\.md$
 - id: check-test-plan
   name: Test plans
   entry: scripts/pre-commit-hook.mjs check-test-plan
   language: script
   files: (^|/)test-plans?/[^/]+\.md$
+- id: check-guardrails
+  name: Repository guardrails manifest
+  entry: scripts/pre-commit-hook.mjs check-guardrails
+  language: script
+  files: ^\.github/guardrails/manifest\.json$
+- id: check-repository-instructions
+  name: Repository instructions
+  entry: scripts/pre-commit-hook.mjs check-repository-instructions
+  language: script
+  files: (^|/)AGENTS\.md$
+- id: check-vetted-sources
+  name: Vetted Q&A source policy
+  entry: scripts/pre-commit-hook.mjs check-vetted-sources
+  language: script
+  files: (^|/)vetted-sources\.ya?ml$
+- id: check-grounded-answer
+  name: Grounded Q&A citations
+  entry: scripts/pre-commit-hook.mjs check-grounded-answer
+  language: script
+  files: (^|/)(answers?)/.*\.md$
 - id: check-release-notes
   name: Release notes
   entry: scripts/pre-commit-hook.mjs check-release-notes

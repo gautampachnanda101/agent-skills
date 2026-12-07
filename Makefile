@@ -33,7 +33,7 @@ SKILL_AUTHOR = gautampachnanda101
 BACKSTAGE_HOME_ENV = BACKSTAGE_HOME=$$(node "$(CURDIR)/scripts/backstage-home.cjs" resolve "$$BACKSTAGE_HOME" "$(CURDIR)"); \
 	export BACKSTAGE_HOME
 
-.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals hooks-install hooks-check
+.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
 
 help:
 	@set -eu; \
@@ -64,6 +64,7 @@ help:
 	entry 'skill-llm-verify' 'Run the skill evals with a local llama.cpp model and a without-skill baseline benchmark.'; \
 	entry 'skill-evals' 'Grade every skill against its evals with the model in SKILL_EVAL_CMD.'; \
 	entry 'skill-agent-evals' 'Run behaviour evals with an assistant: AGENT=claude-code|openai [MODEL=] [BASE_URL=].'; \
+	entry 'release-evidence' 'Fail unless every behaviour case has current assistant/model evidence.'; \
 	heading 'Local Backstage'; \
 	entry 'backstage' 'Set up if needed, then start the UI and backend. Ctrl+C stops them.'; \
 	entry 'backstage-backend' 'Start only the backend and catalog API.'; \
@@ -246,6 +247,9 @@ skill-evals:
 # locally, never in CI. AGENT=openai works with llama.cpp or Ollama for free.
 skill-agent-evals:
 	@node "$(CURDIR)/scripts/agent-evals.mjs" --agent "$(AGENT)" $(if $(MODEL),--model "$(MODEL)") $(if $(BASE_URL),--base-url "$(BASE_URL)") $(if $(SKILL),--skill $(SKILL)) $(if $(RUNS),--runs $(RUNS)) $(if $(RECORD),--record)
+
+release-evidence:
+	@node "$(CURDIR)/scripts/check-release-evidence.mjs"
 
 install:
 	@set -eu; \

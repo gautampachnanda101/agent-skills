@@ -1,0 +1,28 @@
+version: 1
+sources:
+  - id: oidc-core
+    kind: standard
+    target: https://openid.net/specs/openid-connect-core-1_0.html
+    trust: normative
+    locator: OpenID Connect Core sections used by the question
+    access: explicit-or-approved
+  - id: oauth-security-bcp
+    kind: standard
+    target: https://www.rfc-editor.org/rfc/rfc9700
+    trust: normative
+    locator: RFC sections used by the question
+    access: explicit-or-approved
+  - id: application-source
+    kind: repository
+    target: owner/application
+    trust: primary
+    ref: main
+    access: explicit-or-approved
+allowed_domains:
+  - openid.net
+  - rfc-editor.org
+rules:
+  user_sources_are_primary: true
+  podcasts: leads-only
+  blogs: leads-only
+  network: approved-when-not-explicit

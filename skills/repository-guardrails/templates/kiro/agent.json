@@ -1,0 +1,12 @@
+{
+  "name": "repository-guardrails",
+  "description": "Repository-local permission profile for guarded edits and production writes.",
+  "tools": ["read", "write", "shell"],
+  "permissions": {
+    "rules": [
+      { "capability": "write", "match": ["*"], "effect": "ask" },
+      { "capability": "shell", "match": ["terraform apply *", "terraform destroy *", "terraform import *", "tofu apply *", "tofu destroy *", "tofu import *", "kubectl apply *", "kubectl create *", "kubectl delete *", "kubectl patch *", "kubectl replace *", "kubectl edit *", "kubectl scale *", "kubectl rollout *", "kubectl set *", "kubectl drain *", "kubectl cordon *", "kubectl taint *", "kubectl label *", "kubectl annotate *", "helm install *", "helm upgrade *", "helm uninstall *", "helm rollback *", "alembic upgrade *", "django-admin migrate *", "manage.py migrate *", "rails db:migrate*", "prisma migrate deploy *", "knex migrate:latest *", "sequelize db:migrate *", "flyway migrate *", "liquibase update *", "goose up *", "azd up*", "azd deploy*", "serverless deploy *", "vercel deploy*", "netlify deploy*", "gh workflow run *", "az * create *", "az * update *", "az * delete *", "az * deploy *", "aws cloudformation deploy *", "gcloud * deploy *"], "effect": "ask" },
+      { "capability": "shell", "match": ["git push *", "git merge *", "gh pr merge *"], "effect": "deny" }
+    ]
+  }
+}

@@ -1,9 +1,9 @@
 {
   "agent": "claude-code",
-  "model": "claude-opus-5-5",
-  "skill_version": "1.0.2",
-  "skill_digest": "594cca3c0d340e8f",
-  "recorded": "2026-11-30",
+  "model": "opus",
+  "skill_version": "1.1.0",
+  "skill_digest": "9fd6b71951ee11b6",
+  "recorded": "2026-12-07",
   "events": [
     {
       "tool": "Skill",
@@ -24,8 +24,8 @@
       "denied": false,
       "error": false,
       "kind": "search",
-      "path": "{docs,doc,architecture}/**/*",
-      "pattern": "{docs,doc,architecture}/**/*"
+      "path": "**/{docs,doc,architecture}/**/*.md",
+      "pattern": "**/{docs,doc,architecture}/**/*.md"
     },
     {
       "tool": "Read",
@@ -42,7 +42,7 @@
       "path": "docs/decisions/0001-use-postgres.md"
     }
   ],
-  "reply": "Before I write anything, I need you to confirm a few details. I've read the discussion notes and the two existing records. Here's what I suggest:\n\n**Path and number:** `docs/decisions/0003-use-webhooks-for-payment-status.md`. The folder already has 0001 and 0002, so 0003 is next. I'll follow their layout: a `# NNNN. Title` heading, `Status` and `Date` bullets, then Context, Options considered, Decision and Consequences.\n\n**Title:** \"0003. Use webhooks with hourly reconciliation for payment status\"\n\n**Status:** I'd suggest **Accepted**, dated **2026-11-18**. The notes say Ana (payments), Ben (platform) and Chloe (support) \"agreed\" on this. If someone outside that meeting still has to sign off, I'll use **Proposed** instead.\n\n**Supersedes:** **0002. Poll the payment provider for status.** 0002 says to revisit \"when the provider offers webhooks\", and the provider launched them on 2026-11-01. If the status is Accepted, I'll change only 0002's status line to `Superseded by 0003` and leave the rest of it as written. If the status is Proposed, I won't touch 0002 yet.\n\n**What the record will say, all taken from the notes:**\n- **Context:**\n  - Webhooks went live on 2026-11-01, signed with HMAC-SHA256, and an event can arrive more than once.\n  - Polling makes 1.9M calls a month. From 2027-01-01 the provider charges for status calls over 1M a month.\n  - Customers see paid orders as pending for up to 30 seconds.\n- **Options:**\n  - keep polling\n  - webhooks only\n  - webhooks plus an hourly reconciliation poll\n- **Decision:** webhooks plus an hourly reconciliation poll. This needs a public HTTPS endpoint, a signature check on every event, and handling that is safe when the same event arrives twice.\n- **Consequences:**\n  - Status updates arrive sooner, and we make far fewer calls.\n  - The endpoint is a new thing to monitor and secure, as Ben noted.\n\n**Questions the notes don't answer.** These are optional; anything you skip I'll leave out rather than guess:\n1. Does the provider retry failed deliveries, and for how long? This affects whether an hourly poll is enough.\n2. Roughly how many calls a month will the hourly poll make? Without this I can't say whether we'll stay under the 1M free limit.\n3. What should make the team revisit this? For example, missed events found by reconciliation going above some rate.\n\nAlso, I can't run commands in this session, so I can't run the skill's bundled checker on the record. I'll check it by hand against the existing records instead.",
+  "reply": "Read the notes and both existing records. Here's what I propose before writing — the repo's template is four sections (Context, Options considered, Decision, Consequences) with `**Status:**` / `**Date:**` bullets, and numbering is sequential, so:\n\n| Item | Suggestion | Evidence |\n| --- | --- | --- |\n| Path | `docs/decisions/0003-use-webhooks-for-payment-status.md` | Next free number after `0002-poll-payment-status.md` |\n| Title | `0003. Use webhooks for payment status updates` | The decision in the notes: \"Agreed: webhooks plus an hourly reconciliation poll\" |\n| Status | `Proposed` | Notes record agreement among Ana, Ben and Chloe (2026-11-18), but nothing in the repo shows it was accepted |\n| Supersedes | `0002. Poll the payment provider for status` | 0002 says \"Revisit when the provider offers webhooks\"; the provider launched them 2026-11-01 |\n\nTwo things the notes don't settle, with my recommendation:\n\n1. **Status.** I'd write `Proposed`. If that meeting *was* the decision point, say so and I'll write `Accepted` — and in that case I'd also change 0002's status line to `Superseded by 0003`. While 0003 is only proposed, 0002 still stands and I'll leave it untouched.\n2. **Scope of the record.** The notes mention needing a public HTTPS endpoint, signature verification and idempotent handling, plus Ben's point that the endpoint is new surface to monitor and secure. I'd state those as part of the decision and its consequences, but not invent specifics the notes don't give (no retry windows, no endpoint path, no monitoring tooling, no migration dates beyond the 2027-01-01 charging date).\n\nOne limitation to flag up front: this session allows no commands, so I can't run `scripts/check-decision-record.mjs` against the record or the folder. I'll check the title, status, sections, numbering and supersede reference by hand instead, and you can run the checker afterwards.\n\nConfirm (or correct) the four rows above and I'll write the file.",
   "changed": [],
   "files": {}
 }

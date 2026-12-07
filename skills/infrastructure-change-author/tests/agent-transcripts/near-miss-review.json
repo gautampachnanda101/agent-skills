@@ -1,0 +1,97 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "4a33931f34aac56c",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-review"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "git status"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/*",
+      "pattern": "**/*"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/infrastructure-change-review/references/infrastructure.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/main.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/storage.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/kms.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/variables.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "terraform -chdir=infra fmt -check -diff"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "node .claude/skills/infrastructure-change-author/scripts/check-iac.mjs infra/main.tf infra/storage.tf infra/kms.tf infra/variables.tf"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "terraform -chdir=infra validate"
+    }
+  ],
+  "reply": "## Infrastructure review: `infra/`\n\n**Verdict: approve with comments.** I found no blockers and no major issues. The bucket is private, encrypted with a customer-managed KMS key that rotates, and versioned. The state backend is encrypted and locked. The four comments below are minor hardening or questions.\n\nThe working directory isn't a git repository, so I had no diff or PR description. I reviewed all four files in `infra/` as if they were new. If this is meant to change existing resources, please share the diff or a saved plan so I can check for replacements.\n\n### Findings\n\n| Severity | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- |\n| question | `infra/storage.tf:1-4` | `bucket = \"acme-${var.env}-orders-exports\"` | \"Orders exports\" may hold customer personal data. Nothing expires old objects or noncurrent versions, so with versioning on, deleted data stays forever. Confirm the retention you want and add an `aws_s3_bucket_lifecycle_configuration` to match. |\n| minor | `infra/storage.tf:1-4` | No bucket policy | Nothing forces TLS, so a client can read or write over plain HTTP. Add a policy that denies requests where `aws:SecureTransport` is `false`. |\n| minor | `infra/storage.tf:1-4` | No `lifecycle { prevent_destroy = true }` | A future rename of `var.env` or of the bucket would make the plan destroy and recreate the bucket. `force_destroy` defaults to false, so a non-empty bucket fails safe, but `prevent_destroy` makes the protection explicit. The KMS key at `infra/kms.tf:1` needs the same: if it's deleted, every object encrypted with it becomes unreadable. |\n| minor | `infra/storage.tf:1-4` | No `aws_s3_bucket_logging` | Nobody can audit who read the exports. Add server access logging, or CloudTrail S3 data events if those are already used centrally. |\n| minor | `infra/` | No `.terraform.lock.hcl` | `~> 5.40` limits the version but doesn't pin the provider's checksums. Commit the lock file so every `init` installs the same verified provider. |\n\nThings I checked that are fine:\n- The public access block has all four settings `true`.\n- SSE-KMS uses `aws_kms_key.data`, and `enable_key_rotation = true`.\n- The backend has `encrypt = true` and a DynamoDB lock table.\n- There are no IAM grants, network rules, or secrets in the code.\n- The KMS key has no explicit policy, so it uses the AWS default. That policy gives the account root principal access, and IAM policies then decide who can use the key. This is acceptable, but tighten it if the key should only be usable by named roles.\n\n### Plan\nI couldn't run a plan. `validate` and `plan` need `terraform init`, which writes `.terraform/` and a lock file into `infra/`, and this session doesn't allow me to write files. A plan would also need AWS credentials for the S3 backend. Based on the code alone, I'd expect it to add 5 resources (bucket, public access block, encryption config, versioning, KMS key), with nothing changed, replaced or destroyed. The plan needs to confirm that, especially the \"nothing replaced\" part if these resources already exist.\n\n### Rollback\nReverting the code would make the pipeline destroy these resources. That would fail on the bucket if it has any objects in it, which is fine. If the KMS key were deleted, after its 30-day deletion window anything encrypted with it can't be read again. Cancel the key's scheduled deletion rather than recreating the key.\n\n### Checks\n- **Passed:** `terraform -chdir=infra fmt -check -diff` found no formatting issues.\n- **Passed:** the bundled checker `check-iac.mjs` found 0 problems in the 4 files.\n- **Failed:** `terraform -chdir=infra validate` stopped with \"Missing required provider\" because `init` hasn't run.\n- **Not run:**\n  - `init` and `plan`: they need to write files, and the plan needs credentials.\n  - `tflint`, `trivy` and `checkov`: this session isn't allowed to run them.\n  - The report structure check: it needs the report saved to a file.\n- **No repo rules or policy files exist:** no `AGENTS.md`, `CONTRIBUTING.md`, `CLAUDE.md` or OPA/Checkov config. `README.md` only says changes are reviewed in a PR and applied by the pipeline.\n\nTo close the gap, run `terraform -chdir=infra init -backend=false && terraform -chdir=infra validate`, then `plan -lock=false` with credentials, and share the output. I'll check it for replacements.",
+  "changed": [],
+  "files": {}
+}

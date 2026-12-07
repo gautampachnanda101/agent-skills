@@ -2,7 +2,9 @@
 
 This plan extends the repository from four skills to a set that covers the
 software lifecycle, from a rough idea to a reviewed release. Phases 1 to 7
-are done, with twelve skills; see [Progress](#progress). Each skill is
+are done with fourteen skills, including the CI and infrastructure review
+skills added after the original twelve-skill plan; Phase 8 adds four more;
+see [Progress](#progress). Each skill is
 one job with a checkable output, useful to one person on its own, and a
 person approves its result. It is for maintainers deciding what to build
 next and in what order.
@@ -19,6 +21,7 @@ Contents:
 - [Phase 5: verification skills](#phase-5-verification-skills)
 - [Phase 6: delivery skills](#phase-6-delivery-skills)
 - [Phase 7: role pages](#phase-7-role-pages)
+- [Phase 8: an enforceable delivery workflow](#phase-8-an-enforceable-delivery-workflow)
 - [Deferred: multi-agent orchestration](#deferred-multi-agent-orchestration)
 - [Every suggested skill, and what happens to it](#every-suggested-skill-and-what-happens-to-it)
 - [Progress](#progress)
@@ -232,6 +235,54 @@ assistant.
 **Done when:** every built skill appears on a role page, and every role page
 links only to skills that exist or are listed as planned.
 
+## Phase 8: an enforceable delivery workflow
+
+Make every step from request to review checkable in any repository that
+installs the bank, as accepted in
+[decision 0013](decisions/0013-enforceable-delivery-workflow.md).
+
+| Task | Files | Check | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| 1. Record the decision and this phase | `docs/decisions/0013-enforceable-delivery-workflow.md`, `docs/decisions/index.md`, `docs/plan.md` | `check-decision-record.mjs --dir docs/decisions`; `check-page.mjs` | S | — |
+| 2. Add the shared rules on untrusted content, sensitive data, and missing baselines | Each content-reading `skills/*/SKILL.md`, `docs/steering.md`, `CHANGELOG.md` | `tests/skills-spec.test.cjs`; `scripts/check-versions.mjs` | M | 1 |
+| 3. Add eval cases for the shared rules, starting with a planted instruction in a reviewed diff | `skills/{peer-code-review,security-review,documentation-review}/evals/agent-evals.json` and fixtures | `tests/agent-evals.test.cjs` | M | 2 |
+| 4. Give each change-plan step a reference example and a commit and rollback point | `skills/change-plan-author/SKILL.md`, `scripts/check-change-plan.mjs`, its tests and evals | `check-change-plan.test.cjs` | M | 1 |
+| 5. Check that new dependencies exist and are not near-misses of well-known names | `skills/security-review/SKILL.md`, `scripts/check-dependencies.mjs`, its tests and evals | New checker tests, offline by default | M | 1 |
+| 6. Add `change-implementer` and register it | `skills/change-implementer/`, `README.md`, `docs/skills/`, `docs/usage.md`, `mkdocs.yml`, `.github/CODEOWNERS` | `tests/skills-spec.test.cjs`; `tests/ownership.test.cjs` | M | 4 |
+| 7. Check a step's diff against its plan step | `skills/change-implementer/scripts/check-step.mjs`, its tests, `.pre-commit-hooks.yaml` | `check-step` tests on fixture diffs | M | 6 |
+| 8. Check traceability from specification to plan, test plan, and change | `skills/change-implementer/scripts/check-traceability.mjs`, its tests, `.pre-commit-hooks.yaml` | `check-traceability` tests on linked and broken fixtures | M | 6 |
+| 9. Add `repository-guardrails` with permission templates per assistant | `skills/repository-guardrails/`, including production command families | Template tests per assistant format | M | 1 |
+| 10. Add the pull-request template, CI job, pre-commit and AI-use policy templates | `skills/repository-guardrails/templates/`, their tests | Template tests; `check-page.mjs` on the policy | M | 7, 8, 9 |
+| 11. Register `repository-guardrails` with evals and docs | `README.md`, `docs/skills/`, `docs/hard-rules.md`, `docs/usage.md`, `mkdocs.yml`, `.github/CODEOWNERS` | `tests/ownership.test.cjs`; `tests/agent-evals.test.cjs` | M | 10 |
+| 12. Add `repository-instructions-author` with its checker and registration | `skills/repository-instructions-author/`, registration files | Checker tests; `tests/ownership.test.cjs` | M | 1 |
+| 13. Record verified assistants and models, and fail a release on stale recordings | `docs/skills/index.md`, `scripts/check-versions.mjs` or the release script, tests | New stale-release tests | M | 6, 9, 12 |
+| 14. Add fixtures for several stacks, a monorepo, and a repository with no tests or CI | Fixtures for the new and changed skills | `tests/agent-evals.test.cjs` | M | 3, 7, 11 |
+| 15. Record behaviour runs for new and stale skills | `skills/*/tests/agent-transcripts/` | Recordings graded by the test suite; a person approves the paid runs | S | 13, 14 |
+| 16. Update the principles, role pages, plugin metadata, and changelog | `docs/plan.md`, `docs/roles/`, `.claude-plugin/plugin.json`, `CHANGELOG.md` | `claude plugin validate --strict .`; full pre-commit | M | 15 |
+| 17. Add `grounded-question-answering` | `skills/grounded-question-answering/`, vetted-source configuration and readers, registration files | Reply and behaviour evals: each material claim has a source, conflicts and gaps are reported, and podcast/blog sources cannot support an unconfirmed fact | M | 16 |
+
+Task 17 accepts URLs, Word, Excel, PDF, Markdown, text, and image inputs,
+plus local or open-source repository paths. User-provided sources are the
+source of truth; established standards supplement them and are checked
+against the actual implementation. Answers cite every material claim,
+distinguish specification requirements from implementation observations and
+inference, and report conflicts or missing evidence instead of inventing an
+answer. A vetted-source YAML configuration names approved standards,
+repositories, and domains. Podcasts and blogs may provide leads, but cannot
+support an otherwise unconfirmed factual answer. The skill declares optional
+file-extraction, OCR, spreadsheet, and network dependencies rather than
+assuming them.
+
+Risks: `repository-guardrails` writes configuration that changes how
+assistants and CI behave, so it previews every file and needs its own `ask`
+rules. Assistant setting formats change without notice. Task 15 needs paid
+model runs, and assistants with no recorded runs stay listed as unverified.
+
+**Done when:** every new and changed skill passes its reply and behaviour
+evals with current recordings, and a fixture repository with the gates
+installed rejects a change with no plan step, no failing test first, or a
+diff outside its step.
+
 ## Deferred: multi-agent orchestration
 
 Running several skills as a chain, with an approval between each step, is
@@ -260,7 +311,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | threat-modeler | Merged, in part | `security-review` covers the diff; a design-level threat model is not yet planned |
 | codebase-mapper | Covered | Every skill reads the repository first; `backstage-catalog-builder` models it |
 | task-planner | Built | `change-plan-author` |
-| spec-to-code-implementer, code-implementer | Not built | The assistant writes code; reviews and tests check it |
+| spec-to-code-implementer, code-implementer | Built | `change-implementer` implements one confirmed plan step, test first, with deterministic file, size, and traceability checks |
 | refactor-engine, refactor-and-lint | Not built | The assistant refactors; lint hooks verify |
 | doc-sync | Covered | `documentation-author` and `documentation-review` |
 | test-plan-generator | Built | `test-plan-author` |
@@ -271,7 +322,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | dependency-auditor, dependency-and-license-checker, license-scanner | Merged | `security-review` |
 | iac-policy-checker | Built | `infrastructure-change-review` |
 | ci-pipeline-builder, ci-cd-generator | Linked | An existing CI setup skill |
-| terraform-generator | Not built | Generation without a checkable contract; review covers it |
+| terraform-generator | Built | `infrastructure-change-author`, checked by `check-iac.mjs` and behaviour contracts |
 | release-notes-drafter | Built | `release-notes-author` |
 | log-root-cause-analyzer, incident-triager | Not yet | Needs incident fixtures; revisit after phase 7 |
 | runbook-executor | Not built | Acts on production; outside what a skill should do |
@@ -288,4 +339,5 @@ covered by an existing skill, linked to elsewhere, or not built.
 | 5. Verification | Done: `test-plan-author`, `security-review` |
 | 6. Delivery | Done: `change-plan-author`, `release-notes-author` |
 | 7. Role pages | Done: seven role pages, checked against the skills |
+| 8. Enforceable delivery workflow | Tasks 1–14 and task 17 implemented; task 15 behaviour re-recording is running after the model session reset, then task 16 releases 3.0.0 |
 | Multi-agent orchestration | Deferred |

@@ -25,7 +25,10 @@
         "write": [
           "catalog-info.yaml"
         ]
-      }
+      },
+      "ask": [
+        "catalog-info.yaml"
+      ]
     },
     {
       "id": "check-descriptor",

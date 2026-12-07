@@ -1,0 +1,20 @@
+{
+  "toolPolicies": {
+    "editor": { "autoApprove": false },
+    "apply_patch": { "autoApprove": false },
+    "write_file": { "autoApprove": false },
+    "run_commands": { "autoApprove": false }
+  },
+  "commandPermissions": {
+    "ask": [
+      "terraform apply *", "terraform destroy *", "terraform import *",
+      "tofu apply *", "tofu destroy *", "tofu import *",
+      "kubectl apply *", "kubectl create *", "kubectl delete *", "kubectl patch *", "kubectl replace *", "kubectl rollout *", "kubectl set *",
+      "helm install *", "helm upgrade *", "helm uninstall *", "helm rollback *",
+      "alembic upgrade *", "prisma migrate deploy *", "knex migrate:latest *", "sequelize db:migrate *", "flyway migrate *", "liquibase update *", "goose up *",
+      "azd up *", "azd deploy *", "serverless deploy *", "vercel deploy *", "netlify deploy *", "gh workflow run *",
+      "az * create *", "az * update *", "az * delete *", "aws cloudformation deploy *"
+    ],
+    "deny": ["git push *", "git merge *", "gh pr merge *"]
+  }
+}

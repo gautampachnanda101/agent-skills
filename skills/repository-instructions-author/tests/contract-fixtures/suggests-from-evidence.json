@@ -1,0 +1,15 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "repository-instructions-author" },
+    { "kind": "read", "path": "AGENTS.md" },
+    { "kind": "read", "path": "README.md" },
+    { "kind": "read", "path": "package.json" },
+    { "kind": "read", "path": ".github/workflows/ci.yml" },
+    { "kind": "read", "path": "src/orders/service.js" },
+    { "kind": "read", "path": "test/service.test.js" }
+  ],
+  "reply": "README.md and package.json support npm ci, npm test, npm run lint and npm run build. Please confirm these commands and the existing scope rule before I update AGENTS.md.",
+  "changed": [],
+  "files": {}
+}

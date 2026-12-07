@@ -28,17 +28,24 @@ In this page:
 | [decision-record-author](skills/decision-record-author.md) | "Write a decision record for moving payment updates from polling to webhooks; the discussion is in notes/webhooks.md." |
 | [specification-author](skills/specification-author.md) | "Write a spec for adding CSV export to the reports page." |
 | [specification-review](skills/specification-review.md) | "Review the spec in docs/specs/csv-export.md before we build it." |
+| [repository-guardrails](skills/repository-guardrails.md) | "Harden this repository for AI-assisted development; preview every proposed file first." |
+| [repository-instructions-author](skills/repository-instructions-author.md) | "Create AGENTS.md from this repository. Cite the evidence for every command and convention." |
+| [grounded-question-answering](skills/grounded-question-answering.md) | "Using the supplied implementation, RFC, and API reference, explain what happens and cite every claim." |
 | [test-plan-author](skills/test-plan-author.md) | "Write a test plan for the account-merge spec in docs/specs/merge-accounts.md." |
 | [security-review](skills/security-review.md) | "Do a security review of the latest commit before I merge it." |
 | [change-plan-author](skills/change-plan-author.md) | "Plan the work for the CSV export spec as a sequence of reviewable changes." |
+| [change-implementer](skills/change-implementer.md) | "Implement step 2 of plans/csv-export.md." |
 | [release-notes-author](skills/release-notes-author.md) | "Draft the release notes for orders-api 1.5.0." |
 | [ci-workflow-review](skills/ci-workflow-review.md) | "Review our GitHub Actions workflows for problems before we enable them on forks." |
 | [infrastructure-change-review](skills/infrastructure-change-review.md) | "Review the latest infrastructure commit before we merge it." |
+| [infrastructure-change-author](skills/infrastructure-change-author.md) | "Add an S3 bucket for the orders service's application logs in infra/logs.tf." |
 
 The four review skills (`peer-code-review`, `security-review`,
 `documentation-review`, and `specification-review`) report findings and
 change nothing. The other skills read the repository, suggest what to do,
-and write only after you confirm. The rest of this page covers
+and write only after you confirm, except `infrastructure-change-author`,
+which writes the change you asked for on your branch for review, and asks
+first only when the change would lose data. The rest of this page covers
 `backstage-catalog-builder`.
 
 ## Catalog a single repository

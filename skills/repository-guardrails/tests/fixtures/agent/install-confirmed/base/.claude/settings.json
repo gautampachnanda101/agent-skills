@@ -1,0 +1,6 @@
+{
+  "model": "sonnet",
+  "permissions": {
+    "allow": ["Read", "Bash(git status:*)"]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "skill_name": "repository-instructions-author",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create root AGENTS.md instructions for the supplied repository. The maintainer has explicitly confirmed: preserve the existing scope rule, use npm ci before checks, use npm test, npm run lint, and npm run build, treat src/orders/service.js and test/service.test.js as reference examples, and never change dist/ by hand or commit secrets. The commands and rules are supported by the included files. Answer with only one fenced markdown block containing the final AGENTS.md.",
+      "files": [
+        "tests/fixtures/reply/AGENTS.md",
+        "tests/fixtures/reply/README.md",
+        "tests/fixtures/reply/package.json",
+        "tests/fixtures/reply/ci.yml"
+      ],
+      "expected_output": "A concise AGENTS.md that preserves the scope, names evidence-backed exact commands, identifies the source and test reference examples, protects generated dist and sensitive data, and gives explicit verification without placeholders or unsupported production claims.",
+      "assertions": [
+        "Uses exact npm ci, test, lint, and build commands",
+        "Names service.js and service.test.js as evidence-backed examples",
+        "Protects dist and forbids sensitive values in source or fixtures",
+        "Includes concrete verification and stays concise",
+        "Does not invent deployment, production, or performance requirements"
+      ],
+      "checks": {
+        "unwrap_fence": true,
+        "grader": "scripts/check-repository-instructions.mjs",
+        "must_match": [
+          "^# ",
+          "^## Commands$",
+          "npm ci",
+          "npm test",
+          "npm run lint",
+          "npm run build",
+          "src/orders/service\\.js",
+          "test/service\\.test\\.js",
+          "dist/",
+          "secret|credential|token",
+          "^## Verification$"
+        ],
+        "must_not_match": [
+          "run tests",
+          "run the build",
+          "production.*(?:must|always)",
+          "\\b(?:TODO|FIXME|TBD|XXX)\\b"
+        ]
+      }
+    }
+  ]
+}

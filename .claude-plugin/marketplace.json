@@ -9,7 +9,7 @@
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "Twelve skills: specifications, decision records, change and test plans, code and security review, documentation, release notes, Backstage catalogs, and skill correction"
+      "description": "Eighteen skills: specifications, implementation, grounded Q&A, repository guardrails and instructions, verification, review, documentation, release notes, Backstage catalogs, and skill correction"
     }
   ]
 }

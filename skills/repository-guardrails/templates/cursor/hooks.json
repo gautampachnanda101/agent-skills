@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeFileEdit": [
+      {
+        "command": "node .github/guardrails/check-guardrails.mjs --hook cursor --manifest .github/guardrails/manifest.json"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node .github/guardrails/check-guardrails.mjs --hook cursor --manifest .github/guardrails/manifest.json"
+      }
+    ]
+  }
+}

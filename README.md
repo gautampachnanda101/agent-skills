@@ -15,11 +15,13 @@ before selecting checks, and report unsupported tools and versions explicitly.
 | For | Skills |
 | --- | --- |
 | Deciding what to build | [`specification-author`](./skills/specification-author/SKILL.md), [`specification-review`](./skills/specification-review/SKILL.md), [`decision-record-author`](./skills/decision-record-author/SKILL.md) |
-| Building and reviewing | [`change-plan-author`](./skills/change-plan-author/SKILL.md), [`peer-code-review`](./skills/peer-code-review/SKILL.md), [`security-review`](./skills/security-review/SKILL.md) |
+| Finding grounded answers | [`grounded-question-answering`](./skills/grounded-question-answering/SKILL.md) |
+| Hardening a repository | [`repository-guardrails`](./skills/repository-guardrails/SKILL.md), [`repository-instructions-author`](./skills/repository-instructions-author/SKILL.md) |
+| Building and reviewing | [`change-plan-author`](./skills/change-plan-author/SKILL.md), [`change-implementer`](./skills/change-implementer/SKILL.md), [`peer-code-review`](./skills/peer-code-review/SKILL.md), [`security-review`](./skills/security-review/SKILL.md) |
 | Testing | [`test-plan-author`](./skills/test-plan-author/SKILL.md) |
 | Documentation | [`documentation-author`](./skills/documentation-author/SKILL.md), [`documentation-review`](./skills/documentation-review/SKILL.md) |
 | Releasing and cataloguing | [`release-notes-author`](./skills/release-notes-author/SKILL.md), [`backstage-catalog-builder`](./skills/backstage-catalog-builder/SKILL.md) |
-| Infrastructure and operations | [`ci-workflow-review`](./skills/ci-workflow-review/SKILL.md), [`infrastructure-change-review`](./skills/infrastructure-change-review/SKILL.md) |
+| Infrastructure and operations | [`ci-workflow-review`](./skills/ci-workflow-review/SKILL.md), [`infrastructure-change-review`](./skills/infrastructure-change-review/SKILL.md), [`infrastructure-change-author`](./skills/infrastructure-change-author/SKILL.md) |
 | Improving the skills | [`skill-correction`](./skills/skill-correction/SKILL.md) |
 
 Each skill works on its own. The [Roles](https://gautampachnanda101.github.io/agent-skills/roles/)

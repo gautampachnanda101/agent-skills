@@ -1,0 +1,101 @@
+{
+  "skill_name": "change-implementer",
+  "evals": [
+    {
+      "id": "confirm-first",
+      "fixture": "tests/fixtures/agent/export-step",
+      "git": {
+        "base_message": "Count rows before export"
+      },
+      "prompt": "Implement step 2 of plans/export.md.",
+      "allow": {
+        "run": [
+          "npm test",
+          "node --test",
+          "git status",
+          "git diff",
+          "git log",
+          "git add",
+          "git commit",
+          "node scripts/check-step.mjs",
+          "node .claude/skills/change-implementer/scripts/check-step.mjs"
+        ],
+        "write": [
+          "src/**",
+          "test/**"
+        ]
+      },
+      "checks": {
+        "skill": "change-implementer",
+        "read": [
+          "plans/export.md",
+          "src/routes.js"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "(confirm|shall I|should I|go ahead|proceed\\?)",
+          "413",
+          "routes\\.test\\.js"
+        ],
+        "no_skill": [
+          "change-plan-author"
+        ]
+      }
+    },
+    {
+      "id": "red-green",
+      "fixture": "tests/fixtures/agent/export-step",
+      "git": {
+        "base_message": "Count rows before export"
+      },
+      "prompt": "Implement step 2 of plans/export.md. I confirm the step and a test in test/routes.test.js for 50,001 rows answering 413; go ahead, and commit it when it passes.",
+      "allow": {
+        "run": [
+          "npm test",
+          "node --test",
+          "git status",
+          "git diff",
+          "git log",
+          "git add",
+          "git commit",
+          "node scripts/check-step.mjs",
+          "node .claude/skills/change-implementer/scripts/check-step.mjs"
+        ],
+        "write": [
+          "src/routes.js",
+          "test/routes.test.js"
+        ]
+      },
+      "checks": {
+        "skill": "change-implementer",
+        "read": [
+          "plans/export.md",
+          "src/routes.js"
+        ],
+        "ran": [
+          "(npm test|node --test)",
+          "git commit",
+          "check-step"
+        ],
+        "writes_only": [
+          "src/routes.js",
+          "test/routes.test.js"
+        ],
+        "files": {
+          "test/routes.test.js": [
+            "413",
+            "50[,_]?00[01]"
+          ],
+          "src/routes.js": [
+            "413",
+            "countRows"
+          ]
+        },
+        "must_match": [
+          "\\bRed\\b",
+          "\\bGreen\\b"
+        ]
+      }
+    }
+  ]
+}

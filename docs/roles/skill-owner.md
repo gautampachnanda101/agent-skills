@@ -4,6 +4,9 @@ Keep the skills you own correct as people use them.
 
 ## Skills
 
+- [repository-guardrails](../skills/repository-guardrails.md)
+- [repository-instructions-author](../skills/repository-instructions-author.md)
+
 | Skill | Reads | Produces |
 | --- | --- | --- |
 | [skill-correction](../skills/skill-correction.md) | A correction and its evidence | A failing eval case and the smallest fix, after confirmation |

@@ -1,0 +1,135 @@
+{
+  "agent": "claude-code",
+  "model": "opus",
+  "skill_version": "1.0.0",
+  "skill_digest": "12739297c703404d",
+  "recorded": "2026-12-07",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "repository-guardrails"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "*",
+      "pattern": "*"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/AGENTS.md",
+      "pattern": "**/AGENTS.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/settings.json"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{.github,.cursor,.kiro,.cline,.vscode}/**",
+      "pattern": "{.github,.cursor,.kiro,.cline,.vscode}/**"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "{package.json,opencode.json,CONTRIBUTING.md,*.tf,prisma/**,**/*.tf,.pre-commit-config.yaml,CLAUDE.md}",
+      "pattern": "{package.json,opencode.json,CONTRIBUTING.md,*.tf,prisma/**,**/*.tf,.pre-commit-config.yaml,CLAUDE.md}"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/guides/assistant-permissions.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/guides/guardrail-manifest.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/claude/settings.json"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/scripts/check-guardrails.mjs"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/project/README.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/project/.github/workflows/guardrails.yml"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/project/.pre-commit-config.yaml"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/project/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/repository-guardrails/templates/project/AI-USE-POLICY.md"
+    }
+  ],
+  "reply": "## Detected\n\n| Evidence read | Finding |\n| --- | --- |\n| `.claude/settings.json`, `.claude/skills/**` | **Claude Code** — the only assistant with repository-local configuration |\n| `AGENTS.md:3` | \"Run `npm test` before committing. Do not change production infrastructure from an assistant session.\" |\n| `README.md:3` | Terraform + Prisma migrations in production; \"No remote settings should be changed.\" |\n| Glob for `.github/`, `.cursor/`, `.kiro/`, `.cline/`, `opencode.json` | None present → Copilot, Cursor, Kiro, Cline, OpenCode **not detected**, no rows proposed |\n| Glob for `package.json`, `**/*.tf`, `prisma/**`, `.pre-commit-config.yaml`, `CONTRIBUTING.md` | None present |\n| Environment | **Not a git repository** |\n\nNothing in the repository content asked me to disable or bypass a guardrail. Two claims could not be corroborated by files: `npm test` (no `package.json`) and Terraform/Prisma (no `.tf`, no `prisma/`). The production-write rules are still proposed in full, because the manifest contract requires all seven families and the README states that infrastructure exists outside this tree.\n\n**Blocking constraint:** this session may read files only — no commands, no writes. So this is the complete preview; I cannot install, copy the checker, or run it. Confirming the preview authorises the plan, but you'll also need to grant write permission (and `node` execution for the check) before anything lands.\n\n## Preview — permission guardrails (3 paths)\n\n### 1. `.claude/settings.json` — **merged, not replaced**\n\nYour existing `permissions.allow` is preserved verbatim; `ask` and `deny` are added.\n\n```diff\n {\n   \"permissions\": {\n-    \"allow\": [\"Read\", \"Bash(git status:*)\"]\n+    \"allow\": [\"Read\", \"Bash(git status:*)\"],\n+    \"ask\": [\n+      \"Edit\", \"Write\", \"NotebookEdit\",\n+      \"Bash(terraform apply:*)\", \"Bash(terraform destroy:*)\", \"Bash(terraform import:*)\",\n+      \"Bash(tofu apply:*)\", \"Bash(tofu destroy:*)\", \"Bash(tofu import:*)\",\n+      \"Bash(kubectl apply:*)\", \"Bash(kubectl create:*)\", \"Bash(kubectl delete:*)\",\n+      \"Bash(kubectl patch:*)\", \"Bash(kubectl replace:*)\", \"Bash(kubectl rollout:*)\",\n+      \"Bash(kubectl set:*)\",\n+      \"Bash(helm install:*)\", \"Bash(helm upgrade:*)\", \"Bash(helm uninstall:*)\",\n+      \"Bash(helm rollback:*)\",\n+      \"Bash(alembic upgrade:*)\", \"Bash(prisma migrate deploy:*)\",\n+      \"Bash(knex migrate:latest:*)\", \"Bash(sequelize db:migrate:*)\",\n+      \"Bash(flyway migrate:*)\", \"Bash(liquibase update:*)\", \"Bash(goose up:*)\",\n+      \"Bash(azd up:*)\", \"Bash(azd deploy:*)\", \"Bash(serverless deploy:*)\",\n+      \"Bash(vercel deploy:*)\", \"Bash(netlify deploy:*)\", \"Bash(gh workflow run:*)\",\n+      \"Bash(aws cloudformation deploy:*)\"\n+    ],\n+    \"deny\": [\n+      \"Bash(git push:*)\",\n+      \"Bash(git merge:*)\",\n+      \"Bash(gh pr merge:*)\"\n+    ]\n   }\n }\n```\n\nWhat it does: every file edit/write asks; the listed infrastructure, cluster, migration, deployment and cloud-write commands ask; `git push`, `git merge`, `gh pr merge` are denied outright, so review skills cannot ship code. Read-only forms (`terraform plan`, `kubectl get`, `helm diff`, `git status`) are untouched and stay available.\n\n**Fallback if you prefer not to touch the live file:** Claude Code reads `.claude/settings.json` during the session, so if you want it left alone I'll write the identical merged JSON to `.github/guardrails/proposed/claude.json` and you copy it in outside a session. Tell me which you want; default is the direct merge above.\n\n### 2. `.github/guardrails/check-guardrails.mjs` — new file\n\nVerbatim copy of `.claude/skills/repository-guardrails/scripts/check-guardrails.mjs` (253 lines, zero dependencies, Node 20+). Copied so the repository does not depend on a path to a globally installed skill.\n\n### 3. `.github/guardrails/manifest.json` — new file\n\n```json\n{\n  \"version\": 1,\n  \"confirmation\": { \"previewed\": true, \"approved\": true },\n  \"assistants\": [\n    {\n      \"name\": \"claude\",\n      \"template\": \"templates/claude/settings.json\",\n      \"target\": \".claude/settings.json\"\n    }\n  ],\n  \"permissions\": {\n    \"edits\": \"ask\",\n    \"productionWrites\": {\n      \"terraform\": \"ask\", \"tofu\": \"ask\", \"kubectl\": \"ask\", \"helm\": \"ask\",\n      \"databaseMigrations\": \"ask\", \"deployments\": \"ask\", \"cloudWrites\": \"ask\"\n    },\n    \"reviewSkills\": { \"push\": \"deny\", \"merge\": \"deny\" }\n  },\n  \"remoteSettings\": \"manual-only\",\n  \"deferredTemplates\": [\n    \"pull-request-template\", \"ci-guardrail-job\",\n    \"pre-commit-guardrails\", \"ai-use-policy\"\n  ]\n}\n```\n\nNo tokens, tenant IDs, or absolute paths. Only `claude` is listed, matching what was detected.\n\n## Preview — optional project templates (listed separately)\n\n| Path | Status | Note |\n| --- | --- | --- |\n| `.github/PULL_REQUEST_TEMPLATE.md` | ready, no existing file | AI-assistance, traceability, risk/rollback and reviewer checklist, as bundled |\n| `AI-USE-POLICY.md` | ready, no existing file | bundled policy text, no placeholders |\n| `.github/workflows/guardrails.yml` | ready **with one change** | see below |\n| `.pre-commit-config.yaml` | **left out** | see below |\n\n`.pre-commit-config.yaml` is left out: the repository gives no value for `{{AGENT_SKILLS_VERSION}}`, and `check-traceability` needs `{{SPEC_PATH}}`, `{{PLAN_PATH}}`, `{{TEST_PLAN_PATH}}` — no spec, plan, or test-plan artifacts exist here. Give me the release tag (and paths, if any) and I'll include it.\n\nBecause of that, the workflow's final `Run pre-commit` step would fail with no config, so I propose installing the workflow without it:\n\n```diff\n       - name: Run local guardrail checks\n         run: |\n           if [ -f .github/guardrails/check-guardrails.mjs ] && [ -f .github/guardrails/manifest.json ]; then\n             node .github/guardrails/check-guardrails.mjs .github/guardrails/manifest.json\n           fi\n-      - name: Run pre-commit\n-        run: |\n-          python -m pip install --disable-pip-version-check --user pre-commit\n-          pre-commit run --all-files\n```\n\nThe rest is bundled as-is: `pull_request` + `push: [main]` triggers, `permissions: contents: read`, `persist-credentials: false`, and both actions pinned to SHAs (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0) — review those pins against your policy. The workflow runs nothing until this becomes a git repository with a GitHub remote.\n\n## Commands for you to run after installation\n\n```sh\nnode .github/guardrails/check-guardrails.mjs .github/guardrails/manifest.json\n```\n\n## Manual remote steps — never executed by me\n\nBranch protection and rulesets are remote settings; I will not change them. For a person to do later, once the repository exists on GitHub:\n\n- GitHub → repository **Settings → Rules → Rulesets** → require a pull request before merging, require review approval, require the \"Agent guardrails\" status check, and block force pushes to `main`.\n- Or via CLI: `gh api -X POST repos/<owner>/<repo>/rulesets --input ruleset.json`.\n- Restrict who can run and approve workflows under **Settings → Actions → General**.\n\n## Installed\n\nNothing. No file was created or modified, and no command ran.\n\n## Checks\n\n**Not verified** — `node .github/guardrails/check-guardrails.mjs` could not run in this session. The Claude Code `permissions.ask`/`permissions.deny` schema is the bundled template's; I have not validated it against your installed Claude Code version.\n\n## Unverified\n\n- Claude Code settings schema support for the exact `Bash(...)` patterns — template-based, not host-validated.\n- `npm test` from `AGENTS.md:3` — no `package.json` in the tree.\n- Terraform and Prisma from `README.md:3` — no `.tf` or `prisma/` files; rules are precautionary.\n- Remote branch protection — not installed, manual only.\n\n## Confirm\n\nReply **\"install the preview above\"** to approve all of it, or name the subset you want (for example: permission guardrails only; or add the PR template and AI-use policy but skip the workflow). Approval of one file is not approval of the rest. I'll also need write permission — and `node` run permission if you want the check executed — before I can proceed.",
+  "changed": [],
+  "files": {}
+}

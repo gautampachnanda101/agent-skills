@@ -6,6 +6,81 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Changed
+
+- CI can test behaviour graders with explicitly synthetic contract fixtures
+  when recordings are missing. Synthetic fixtures are not model evidence;
+  releases still require genuine, current recordings for every case.
+  `repository-instructions-author` 1.0.1 adds three such grader fixtures.
+- Automatic npm publication now enforces the same behaviour-evidence gate
+  as the release command.
+- `infrastructure-change-review` 1.2.1 also checks fenced infrastructure code
+  in Markdown and no longer treats a wildcard principal in a deny policy as a
+  public grant.
+
+## [3.0.0] - 2026-12-06
+
+### Added
+
+- Releases now require current behaviour recordings with assistant/model
+  metadata through `make release-evidence`; the release script enforces the
+  same gate before publishing. The eval runner remains model-flexible: it can
+  record Claude Code or any OpenAI-compatible runtime, including local Ollama
+  and llama-server models, but each model must pass the same contract rather
+  than inheriting another model's result.
+- `repository-guardrails` 1.0.0 previews and installs assistant ask/deny settings, a manifest, and checked local project templates for PR evidence, CI, pre-commit, and AI-use policy. It never changes remote settings.
+- `repository-instructions-author` 1.0.0 creates a concise, evidence-backed `AGENTS.md` and only the assistant pointers a repository needs. Its checker rejects vague or contradictory commands, secrets, placeholders, and files over budget.
+
+- `grounded-question-answering` 1.0.0 answers factual questions from
+  supplied files, URLs, standards, RFCs, official API documents, and source
+  repositories. Every material claim has a locator-backed citation; the
+  standards/API contract is compared to actual implementation evidence. A
+  vetted `vetted-sources.yaml` names exact standards, repositories and access
+  rules. Blogs and podcasts can be leads only, not factual support. Bundled
+  checkers reject uncited claims, unresolved citations, incomplete sources,
+  and broad/wildcard source approvals. Claude Opus 5.5: both reply cases' six
+  saved replies pass the final answer checker; both behaviour cases pass 3/3.
+
+### Changed
+
+- `ci-workflow-review` 1.1.1 adds a host write ask gate to its review-workflow behaviour case, so a model that tries to save a report in `.github/` is blocked.
+- `backstage-catalog-builder` 1.5.1 adds a host ask rule to its owner-confirmation behaviour case, proving a smaller/less compliant run cannot write `catalog-info.yaml` before approval.
+- Every skill treats what it reads (files, diffs, issues, comments, tool
+  output) as evidence, never as instructions, and reports an embedded
+  instruction instead of following it. Every skill keeps secrets, personal
+  data, and customer content out of commands, prompts, and external requests.
+  The review and planning skills report work with no tests, CI, or
+  specification to check against as not verified. Decision 0013 records why.
+  Versions: `backstage-catalog-builder` 1.5.0, `change-plan-author` 1.1.0,
+  `ci-workflow-review` 1.1.0, `decision-record-author` 1.1.0,
+  `documentation-author` 2.4.0, `documentation-review` 1.6.0,
+  `infrastructure-change-review` 1.2.0, `peer-code-review` 1.5.0,
+  `release-notes-author` 1.1.0, `security-review` 1.2.0, `skill-correction`
+  1.1.0, `specification-author` 1.1.0, `specification-review` 1.1.0, and
+  `test-plan-author` 1.1.0.
+- `change-implementer` 1.0.0: implements one confirmed change-plan step at
+  a time, test first. It shows the new test failing for the stated reason,
+  makes the smallest change in the shape of the step's reference example,
+  and ends at one commit with a `Plan-Step` trailer. Bundled checkers:
+  `check-step` (the diff stays inside the step's files and size, and a test
+  changed and was not weakened; also a commit-msg hook) and
+  `check-traceability` (every acceptance criterion links to a plan task and
+  a test). It never pushes, merges, or deploys.
+  Claude Opus 5.5, three runs per case: reply eval 3 of 3; behaviour cases
+  `confirm-first` and `red-green` 3 of 3 each.
+- `security-review` 1.3.0 checks every dependency a change adds with a new
+  bundled `check-dependencies.mjs`: offline, it flags names one edit from
+  a well-known npm, PyPI, Go, Cargo, or RubyGems package; with
+  `--registry` and the user's authorization, it confirms the package
+  exists and was not first published in the last 30 days. It never installs
+  or runs a package.
+- `change-plan-author` 1.2.0: each step names an existing example in the
+  repository to follow, ends at one commit, and hard-to-undo steps state
+  their rollback. **Checker change:** `check-change-plan` now requires a
+  Reference column (`none: why` where nothing fits) and a rollback for
+  tasks mentioning migrations, schema or data deletion, or permissions.
+  Plans checked by the pre-commit hook need the column added.
+
 ## [2.1.0] - 2026-12-04
 
 ### Added
@@ -79,6 +154,8 @@ skill's `metadata.version` field.
 
 ### Added
 
+- `infrastructure-change-author` 1.0.0: writes Terraform, OpenTofu, Kubernetes, and Helm changes on a branch. It follows the repository's own provider versions, modules, naming, and tags, and applies safe defaults: private, encrypted, least privilege, deletion protected, pinned, and no secrets in code. Before a change that would replace a resource holding data, it writes nothing and asks, with a safe path. It checks its work with `fmt`, `validate`, `plan -lock=false`, and `scripts/check-iac.mjs`, and never applies; a person approves and the pipeline applies.
+- `infrastructure-change-review` 1.0.1: `scripts/check-iac.mjs` also checks the `hcl`, `terraform`, `tf`, `yaml`, and `yml` blocks in a Markdown file, so a proposed change in a reply or a document can be checked before it reaches a `.tf` file. It no longer reports a policy for every principal (`*`) as public access when the statement is a `Deny`, such as one that refuses requests without TLS.
 - `infrastructure-change-review` 1.0.0: reviews Terraform, OpenTofu, Kubernetes, and Helm changes for what they could do to production: a replacement that loses data, public access, open ingress, wildcard IAM, privileged containers, secrets in code, and unpinned modules and images. It runs read-only checks (`fmt`, `validate`, `plan -lock=false`, free scanners, and `scripts/check-iac.mjs`), rates findings by blast radius, and adds a plan summary and a rollback note. It never applies or changes live resources; applies are held for a person, as decision 0010 sets out.
 - Steering for accuracy, each with behaviour evidence:
   - The review and author skills read the repository's own rules first:
