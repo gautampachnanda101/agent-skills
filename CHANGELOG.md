@@ -12,8 +12,10 @@ skill's `metadata.version` field.
 
 - Releases now require current behaviour recordings with assistant/model
   metadata through `make release-evidence`; the release script enforces the
-  same gate before publishing. This turns the previous stale-recording report
-  into a release guardrail.
+  same gate before publishing. The eval runner remains model-flexible: it can
+  record Claude Code or any OpenAI-compatible runtime, including local Ollama
+  and llama-server models, but each model must pass the same contract rather
+  than inheriting another model's result.
 - `repository-guardrails` 1.0.0 previews and installs assistant ask/deny settings, a manifest, and checked local project templates for PR evidence, CI, pre-commit, and AI-use policy. It never changes remote settings.
 - `repository-instructions-author` 1.0.0 creates a concise, evidence-backed `AGENTS.md` and only the assistant pointers a repository needs. Its checker rejects vague or contradictory commands, secrets, placeholders, and files over budget.
 

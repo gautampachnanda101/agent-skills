@@ -76,6 +76,20 @@ It runs two scenarios:
 The model is too small for annotation modeling and monorepo layouts, so the
 checker tests cover those instead.
 
+Behaviour evals are model-flexible. Use `AGENT` and `MODEL` to select Claude
+Code or an OpenAI-compatible local runtime such as Ollama or llama-server:
+
+```sh
+make skill-agent-evals AGENT=claude-code MODEL=opus RUNS=3 RECORD=1
+make skill-agent-evals AGENT=openai MODEL=qwen3.5:4b \
+  BASE_URL=http://127.0.0.1:11434/v1 RUNS=3 RECORD=1
+```
+
+A recording is evidence only for the assistant, model, and case that passed
+the same tool and output contract. A different model is never assumed to be
+interchangeable merely because another one passed. The release gate requires
+current assistant/model metadata but does not hard-code one vendor.
+
 | Variable | Purpose |
 | --- | --- |
 | `LLAMA_CPP_URL` | Use a different llama.cpp archive |
