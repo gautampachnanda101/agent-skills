@@ -67,13 +67,35 @@ test('npm release plan CLI compares real commits and writes GitHub outputs', t =
 test('npm publishing is gated on every Verify job and cannot run on pull requests', () => {
   const workflow = fs.readFileSync(path.resolve(__dirname, '../.github/workflows/verify.yml'), 'utf8');
   const publish = workflow.split('  npm-publish:\n')[1].split('\n  verify:\n')[0];
-  assert.match(publish, /needs: \[verify, secrets, techdocs-public, skill-llm, plugin-manifest\]/);
-  assert.match(publish, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(publish, /needs: \[verify, secrets, techdocs-public, skill-llm, plugin-manifest, release-evidence\]/);
+  assert.match(publish, /if: \(github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'\) && github\.ref == 'refs\/heads\/main'/);
   assert.match(publish, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(publish, /id-token: write/);
   assert.doesNotMatch(publish, /secrets\.|NODE_AUTH_TOKEN|continue-on-error|always\(\)/);
   assert.match(publish, /npm publish --provenance --ignore-scripts --access public --registry https:\/\/registry\.npmjs\.org/);
-  assert.equal((publish.match(/if: steps\.release\.outputs\.publish == 'true'/g) ?? []).length, 4);
+  assert.equal((publish.match(/if: steps\.release\.outputs\.publish == 'true'/g) ?? []).length, 5);
   assert.match(publish, /if: steps\.release\.outputs\.publish == 'true'\n\s+run: node scripts\/check-release-evidence\.mjs/);
   assert.ok(publish.indexOf('run: node scripts/check-release-evidence.mjs') < publish.indexOf('run: npm publish'));
+  assert.ok(publish.indexOf('uses: actions/download-artifact@') < publish.indexOf('run: node scripts/check-release-evidence.mjs'));
+  assert.match(publish, /name: release-evidence-\$\{\{ github\.sha \}\}\n\s+path: skills/);
+});
+
+test('Ollama Cloud evidence runs only for verified main releases with a step-scoped secret', () => {
+  const workflow = fs.readFileSync(path.resolve(__dirname, '../.github/workflows/verify.yml'), 'utf8');
+  const evidence = workflow.split('  release-evidence:\n')[1].split('\n  npm-publish:\n')[0];
+  assert.match(evidence, /needs: \[verify, secrets, techdocs-public, skill-llm, plugin-manifest\]/);
+  assert.match(evidence, /if: \(github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'\) && github\.ref == 'refs\/heads\/main'/);
+  assert.match(evidence, /permissions:\n\s+contents: read/);
+  assert.doesNotMatch(evidence, /id-token: write|contents: write|continue-on-error|pull_request_target/);
+  assert.match(evidence, /persist-credentials: false/);
+  assert.match(evidence, /OPENAI_API_KEY: \$\{\{ secrets\.OLLAMA_API_KEY \}\}/);
+  assert.match(evidence, /MODEL: gpt-oss:120b/);
+  assert.match(evidence, /BASE_URL: https:\/\/ollama\.com\/v1/);
+  assert.match(evidence, /--stale-only --record/);
+  assert.match(evidence, /node scripts\/check-release-evidence\.mjs/);
+  assert.match(evidence, /name: release-evidence-\$\{\{ github\.sha \}\}/);
+  assert.match(evidence, /path: skills\/\*\/tests\/agent-transcripts\/\*\.json/);
+  assert.match(evidence, /overwrite: true/);
+  assert.match(workflow, /workflow_dispatch:\n\s+inputs:\n\s+release_base:/);
+  assert.equal((workflow.match(/RELEASE_BASE: \$\{\{ inputs\.release_base \|\| github\.event\.before \}\}/g) ?? []).length, 2);
 });
