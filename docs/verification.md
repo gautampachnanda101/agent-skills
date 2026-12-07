@@ -258,7 +258,6 @@ cannot hide a failing recording.
 Release verification remains separate: `make release-evidence` requires
 genuine, current recordings for every case and does not read contract
 fixtures. Re-record after changing a skill.
-
 To refresh only stale or missing cases with Ollama Cloud from your machine:
 
 ```sh
