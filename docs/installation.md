@@ -45,8 +45,9 @@ may ignore personal directories.
 ### Versioned npm distribution
 
 The package is published as `@gpachnanda/agent-skills`, with the
-`agent-skills` command. Package-version increases merged into `main` are
-configured to publish automatically after all Verify checks pass:
+`agent-skills` command. An unpublished package version on `main` that is newer
+than every published stable version is configured to publish automatically
+after all Verify checks pass:
 
 ```sh
 # Install: npm fetches the published bundle, then the wizard asks where to write.

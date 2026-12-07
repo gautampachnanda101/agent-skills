@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Detect a reviewed package version increase
+      - name: Detect an unpublished package version
         id: release
         env:
           RELEASE_BASE: ${{ inputs.release_base || github.event.before }}
@@ -94,7 +94,7 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Detect a reviewed package version increase
+      - name: Detect an unpublished package version
         id: release
         env:
           RELEASE_BASE: ${{ inputs.release_base || github.event.before }}
