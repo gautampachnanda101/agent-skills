@@ -120,6 +120,19 @@ make hooks-install
 make hooks-check
 ```
 
+To run the pull request verification job locally, including smoke and
+committed-version checks, use:
+
+```sh
+node scripts/verify-local.cjs origin/main
+```
+
+The base defaults to `origin/main`; supply another local Git ref if the PR
+targets a different branch. The version check compares committed `HEAD` with
+that ref, not uncommitted changes. Pre-commit checks tracked files and its
+fixers can modify them. The script does not run the other CI jobs, including
+the full-history secret scan and model checks.
+
 The hooks check:
 
 | Check | Tool |

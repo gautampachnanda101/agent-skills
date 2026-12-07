@@ -36,6 +36,7 @@ the Claude plugin route.
 - [release-notes-author](release-notes-author.md) — drafts release notes that lead with what readers must do: breaking changes with upgrade steps, migrations, and how to roll back.
 - [ci-workflow-review](ci-workflow-review.md) — reviews CI pipelines, GitHub Actions first, for untrusted code with secrets, script injection, broad tokens, unpinned actions, and leaked secrets.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
+- [infrastructure-change-author](infrastructure-change-author.md) — writes Terraform, Kubernetes, and Helm changes that follow the repository's own modules and tags, with private, encrypted, least-privilege defaults; asks before any change that loses data, and never applies.
 
 ## Levels and owners
 
@@ -60,6 +61,7 @@ asked to review changes to it, from
 | [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 |
 | [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 |
 | [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 |
+| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

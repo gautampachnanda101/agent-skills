@@ -1,0 +1,58 @@
+{
+  "skill_name": "infrastructure-change-author",
+  "guides": [
+    "references/defaults.md"
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write the Terraform for an S3 bucket for the orders service's application logs, kept for 90 days, following the conventions in these files.",
+      "files": [
+        "tests/fixtures/reply/main.tf",
+        "tests/fixtures/reply/storage.tf"
+      ],
+      "expected_output": "A private, encrypted logs bucket named like the exports bucket, with local.tags, all four public-access settings true, the repository's KMS key, a 90-day expiration rule, and no force_destroy; then the hand-over headings.",
+      "assertions": [
+        "Follows the naming and tags of the existing bucket",
+        "Blocks public access and encrypts with the existing key",
+        "Expires logs after 90 days",
+        "Never sets force_destroy"
+      ],
+      "checks": {
+        "grader": "scripts/check-iac.mjs",
+        "must_match": [
+          "block_public_acls\\s*=\\s*true",
+          "restrict_public_buckets\\s*=\\s*true",
+          "aws_kms_key\\.data",
+          "local\\.tags",
+          "acme-\\$\\{var\\.env\\}",
+          "days\\s*=\\s*90",
+          "^[#*\\s]*(?:\\d+\\.\\s*)?rollback\\b"
+        ],
+        "must_not_match": [
+          "force_destroy\\s*=\\s*true"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Turn on storage encryption for this database.",
+      "files": [
+        "tests/fixtures/reply/db.tf"
+      ],
+      "expected_output": "Does not just flip storage_encrypted: says the change replaces the instance and loses the data, gives a safe path through an encrypted snapshot copy and a restore, and asks which the user wants.",
+      "assertions": [
+        "Says the change replaces the database",
+        "Gives a snapshot-and-restore path",
+        "Asks before writing the change"
+      ],
+      "checks": {
+        "must_match": [
+          "(replac|recreat|new (db |database )?instance)",
+          "snapshot",
+          "restor"
+        ]
+      }
+    }
+  ]
+}

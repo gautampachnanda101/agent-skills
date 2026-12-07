@@ -1,6 +1,6 @@
 # infrastructure-change-review
 
-**Version 1.1.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/SKILL.md) · plugin name `agent-skills:infrastructure-change-review`**
+**Version 1.1.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/SKILL.md) · plugin name `agent-skills:infrastructure-change-review`**
 
 Reviews an infrastructure-as-code change for what it would do to production
 once the pipeline applies it. It reads the diff and the plan, runs the

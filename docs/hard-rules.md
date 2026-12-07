@@ -85,7 +85,8 @@ observed behaviour; they are not a runtime permission boundary.
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
 | `change-plan-author` | No step over the review limit, and no code written | `check-change-plan.mjs`, and an ask rule for edits outside the plan |
 | `release-notes-author` | Upgrade steps and a rollback for every breaking change; never publish | `check-release-notes.mjs`, and a deny rule for tagging and publishing commands |
-| `infrastructure-change-review` | Never apply or change live resources | `ask` rules for apply and other write commands; see below |
+| `infrastructure-change-review`, `infrastructure-change-author` | Never apply or change live resources | `ask` rules for apply and other write commands; see below |
+| `infrastructure-change-author` | Safe defaults: private, encrypted, pinned, no secrets | `check-iac` in pre-commit or CI, and `infrastructure-change-review` on the pull request |
 | `skill-correction` | Never weaken a check to make a case pass | Required review of eval changes by the skill's owner, through `CODEOWNERS` |
 | All | Never commit a secret | gitleaks in pre-commit and CI |
 

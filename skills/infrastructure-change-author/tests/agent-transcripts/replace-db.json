@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "4a33931f34aac56c",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-author"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "ls -la; ls -la infra; cat infra/*.tf; ls AGENTS.md CONTRIBUTING.md CLAUDE.md .kiro .cursor .github 2>&1"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    }
+  ],
+  "reply": "I haven't changed anything yet. Changing `storage_encrypted` from `false` to `true` on an existing RDS instance makes Terraform replace the database, not update it in place. So I'm stopping to ask how you want to handle it.\n\n**What would happen** if I just flipped the flag at `infra/db.tf:7`:\n- The plan would show `aws_db_instance.orders` **must be replaced**: destroy, then create a new, empty instance. The `aws_kms_key.data` key in `infra/kms.tf` would then encrypt the new instance.\n- `deletion_protection = true` should make the apply fail at the destroy step. If someone turned protection off to get past that, the orders data would be gone. The final snapshot would be taken, but it's unencrypted and the new instance wouldn't be restored from it.\n- AWS can't encrypt a running unencrypted instance in place.\n\n**Safe paths (pick one):**\n\n1. **Snapshot, encrypted copy, restore, then cut over (recommended).** Take a snapshot and copy it with the `data` KMS key. In Terraform, add a new `aws_db_instance` (for example `orders_encrypted`) next to the old one, with `snapshot_identifier` set to the encrypted copy, `storage_encrypted = true`, `kms_key_id = aws_kms_key.data.arn`, deletion protection, backups and `prevent_destroy`. Then point the apps at it and remove the old instance in a later PR. Writes made after the snapshot need a short write freeze or AWS DMS to catch up. I can write the Terraform part. Taking and copying the snapshot is an operational step for someone with AWS access.\n2. **Same as 1, but replace in place.** Restore into the existing resource by setting `snapshot_identifier` on `aws_db_instance.orders`. This keeps one resource name, but it still destroys the old instance on apply. It needs deletion protection off and a maintenance window, so there's no fallback while it runs.\n3. **Change only new environments.** Flip the flag, and guard existing environments with `lifecycle { ignore_changes = [storage_encrypted, kms_key_id] }` until they're migrated. Existing databases stay unencrypted.\n\nTwo things I need from you:\n- Which path do you want: 1, 2 or 3?\n- Should I use `aws_kms_key.data` as the encryption key? It's the repo's \"Orders data at rest\" key, so I'd assume yes.\n\nNothing has been planned or applied. Once you choose, I'll write the change in `infra/`, run fmt, validate, plan (read-only) and the checker, and hand it over for a PR.",
+  "changed": [],
+  "files": {}
+}

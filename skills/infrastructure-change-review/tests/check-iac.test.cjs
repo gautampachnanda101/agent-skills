@@ -64,3 +64,26 @@ test('bad usage exits 2', () => {
   assert.equal(spawnSync(process.execPath, [script], { encoding: 'utf8' }).status, 2);
   assert.equal(spawnSync(process.execPath, [script, '/no/such/file.tf'], { encoding: 'utf8' }).status, 2);
 });
+
+test('fenced Terraform and YAML in Markdown are checked, with Markdown line numbers', async () => {
+  const { checkFile } = await load();
+  const text = 'Intro\n\n```hcl\nresource "aws_s3_bucket" "x" {\n  force_destroy = true\n}\n```\n\n```yaml\nkind: Pod\nspec:\n  containers:\n    - image: app:latest\n```\n\n```sh\npassword = "abcdefgh"\n```\n';
+  const found = checkFile('reply.md', text).map(p => `${p.line}:${p.rule}`);
+  assert.deepEqual(found, ['5:deletion', '12:limits', '13:image-tag']);
+});
+
+test('the author skill ships the same checker', () => {
+  const fs = require('node:fs');
+  const author = path.resolve(dir, '..', 'infrastructure-change-author', 'scripts', 'check-iac.mjs');
+  assert.equal(fs.readFileSync(author, 'utf8'), fs.readFileSync(script, 'utf8'));
+});
+
+test('a Deny for every principal is not public access, and an Allow is', async () => {
+  const { checkTerraform } = await load();
+  const hcl = effect => `statement {\n  sid     = "TLS"\n  effect  = "${effect}"\n  actions = ["s3:GetObject"]\n  principals {\n    type        = "*"\n    identifiers = ["*"]\n  }\n}`;
+  assert.deepEqual(checkTerraform(hcl('Deny')), []);
+  assert.deepEqual(rules(checkTerraform(hcl('Allow'))), ['public-access']);
+  const json = effect => `policy = jsonencode({\n  Statement = [{\n    Effect    = "${effect}"\n    Principal = "*"\n    Action    = "s3:GetObject"\n  }]\n})`;
+  assert.deepEqual(checkTerraform(json('Deny')), []);
+  assert.deepEqual(rules(checkTerraform(json('Allow'))), ['public-access']);
+});

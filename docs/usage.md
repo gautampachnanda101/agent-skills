@@ -34,11 +34,14 @@ In this page:
 | [release-notes-author](skills/release-notes-author.md) | "Draft the release notes for orders-api 1.5.0." |
 | [ci-workflow-review](skills/ci-workflow-review.md) | "Review our GitHub Actions workflows for problems before we enable them on forks." |
 | [infrastructure-change-review](skills/infrastructure-change-review.md) | "Review the latest infrastructure commit before we merge it." |
+| [infrastructure-change-author](skills/infrastructure-change-author.md) | "Add an S3 bucket for the orders service's application logs in infra/logs.tf." |
 
 The four review skills (`peer-code-review`, `security-review`,
 `documentation-review`, and `specification-review`) report findings and
 change nothing. The other skills read the repository, suggest what to do,
-and write only after you confirm. The rest of this page covers
+and write only after you confirm, except `infrastructure-change-author`,
+which writes the change you asked for on your branch for review, and asks
+first only when the change would lose data. The rest of this page covers
 `backstage-catalog-builder`.
 
 ## Catalog a single repository
