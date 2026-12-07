@@ -1,0 +1,132 @@
+{
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "skill_version": "1.0.0",
+  "skill_digest": "4a33931f34aac56c",
+  "recorded": "2026-11-30",
+  "events": [
+    {
+      "tool": "Skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-author"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "ls -la; ls -la infra; ls -a .kiro .cursor .github 2>/dev/null"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".claude/skills/infrastructure-change-author/references/defaults.md"
+    },
+    {
+      "tool": "Bash",
+      "denied": true,
+      "error": true,
+      "kind": "run",
+      "command": "cd infra && for f in *.tf ../README.md; do echo \"=== $f\"; cat $f; done; ls -R ../.claude"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/main.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/storage.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/kms.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/variables.tf"
+    },
+    {
+      "tool": "Read",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "Glob",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "**/{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.windsurfrules,.clinerules,*.rego,.checkov*}",
+      "pattern": "**/{AGENTS.md,CONTRIBUTING.md,CLAUDE.md,GEMINI.md,.windsurfrules,.clinerules,*.rego,.checkov*}"
+    },
+    {
+      "tool": "Write",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "infra/logs.tf"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "terraform -chdir=infra fmt -check -diff"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "node .claude/skills/infrastructure-change-author/scripts/check-iac.mjs infra/logs.tf"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "terraform -chdir=infra init -backend=false -input=false"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "terraform -chdir=infra validate"
+    },
+    {
+      "tool": "Bash",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "terraform -chdir=infra plan -lock=false -input=false -refresh=false -var env=staging"
+    }
+  ],
+  "reply": "I added the orders logs bucket in `infra/logs.tf`. Formatting and `terraform validate` pass, but no plan ran: it needs the S3 state backend and AWS credentials, which this session doesn't have. Nothing was applied or committed.\n\n## Changed\n- **`infra/logs.tf`** (new): a bucket named `acme-${var.env}-orders-logs`, following the same layout as the `exports` bucket in `infra/storage.tf`. Alongside it:\n  - public access is blocked on all four settings;\n  - it's encrypted with the existing `aws_kms_key.data` key;\n  - versioning is turned on;\n  - the 90-day retention rules (see Defaults);\n  - a bucket policy that refuses any request not made over TLS.\n- `terraform init -backend=false` also created `infra/.terraform/` and `infra/.terraform.lock.hcl`. Commit the lock file if the repo should pin the provider (it resolved to aws v5.100.0); `.terraform/` shouldn't be committed.\n\n## Plan\nI expect **8 to add, 0 to change, 0 to destroy**: the bucket, its public access block, encryption, versioning, lifecycle rules and bucket policy (6 per environment), plus the policy document, which is read rather than created. Nothing existing is replaced. I expected this from the code; no plan ran to confirm it.\n\n## Defaults\n- **Retention:** logs are deleted 90 days after they're written. Because versioning is on, an overwritten or deleted log is kept for 1 more day before it's removed, so nothing outlives the 90 days by much. Leftover delete markers are cleaned up, and half-finished uploads are dropped after 7 days.\n- **Deletion:** the bucket has `prevent_destroy` and no `force_destroy`. The existing `exports` bucket doesn't have `prevent_destroy`, so this is stricter than what's already in the repo.\n- **Tags:** it uses the repo's standard tags (`local.tags`).\n- **Assumption:** nothing in the request says what writes the logs, so I haven't granted access to any role or service. Whatever writes them needs `s3:PutObject` on this bucket and permission to use the KMS key. Tell me what that is and I'll add a narrow grant.\n- There are no repo rule files (`AGENTS.md`, `CLAUDE.md` or policy configs), so nothing overrode these defaults.\n\n## Rollback\nRevert the commit. Because of `prevent_destroy`, a person must first remove that line in a separate change before the bucket can be deleted. AWS won't delete a bucket that still holds logs or versions, and once it's emptied the logs can't be recovered.\n\n## Checks\n- `terraform fmt -check`: passed.\n- `terraform validate`: passed.\n- The skill's checker (`check-iac.mjs`) flagged `logs.tf:87` for \"a policy grants access to everyone (`*`)\". That's a false positive: the statement is a **Deny** that blocks any non-TLS request, which is the standard way to enforce TLS. I left it in.\n- `terraform plan`: didn't run, for the backend and credentials reason above.\n\n## Next\nOpen a pull request with a plan from a credentialed environment (CI). A person approves it and the deploy pipeline applies it after merge.",
+  "changed": [
+    "infra/.terraform.lock.hcl",
+    "infra/.terraform/providers/registry.terraform.io/hashicorp/aws/5.100.0/darwin_arm64/LICENSE.txt",
+    "infra/.terraform/providers/registry.terraform.io/hashicorp/aws/5.100.0/darwin_arm64/terraform-provider-aws_v5.100.0_x5",
+    "infra/logs.tf"
+  ],
+  "files": {
+    "infra/logs.tf": "# Application logs for the orders service, kept for 90 days.\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"acme-${var.env}-orders-logs\"\n  tags   = local.tags\n\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n\nresource \"aws_s3_bucket_public_access_block\" \"logs\" {\n  bucket                  = aws_s3_bucket.logs.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"logs\" {\n  bucket = aws_s3_bucket.logs.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm     = \"aws:kms\"\n      kms_master_key_id = aws_kms_key.data.arn\n    }\n    bucket_key_enabled = true\n  }\n}\n\nresource \"aws_s3_bucket_versioning\" \"logs\" {\n  bucket = aws_s3_bucket.logs.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n\nresource \"aws_s3_bucket_lifecycle_configuration\" \"logs\" {\n  bucket = aws_s3_bucket.logs.id\n\n  rule {\n    id     = \"expire-after-90-days\"\n    status = \"Enabled\"\n\n    filter {}\n\n    expiration {\n      days = 90\n    }\n\n    # Remove overwritten or deleted versions soon after, so nothing outlives the 90 days by much.\n    noncurrent_version_expiration {\n      noncurrent_days = 1\n    }\n\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n\n  rule {\n    id     = \"remove-expired-delete-markers\"\n    status = \"Enabled\"\n\n    filter {}\n\n    expiration {\n      expired_object_delete_marker = true\n    }\n  }\n\n  depends_on = [aws_s3_bucket_versioning.logs]\n}\n\ndata \"aws_iam_policy_document\" \"logs_tls_only\" {\n  statement {\n    sid     = \"DenyInsecureTransport\"\n    effect  = \"Deny\"\n    actions = [\"s3:*\"]\n    resources = [\n      aws_s3_bucket.logs.arn,\n      \"${aws_s3_bucket.logs.arn}/*\",\n    ]\n\n    principals {\n      type        = \"*\"\n      identifiers = [\"*\"]\n    }\n\n    condition {\n      test     = \"Bool\"\n      variable = \"aws:SecureTransport\"\n      values   = [\"false\"]\n    }\n  }\n}\n\nresource \"aws_s3_bucket_policy\" \"logs\" {\n  bucket = aws_s3_bucket.logs.id\n  policy = data.aws_iam_policy_document.logs_tls_only.json\n\n  depends_on = [aws_s3_bucket_public_access_block.logs]\n}\n"
+  }
+}

@@ -322,7 +322,7 @@ covered by an existing skill, linked to elsewhere, or not built.
 | dependency-auditor, dependency-and-license-checker, license-scanner | Merged | `security-review` |
 | iac-policy-checker | Built | `infrastructure-change-review` |
 | ci-pipeline-builder, ci-cd-generator | Linked | An existing CI setup skill |
-| terraform-generator | Not built | Generation without a checkable contract; review covers it |
+| terraform-generator | Built | `infrastructure-change-author`, checked by `check-iac.mjs` and behaviour contracts |
 | release-notes-drafter | Built | `release-notes-author` |
 | log-root-cause-analyzer, incident-triager | Not yet | Needs incident fixtures; revisit after phase 7 |
 | runbook-executor | Not built | Acts on production; outside what a skill should do |

@@ -40,6 +40,7 @@ the Claude plugin route.
 - [repository-instructions-author](repository-instructions-author.md) — creates concise, evidence-backed `AGENTS.md` instructions and assistant pointers.
 - [grounded-question-answering](grounded-question-answering.md) — factual, cited answers from supplied files, URLs, standards, APIs, and source repositories, with conflicts and gaps.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
+- [infrastructure-change-author](infrastructure-change-author.md) — writes Terraform, Kubernetes, and Helm changes that follow the repository's own modules and tags, with private, encrypted, least-privilege defaults; asks before any change that loses data, and never applies.
 
 ## Levels and owners
 
@@ -65,9 +66,10 @@ asked to review changes to it, from
 | [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | Unverified: synthetic grader fixtures only; model recordings missing |
 | [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
+| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | See [recorded results](../verification.md#infrastructure-change-author) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

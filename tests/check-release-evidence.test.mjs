@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertCurrentEvidence } from '../scripts/check-release-evidence.mjs';
+import fs from 'node:fs';
+import { assertCurrentEvidence, releaseEvidence } from '../scripts/check-release-evidence.mjs';
 
 const current = { verified: [{ skill: 'example', eval: 'case-1', agent: 'claude-code', model: 'opus' }], problems: [] };
 
@@ -19,4 +20,18 @@ test('missing or stale behaviour evidence blocks release with actionable detail'
     assert.match(error.message, /peer-code-review#commit: recorded before/);
     return true;
   });
+
+});
+
+test('synthetic grader fixtures do not replace missing release recordings', () => {
+  const skill = 'repository-instructions-author';
+  const testsDir = new URL(`../skills/${skill}/tests/`, import.meta.url);
+  const evidence = releaseEvidence();
+  for (const file of fs.readdirSync(new URL('contract-fixtures/', testsDir))) {
+    const id = file.replace(/\.json$/, '');
+    if (fs.existsSync(new URL(`agent-transcripts/${file}`, testsDir))) continue;
+    assert.ok(evidence.problems.some(problem => problem.skill === skill && problem.eval === id && problem.why === 'no recording'), id);
+    assert.ok(!evidence.verified.some(item => item.skill === skill && item.eval === id), id);
+    assert.throws(() => assertCurrentEvidence(evidence), /no recording/);
+  }
 });

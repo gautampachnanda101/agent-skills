@@ -1,6 +1,6 @@
 # repository-instructions-author
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-instructions-author/SKILL.md) · plugin name `agent-skills:repository-instructions-author`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-instructions-author/SKILL.md) · plugin name `agent-skills:repository-instructions-author`**
 
 Creates or updates concise `AGENTS.md` instructions from repository evidence.
 It records exact install, test, lint, type-check and build commands, points to

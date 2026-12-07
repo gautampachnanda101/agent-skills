@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and git; a shell for terraform, tofu, kubectl, or helm in read-only modes and for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Infrastructure change review

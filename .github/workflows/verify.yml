@@ -45,6 +45,10 @@ jobs:
         run: |
           node -e 'const {execFileSync}=require("node:child_process"); const v=execFileSync("npm",["--version"],{encoding:"utf8"}).trim(); const [a,b,c]=v.split(".").map(Number); if (!(a>11 || a===11 && (b>5 || b===5 && c>=1))) throw new Error(`npm 11.5.1+ required for trusted publishing; found ${v}`);'
 
+      - name: Require current behaviour recordings before publication
+        if: steps.release.outputs.publish == 'true'
+        run: node scripts/check-release-evidence.mjs
+
       - name: Inspect the package without publishing
         if: steps.release.outputs.publish == 'true'
         run: npm publish --dry-run --ignore-scripts --access public --registry https://registry.npmjs.org

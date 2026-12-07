@@ -95,7 +95,9 @@ enumerates skills:
 5. Add its page to `nav` in `mkdocs.yml`.
 6. Add an example prompt to [Using the skills](usage.md#a-prompt-for-each-skill).
 7. Add behaviour evals in `evals/agent-evals.json`, run them with
-   `make skill-agent-evals RECORD=1`, and commit the recordings. See
+   `make skill-agent-evals RECORD=1`, and commit the recordings. Before a
+   model run is available, explicitly synthetic `tests/contract-fixtures/`
+   samples can test graders in CI, but do not satisfy the release gate. See
    [Verification](verification.md#run-the-behaviour-evals).
 8. If the skill bundles verification assets, extend `make skill-llm-verify`
    or add a task-specific check rather than assuming generic coverage.
@@ -121,6 +123,19 @@ qualifying install found in nvm or asdf. Then enable hooks:
 make hooks-install
 make hooks-check
 ```
+
+To run the pull request verification job locally, including smoke and
+committed-version checks, use:
+
+```sh
+node scripts/verify-local.cjs origin/main
+```
+
+The base defaults to `origin/main`; supply another local Git ref if the PR
+targets a different branch. The version check compares committed `HEAD` with
+that ref, not uncommitted changes. Pre-commit checks tracked files and its
+fixers can modify them. The script does not run the other CI jobs, including
+the full-history secret scan and model checks.
 
 The hooks check:
 
@@ -212,7 +227,9 @@ increase into `main` authorizes automatic npm publication. The `npm-publish`
 job in `Verify` waits for all eight checks, checks out the same commit, and
 compares `package.json` with the previous push commit. An unchanged version
 skips publication; a decrease or invalid package fails. Package versions are
-independent of plugin and skill versions.
+independent of plugin and skill versions. Before publishing a changed package
+version, CI also requires current genuine behaviour recordings through
+`scripts/check-release-evidence.mjs`; synthetic grader fixtures do not qualify.
 
 Before merging a release PR, document the new package version in the
 changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all

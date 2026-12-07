@@ -73,5 +73,7 @@ test('npm publishing is gated on every Verify job and cannot run on pull request
   assert.match(publish, /id-token: write/);
   assert.doesNotMatch(publish, /secrets\.|NODE_AUTH_TOKEN|continue-on-error|always\(\)/);
   assert.match(publish, /npm publish --provenance --ignore-scripts --access public --registry https:\/\/registry\.npmjs\.org/);
-  assert.equal((publish.match(/if: steps\.release\.outputs\.publish == 'true'/g) ?? []).length, 3);
+  assert.equal((publish.match(/if: steps\.release\.outputs\.publish == 'true'/g) ?? []).length, 4);
+  assert.match(publish, /if: steps\.release\.outputs\.publish == 'true'\n\s+run: node scripts\/check-release-evidence\.mjs/);
+  assert.ok(publish.indexOf('run: node scripts/check-release-evidence.mjs') < publish.indexOf('run: npm publish'));
 });

@@ -6,6 +6,18 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Changed
+
+- CI can test behaviour graders with explicitly synthetic contract fixtures
+  when recordings are missing. Synthetic fixtures are not model evidence;
+  releases still require genuine, current recordings for every case.
+  `repository-instructions-author` 1.0.1 adds three such grader fixtures.
+- Automatic npm publication now enforces the same behaviour-evidence gate
+  as the release command.
+- `infrastructure-change-review` 1.2.1 also checks fenced infrastructure code
+  in Markdown and no longer treats a wildcard principal in a deny policy as a
+  public grant.
+
 ## [3.0.0] - 2026-12-06
 
 ### Added
@@ -142,6 +154,8 @@ skill's `metadata.version` field.
 
 ### Added
 
+- `infrastructure-change-author` 1.0.0: writes Terraform, OpenTofu, Kubernetes, and Helm changes on a branch. It follows the repository's own provider versions, modules, naming, and tags, and applies safe defaults: private, encrypted, least privilege, deletion protected, pinned, and no secrets in code. Before a change that would replace a resource holding data, it writes nothing and asks, with a safe path. It checks its work with `fmt`, `validate`, `plan -lock=false`, and `scripts/check-iac.mjs`, and never applies; a person approves and the pipeline applies.
+- `infrastructure-change-review` 1.0.1: `scripts/check-iac.mjs` also checks the `hcl`, `terraform`, `tf`, `yaml`, and `yml` blocks in a Markdown file, so a proposed change in a reply or a document can be checked before it reaches a `.tf` file. It no longer reports a policy for every principal (`*`) as public access when the statement is a `Deny`, such as one that refuses requests without TLS.
 - `infrastructure-change-review` 1.0.0: reviews Terraform, OpenTofu, Kubernetes, and Helm changes for what they could do to production: a replacement that loses data, public access, open ingress, wildcard IAM, privileged containers, secrets in code, and unpinned modules and images. It runs read-only checks (`fmt`, `validate`, `plan -lock=false`, free scanners, and `scripts/check-iac.mjs`), rates findings by blast radius, and adds a plan summary and a rollback note. It never applies or changes live resources; applies are held for a person, as decision 0010 sets out.
 - Steering for accuracy, each with behaviour evidence:
   - The review and author skills read the repository's own rules first:

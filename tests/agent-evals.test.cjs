@@ -1,5 +1,5 @@
 // Behaviour-eval contracts, graders, and adapters, tested with no model:
-// recorded transcripts are graded against their contracts, and each
+// recordings or explicitly synthetic fixtures are graded, and each
 // contract clause is broken in turn to show the grader enforces it.
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -83,11 +83,19 @@ for (const skill of skills) {
     for (const evalCase of cases(skill)) assert.deepEqual(validateCase(skill, evalCase), []);
   });
 
-  test(`recorded transcripts for ${skill} meet their contracts, and breaking any clause fails`, async () => {
+  test(`contract samples for ${skill} pass, and breaking any clause fails`, async t => {
     const { grade } = await load();
     for (const evalCase of cases(skill)) {
-      const run = recording(skill, evalCase.id);
-      assert.ok(run, `${skill}#${evalCase.id} has no recorded transcript; run agent-evals with --record`);
+      let run = recording(skill, evalCase.id);
+      if (!run) {
+        const fixture = path.join(root, 'skills', skill, 'tests', 'contract-fixtures', `${evalCase.id}.json`);
+        assert.ok(fs.existsSync(fixture), `${skill}#${evalCase.id} needs a recording or a synthetic contract fixture`);
+        run = JSON.parse(fs.readFileSync(fixture, 'utf8'));
+        assert.equal(run.fixture_kind, 'synthetic', fixture);
+        assert.equal(run.agent, undefined, 'a synthetic fixture must not claim an assistant');
+        assert.equal(run.model, undefined, 'a synthetic fixture must not claim a model');
+        t.diagnostic(`${skill}#${evalCase.id}: synthetic grader fixture only; model behaviour is unverified`);
+      }
       const verdict = grade(evalCase, run);
       assert.ok(verdict.passed, `${skill}#${evalCase.id}: ${verdict.failures.join('; ')}`);
       const checks = evalCase.checks;
@@ -285,6 +293,18 @@ test('--grade --save keeps a passing run as the recording, and refuses a failing
   const bad = require('node:child_process').spawnSync(process.execPath, [runner, '--grade', 'peer-code-review', 'unrelated', out, '--save'], { encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.equal(JSON.parse(fs.readFileSync(target, 'utf8')).model, 'm', 'a failing run is not saved');
+});
+
+test('--grade --save refuses a synthetic contract fixture as model evidence', () => {
+  const result = spawnSync(process.execPath, [
+    path.join(root, 'scripts', 'agent-evals.mjs'), '--grade',
+    'repository-instructions-author', 'suggests-from-evidence',
+    path.join(root, 'skills', 'repository-instructions-author', 'tests', 'contract-fixtures', 'suggests-from-evidence.json'),
+    '--save',
+  ], { encoding: 'utf8' });
+  assert.equal(JSON.parse(result.stdout).passed, true, result.stdout);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--save needs a run output from this runner, which names its agent and model/);
 });
 
 test('a usage limit stops the run instead of being graded as skill failures', async t => {
