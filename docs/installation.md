@@ -80,7 +80,9 @@ The report includes skills from other sources and compares matching skills
 owned by this project with the versions bundled in the npm package. It
 reports symbolic links without following them. For a specific directory or
 non-interactive use, pass `status --dest /path/to/skills`. The command does
-not search custom directories unless you select or specify them.
+not search custom directories unless you select or specify them. Project and
+personal scopes search the respective paths in
+[Destinations and overrides](#destinations-and-overrides).
 
 npm may download and execute the package before the wizard starts; review npm's
 package execution prompt. The installer itself does not access the network.
