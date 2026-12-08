@@ -51,25 +51,25 @@ asked to review changes to it, from
 
 | Skill | Level | Who checks its output | Owner | Verified with (current recording) |
 | --- | --- | --- | --- | --- |
-| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | Unverified: synthetic grader fixtures only; model recordings missing |
-| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
-| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | See [recorded results](../verification.md#infrastructure-change-author) |
+| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases) |
+| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases); openai / deepseek-v4.1-flash (1 case) |
+| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 | Claude Code / Opus 5.5 (5 cases) |
+| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | openai / deepseek-v4.1-flash (6 cases) |
+| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
+| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases) |
+| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
+| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | openai / deepseek-v4.1-flash (2 cases); openai / deepseek-v4-pro:0813 (1 case) |
+| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
+| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
+| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
+| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 | Claude Code / Opus 5.5 (2 cases) |
+| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
+| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
+| [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
+| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
+| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (2 cases) |
+| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
+| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (5 cases) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

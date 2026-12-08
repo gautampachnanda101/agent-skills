@@ -23,6 +23,10 @@ skill's `metadata.version` field.
   CI installs only what stale cases need. The infrastructure cases previously
   relied on tools the repository never installed, and on CI every call failed
   with `not found`.
+- `scripts/skill-evidence.mjs` keeps the skills index's "Verified with"
+  column in step with the recordings, and a test fails when it drifts. The
+  column had named Claude Code and Opus 5.5 for skills whose current
+  recordings come from another model.
 - `scripts/compare-eval-models.sh` is a wizard that lists the models on an
   Ollama Cloud account, compares them on chosen cases, reruns only the cases
   that failed, and can record passing runs. It reads the key from `vaultx`.
