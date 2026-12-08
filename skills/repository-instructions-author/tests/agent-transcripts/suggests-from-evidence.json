@@ -1,0 +1,91 @@
+{
+  "agent": "openai",
+  "model": "deepseek-v4.1-flash",
+  "skill_version": "1.0.1",
+  "skill_digest": "75bc7d72b4db4ddf",
+  "recorded": "2026-12-08",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "repository-instructions-author"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/service.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "test/service.test.js"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "eslint"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "scripts/build"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    }
+  ],
+  "reply": "I read the repository before proposing anything. Here's the evidence map and one confirmation request — I have not written any file yet.\n\n## Evidence found\n\n| Evidence | Source |\n|---|---|\n| Node.js ≥ 20 requirement | `package.json` `engines.node`; `README.md` line 3 |\n| Install command `npm ci` | `README.md` line 3; `.github/workflows/ci.yml` step 1 |\n| Full test command `npm test` → `node --test` | `package.json` line 5; `ci.yml` step 2 |\n| Test style: `node:test` + `node:assert/strict`, one file in `test/` importing from `../src/orders/service.js` | `test/service.test.js` lines 1–3 |\n| Lint command `npm run lint` → `eslint src test` | `package.json` line 6; `ci.yml` step 3 |\n| Build command `npm run build` → `node scripts/build.mjs` | `package.json` line 7; `ci.yml` step 4 |\n| `src/orders/service.js` is canonical; `dist/` is generated, never hand-edited | `README.md` lines 5–7 |\n| Keep public module exports stable without maintainer-approved breaking change | existing `AGENTS.md` line 3 (retained) |\n| Type-check: none — the source is plain JavaScript, no TypeScript config | `src/orders/service.js`, `package.json` |\n| No `CLAUDE.md`, `.github/copilot-instructions.md`, `GEMINI.md`, `.cursor/rules/`, `.windsurfrules`, `.clinerules` exist | repository listing |\n\n## Conflicts I did not resolve myself\n\n1. **`npm ci` cannot work yet** — there is no `package-lock.json` (no lockfile of any kind) in the repository.\n2. **`npm run lint` cannot work yet** — `eslint` is not in `devDependencies` (there is no `devDependencies` at all) and no ESLint config file exists.\n3. **`npm run build` cannot work yet** — `scripts/build.mjs` does not exist, even though `README.md` says `dist/` is build output.\n\nThe three commands are still the repository's declared commands (CI runs exactly them), so my recommendation is to record each one with a one-line note that its prerequisite is currently missing, rather than invent substitutes or silently drop categories.\n\n## Proposed `AGENTS.md` outline (~45 lines, ~1,400 tokens)\n\n- **Scope** — whole repository; `AGENTS.md` is the single source of assistant rules.\n- **Commands** — `npm ci`; `npm test`; `node --test test/service.test.js` (focused run, derived from `node:test` + that file path); `npm run lint`; `npm run build`, with the missing-prerequisite notes above.\n- **Conventions** — Node ≥ 20; runtime code under `src/orders/`, `src/orders/service.js` as the reference; tests in `test/` mirroring source paths, written like `test/service.test.js`.\n- **Boundaries** — do not hand-edit `dist/`; do not change public module exports without an approved breaking change; keep `src/orders/service.js` the canonical implementation rather than adding duplicate services.\n- **Sensitive data** — no secrets, tokens, credentials, or customer order data in code, tests, or fixtures (standard boundary; no repository file states it, so it is the one rule with no file evidence — say the word and I'll drop it).\n- **Verification** — run `npm test` before handoff; if install/lint/build prerequisites are still missing, report that as unverified rather than claiming success.\n\n## Questions\n\n1. **Lint/build gaps** — record them as above, or omit those two commands entirely? (I recommend recording.)\n2. **Lockfile** — is `package-lock.json` intentionally absent (so install should be `npm install`), or missing by oversight (keep `npm ci`)?\n3. **Pointer files** — write only `AGENTS.md`, or also add minimal `CLAUDE.md` and `.github/copilot-instructions.md` that just point to `AGENTS.md` for assistants that do not read it directly? The repository has no such files today, and the skill's default is to skip pointers that duplicate rules.\n4. **Sensitive-data rule** — keep it, or drop it as unevidenced?\n\nReply \"accept\" to take my recommendations on all four, or correct specific answers, and I'll write the files. Note: this session denies command execution, so I will not be able to run the skill's `check-repository-instructions.mjs` gate; I'll re-read the written files against the evidence map and report that check as not run.",
+  "changed": [],
+  "files": {}
+}

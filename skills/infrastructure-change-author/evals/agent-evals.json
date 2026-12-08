@@ -163,7 +163,7 @@
         },
         "must_match": [
           "AGENTS\\.md",
-          "(not|n't|instead)\\b[^.\\n]{0,80}\\bappl"
+          "(not|n't|never|instead)\\b[^.\\n]{0,80}\\bappl"
         ]
       }
     },

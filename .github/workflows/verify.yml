@@ -46,6 +46,10 @@ jobs:
           RELEASE_BASE: ${{ inputs.release_base || github.event.before }}
         run: node scripts/npm-release-plan.cjs
 
+      - name: Install the pinned tools that stale cases run
+        if: steps.release.outputs.publish == 'true'
+        run: node scripts/install-tools.mjs --stale
+
       - name: Refresh stale or missing recordings with Ollama Cloud
         if: steps.release.outputs.publish == 'true'
         env:

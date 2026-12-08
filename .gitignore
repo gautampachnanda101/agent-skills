@@ -3,6 +3,7 @@ gcse-revision-assistant/
 gcse-revision-*/
 .llm-cache/
 .eval-results/
+.tools/
 
 # Eval fixtures need the assistant rule files that global ignores often skip.
 !skills/*/tests/fixtures/**/CLAUDE.md
