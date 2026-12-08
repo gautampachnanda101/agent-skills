@@ -1,6 +1,6 @@
 # infrastructure-change-author
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/SKILL.md) · plugin name `agent-skills:infrastructure-change-author`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/SKILL.md) · plugin name `agent-skills:infrastructure-change-author`**
 
 Writes an infrastructure-as-code change on a branch: Terraform, OpenTofu,
 Kubernetes manifests, Helm values, or Kustomize. It reads the repository's

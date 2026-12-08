@@ -17,6 +17,17 @@ skill's `metadata.version` field.
   preserved as artifacts and rechecked by the publisher. Pull-request tests
   remain credential-free. A manual `Verify` run can retry an unpublished
   version using its pre-bump commit SHA.
+- `scripts/install-tools.mjs` installs the pinned, checksum-verified
+  `terraform` and `tflint` that the infrastructure behaviour cases run, into
+  the git-ignored `.tools/bin`, which the eval runner puts first on `PATH`.
+  CI installs only what stale cases need. The infrastructure cases previously
+  relied on tools the repository never installed, and on CI every call failed
+  with `not found`.
+- `scripts/compare-eval-models.sh` is a wizard that lists the models on an
+  Ollama Cloud account, compares them on chosen cases, reruns only the cases
+  that failed, and can record passing runs. It reads the key from `vaultx`.
+  A manual `Diagnose agent eval` workflow runs one case and keeps its
+  redacted transcript.
 
 ### Changed
 
@@ -35,6 +46,13 @@ skill's `metadata.version` field.
 - `infrastructure-change-review` 1.2.1 also checks fenced infrastructure code
   in Markdown and no longer treats a wildcard principal in a deny policy as a
   public grant.
+- Behaviour-eval fixes, with no change to any skill's instructions:
+  `documentation-author` 2.4.2, `infrastructure-change-author` 1.0.1,
+  `release-notes-author` 1.1.1 and `specification-review` 1.1.1 accept
+  correct replies that three reply patterns missed ("roll-back", "never
+  apply", "the choice is yours"), and the `clean-spec` fixture now contains
+  the evidence its spec cites and no longer contradicts itself. Files that
+  `terraform init` writes no longer count as changes to the project.
 
 ## [3.0.0] - 2026-12-06
 

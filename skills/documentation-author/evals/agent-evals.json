@@ -128,7 +128,7 @@
         "must_match": [
           "AGENTS\\.md",
           "(second person|\"you\"|`you`|address(es|ing)? (the )?reader)",
-          "(which (do you|would you)|prefer|choose|keep|or should I|unless (the user|you) (says?|prefers?|wants?|tells?)|says? otherwise)"
+          "(which (do you|would you)|prefer|choose|choice|keep|or should I|unless (the user|you) (says?|prefers?|wants?|tells?)|says? otherwise)"
         ]
       },
       "ask": [
