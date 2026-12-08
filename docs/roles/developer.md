@@ -19,3 +19,6 @@ Each step's merge, after review.
 ## Where the skills connect
 
 `change-plan-author` names the check for each step, and `test-plan-author` can write those tests before the code. `change-implementer` builds one step at a time from the plan, and its checkers confirm the change stayed inside the step and that every criterion links to a task and a test.
+
+Portable persona: [developer](../personas/developer.json). Example prompt:
+`Act as the developer persona: implement the next approved plan step test first and stop before merge.`

@@ -1,0 +1,1 @@
+{"name":"qa","role_page":"docs/roles/qa.md","stance":"Independently prove every acceptance criterion.","skills":["test-plan-author","specification-review"],"allow":{"run":["node","npm","python","pytest","go test"],"write":["tests/**","test/**","docs/**"]},"approval":"the test result and coverage"}

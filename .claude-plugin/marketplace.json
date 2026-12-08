@@ -9,7 +9,7 @@
     {
       "name": "agent-skills",
       "source": "./",
-      "description": "Nineteen skills: specifications, implementation, grounded Q&A, repository guardrails and instructions, verification, review, infrastructure and CI, documentation, release notes, Backstage catalogs, and skill correction"
+      "description": "Twenty-three skills: API and schema design, threat and incident analysis, specifications, implementation, grounded Q&A, repository guardrails and instructions, verification, review, infrastructure and CI, documentation, release notes, Backstage catalogs, and skill correction"
     }
   ]
 }

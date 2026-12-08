@@ -1,0 +1,9 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "threat-modeler" }
+  ],
+  "reply": "Assets include account ownership and order history. Trust boundary: support users cross into the API and then storage. STRIDE threats have existing controls and proposed controls. Residual risk needs a person.",
+  "changed": [],
+  "files": {}
+}

@@ -16,3 +16,6 @@ That every acceptance criterion has a passing test before release.
 ## Where the skills connect
 
 `test-plan-author` reports where the code and the specification disagree, which is often the first sign of a defect.
+
+Portable persona: [qa](../personas/qa.json). Example prompt:
+`Act as the QA persona: map every approved criterion to a test and report missing coverage.`

@@ -8,6 +8,11 @@ skill's `metadata.version` field.
 
 ### Added
 
+- Added `api-contract-author`, `schema-modeler`, `threat-modeler`, and
+  `incident-triager`, closing the remaining standalone catalog gaps.
+- Added portable persona and workflow definitions for the seven documented
+  roles, with deterministic checkers and a `feature` workflow pilot.
+
 - The npm CLI's `status` command lists installed skills by selected scope,
   including skills from other sources and bundled-version comparisons.
 - The npm CLI formats and colors help output on supported terminals.
@@ -33,7 +38,7 @@ skill's `metadata.version` field.
   marketplace file (it did not need the new files), and OpenCode listed 19
   skills from `.agents/skills`. `plugin.json` passes the standard's official
   schema, but no other client of the standard was tried. The plugin and
-  marketplace descriptions now say nineteen skills, not eighteen.
+  marketplace descriptions now say twenty-three skills.
 - `scripts/skill-evidence.mjs` keeps the skills index's "Verified with"
   column in step with the recordings, and a test fails when it drifts. The
   column had named Claude Code and Opus 5.5 for skills whose current

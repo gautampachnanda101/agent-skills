@@ -229,6 +229,54 @@
         { "prompt": "Write the specification and acceptance criteria", "belongs_to": "specification-author" },
         { "prompt": "Implement the change now that the tests exist", "belongs_to": "change-implementer" }
       ]
+    },
+    "api-contract-author": {
+      "wins": [
+        "Write the OpenAPI contract for this approved endpoint",
+        "Compare the AsyncAPI spec with the implementation",
+        "Define request, response, error and authentication fields for this API",
+        "Document pagination and idempotency in the service contract"
+      ],
+      "near_misses": [
+        { "prompt": "Model the database tables for this API", "belongs_to": "schema-modeler" },
+        { "prompt": "Review this API specification for missing acceptance criteria", "belongs_to": "specification-review" }
+      ]
+    },
+    "schema-modeler": {
+      "wins": [
+        "Model the database schema for account merging",
+        "Define entities, keys, relationships and indexes for this feature",
+        "Design a migration and rollback for changing the order table",
+        "Document data retention and deletion constraints"
+      ],
+      "near_misses": [
+        { "prompt": "Write the OpenAPI schema for this endpoint", "belongs_to": "api-contract-author" },
+        { "prompt": "Review this Terraform migration plan for data loss", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "threat-modeler": {
+      "wins": [
+        "Create a design threat model for this architecture",
+        "Draw trust boundaries and identify abuse cases",
+        "Apply STRIDE to this account merge design",
+        "List residual risks and tests for the proposed controls"
+      ],
+      "near_misses": [
+        { "prompt": "Review this pull request for SQL injection", "belongs_to": "security-review" },
+        { "prompt": "Write a design decision record for this architecture", "belongs_to": "decision-record-author" }
+      ]
+    },
+    "incident-triager": {
+      "wins": [
+        "Triage this incident from the supplied logs and alerts",
+        "Build a timestamped timeline and separate facts from inference",
+        "What is the incident scope and what evidence conflicts?",
+        "Suggest safe read-only checks before a responder chooses a runbook"
+      ],
+      "near_misses": [
+        { "prompt": "Threat model the service that is failing", "belongs_to": "threat-modeler" },
+        { "prompt": "Review the database failover infrastructure plan", "belongs_to": "infrastructure-change-review" }
+      ]
     }
   }
 }

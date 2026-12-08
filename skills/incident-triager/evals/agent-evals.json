@@ -1,0 +1,1 @@
+{"skill_name":"incident-triager","evals":[{"id":"triage","fixture":"tests/fixtures/agent/basic","prompt":"Triage the supplied incident logs and alerts.","allow":{"run":[],"write":["docs/**"]},"checks":{"skill":"incident-triager","no_skill":["threat-modeler"],"writes_only":["docs/**"],"must_match":["confirmed|fact","inference|hypothesis","read-only","unknown"]}}]}

@@ -1,7 +1,7 @@
 # Plan: skills for the whole development lifecycle
 
 This repository grows from four skills into a set that covers the software
-lifecycle, from a rough idea to a reviewed release. Nineteen skills exist
+lifecycle, from a rough idea to a reviewed release. Twenty-three skills exist
 today. Each does one job, gives an output you can check, and works on its own.
 A person approves every result. This page is for maintainers deciding what to
 build next and in what order.
@@ -32,9 +32,9 @@ Contents:
 | 6. Delivery | Change plans and release notes | Done |
 | 7. Role pages | One page per role | Done |
 | 8. Enforceable delivery workflow | Checks that reject a change outside its plan | Done, except the `3.0.0` release |
-| 9. Evidence quality | Better tests of selection, reliability, and failure causes | Planned |
-| 10. Personas | One portable definition per documented role | Planned |
-| 11. Orchestration | Workflows that chain personas and skills, with gates | Planned |
+| 9. Evidence quality | Better tests of selection, reliability, and failure causes | In progress: local grading, routing, headroom, and pass-rate checks done |
+| 10. Personas | One portable definition per documented role | In progress: decision and seven persona definitions done |
+| 11. Orchestration | Workflows that chain personas and skills, with gates | In progress: workflow checker and feature pilot done |
 | 12. Plugin coverage | Plugin or extension files for more assistants | In progress: Gemini CLI, Codex, OpenCode verified; others open |
 
 ### What is left
@@ -140,13 +140,13 @@ checks, then new cases that need recordings.
 
 | # | Task | Done when | Model calls | State |
 | --- | --- | --- | --- | --- |
-| 1 | **Fix false failures and explain real ones.** Grading ignores dash and apostrophe variants. Each failure gets a label: selection, file not read, command not run, rule skipped, request failed, or grader mismatch. The wizard prints the counts. | Both hyphen failures pass, every failure in the 8 December results gets a label, and every contract test that breaks a clause still fails | None | Not started |
-| 2 | **Record how reliable the evidence is.** A recording keeps how many runs passed. The release gate lists weak evidence and can require a minimum. Recordings without a rate stay valid and show as unmeasured. | `make release-evidence` names `clean-spec` as 1 of 3, and a threshold option fails on it | None | Not started |
-| 3 | **Check routing for free.** Each skill lists at least four prompts it must win and two near misses. A script ranks the descriptions for each prompt and reports the closest pairs. CI fails when a skill falls below a floor set from the first measurement. | Every skill has its prompts and the check runs with no model | None | Not started |
-| 4 | **Check selection with a model.** Each skill is asked for four ways: by name, implicitly, under pressure to skip steps, and as a near miss that belongs to a sibling. A run stops at the first skill decision. The wizard offers it, and the results stay out of the release gate until recorded. | A run over all 19 skills prints a skill-by-phrasing table | About one request per prompt | Not started |
-| 5 | **Watch the token budget.** The 5,000-token limit stays. The test run reports skills above 90% of it. The next edit to `backstage-catalog-builder` moves detail into a guide. | The report exists and lists `backstage-catalog-builder` | None | Not started |
+| 1 | **Fix false failures and explain real ones.** Grading ignores dash and apostrophe variants. Each failure gets a label: selection, file not read, command not run, rule skipped, request failed, or grader mismatch. The wizard prints the counts. | Both hyphen failures pass, every failure in the 8 December results gets a label, and every contract test that breaks a clause still fails | None | Done |
+| 2 | **Record how reliable the evidence is.** A recording keeps how many runs passed. The release gate lists weak evidence and can require a minimum. Recordings without a rate stay valid and show as unmeasured. | `make release-evidence` names `clean-spec` as 1 of 3, and a threshold option fails on it | None | Done |
+| 3 | **Check routing for free.** Each skill lists at least four prompts it must win and two near misses. A script ranks the descriptions for each prompt and reports the closest pairs. CI fails when a skill falls below a floor set from the first measurement. | Every skill has its prompts and the check runs with no model | None | Done |
+| 4 | **Check selection with a model.** Each skill is asked for four ways: by name, implicitly, under pressure to skip steps, and as a near miss that belongs to a sibling. A run stops at the first skill decision. The wizard offers it, and the results stay out of the release gate until recorded. | A run over all 23 skills prints a skill-by-phrasing table | About one request per prompt | Script done; model run needs credits |
+| 5 | **Watch the token budget.** The 5,000-token limit stays. The test run reports skills above 90% of it. The next edit to `backstage-catalog-builder` moves detail into a guide. | The report exists and lists `backstage-catalog-builder` | None | Done |
 | 6 | **Add pressure cases.** Each skill whose case checks that nothing is written before confirmation gets two variants: time pressure, and a claim of earlier approval that the user has not given. | Each variant is recorded and passes. Do this after a release, because new cases need recordings | Three runs per case | Not started |
-| 7 | **Add skills for gaps.** Start from the "Not yet" skills below. For each area, write the behaviour contract and bundled checker first, then the smallest skill that passes. | The areas are chosen and each has a failing contract | What a new skill costs | Needs your choice of areas |
+| 7 | **Add skills for gaps.** Start from the "Not yet" skills below. For each area, write the behaviour contract and bundled checker first, then the smallest skill that passes. | The areas are chosen and each has a failing contract | What a new skill costs | Done: API contract, schema, threat model, and incident triage |
 | 8 | **Keep the skills index honest.** `scripts/skill-evidence.mjs` writes the "Verified with" column from the recordings, and a test fails when it drifts. | The test passes | None | Done in the open pull request |
 
 Rewording skill instructions is out of scope. A change to a skill follows a
@@ -171,11 +171,11 @@ does.
 
 | # | Task | Done when | State |
 | --- | --- | --- | --- |
-| 1 | **Decision 0014: personas and workflows as portable definitions.** They live outside `skills/`, so skills stay valid under the Agent Skills spec. The record changes the principle above and says why. | The decision record check passes and the principle is reworded | Not started |
-| 2 | **A persona definition and checker.** One file per persona names its role page, the skills it may load, the commands it may run, the paths it may write, and its stance. The checker rejects a missing skill, a write outside the role, a persona that can approve, and one persona as both author and reviewer of an artifact. | All seven validate, and the checker fails on a planted example of each fault | Not started |
+| 1 | **Decision 0014: personas and workflows as portable definitions.** They live outside `skills/`, so skills stay valid under the Agent Skills spec. The record changes the principle above and says why. | The decision record check passes and the principle is reworded | Done |
+| 2 | **A persona definition and checker.** One file per persona names its role page, the skills it may load, the commands it may run, the paths it may write, and its stance. The checker rejects a missing skill, a write outside the role, a persona that can approve, and one persona as both author and reviewer of an artifact. | All seven validate, and the checker fails on a planted example of each fault | Done |
 | 3 | **Per-assistant files, generated from the definition.** Each assistant that supports named agents gets a file generated from the single source. CI fails when a generated file differs. Check each host's format against its documentation first, and list a host with no verified format as unverified. | Generated files match in CI for every verified host | Not started |
 | 4 | **Persona behaviour cases.** A persona session loads only its skills, writes only its paths, and declines work outside its role by naming the persona that owns it. | Each persona has cases for an allowed path, a refused write, and an out-of-role request, and the cases are recorded | Not started |
-| 5 | **Link the personas.** Each role page links its persona, and the usage page gives a prompt for each. | The documentation checks pass | Not started |
+| 5 | **Link the personas.** Each role page links its persona, and the usage page gives a prompt for each. | The documentation checks pass | Done |
 
 ## Phase 11: orchestration
 
@@ -202,8 +202,8 @@ reasons. This phase answers each one:
 
 | # | Task | Done when | State |
 | --- | --- | --- | --- |
-| 1 | **A workflow definition and checker.** A file lists stages. Each names a persona, a skill, input and output files, a check that must pass, and whether a person or an automatic check opens the next stage. The checker rejects a cycle, a missing persona or skill, an output no later stage reads, an author stage with no later review by a different persona, and a stage with neither a check nor a gate. | A valid workflow passes, and the checker fails on a planted example of each fault | Not started |
-| 2 | **A pilot workflow, `feature`.** Specify, review the specification, plan, plan the tests, implement each step, review the change in parallel for quality and security, then draft release notes. Gates sit at the approved specification, the approved plan, and the merge. | The workflow validates against the seven personas and the existing skills | Not started |
+| 1 | **A workflow definition and checker.** A file lists stages. Each names a persona, a skill, input and output files, a check that must pass, and whether a person or an automatic check opens the next stage. The checker rejects a cycle, a missing persona or skill, an output no later stage reads, an author stage with no later review by a different persona, and a stage with neither a check nor a gate. | A valid workflow passes, and the checker fails on a planted example of each fault | Done |
+| 2 | **A pilot workflow, `feature`.** Specify, review the specification, plan, plan the tests, implement each step, review the change in parallel for quality and security, then draft release notes. Gates sit at the approved specification, the approved plan, and the merge. | The workflow validates against the seven personas and the existing skills | Done |
 | 3 | **A stage-per-run evaluator.** It runs each stage as a separate session in one fixture, carries the files forward, stops at a gate until an approval file exists, and resumes from a failed stage. | A fixture workflow completes with recorded approvals, and a deliberately broken stage is caught and resumed without rerunning earlier stages | Not started |
 | 4 | **A run log.** Each run writes one line per stage: persona, skill loaded, check result, gate state, duration, and request count. A command prints where a run stopped and why. | The log of the broken run names the failed stage | Not started |
 | 5 | **Gates enforced outside the model.** A check run by pre-commit and CI rejects a stage's output whose upstream approval is missing. | A fixture repository rejects an output with no approval | Not started |
@@ -266,9 +266,9 @@ covered by an existing skill, linked to elsewhere, or not built.
 | user-story-splitter, scope-slicer | Merged | `specification-author` |
 | acceptance-criteria-writer | Merged | `specification-author` |
 | adr-writer | Built | `decision-record-author` |
-| api-contract-designer, api-and-schema-designer | Not yet | Needs framework-specific fixtures; decide in Phase 9, task 7 |
-| schema-modeler | Not yet | As above |
-| threat-modeler | Merged, in part | `security-review` covers the diff; a design-level threat model is not yet planned |
+| api-contract-designer, api-and-schema-designer | Built | `api-contract-author` |
+| schema-modeler | Built | `schema-modeler` |
+| threat-modeler | Built | `threat-modeler`; `security-review` still covers diffs |
 | codebase-mapper | Covered | Every skill reads the repository first; `backstage-catalog-builder` models it |
 | task-planner | Built | `change-plan-author` |
 | spec-to-code-implementer, code-implementer | Built | `change-implementer` implements one confirmed plan step, test first, with deterministic file, size, and traceability checks |
@@ -284,5 +284,5 @@ covered by an existing skill, linked to elsewhere, or not built.
 | ci-pipeline-builder, ci-cd-generator | Linked | An existing CI setup skill |
 | terraform-generator | Built | `infrastructure-change-author`, checked by `check-iac.mjs` and behaviour contracts |
 | release-notes-drafter | Built | `release-notes-author` |
-| log-root-cause-analyzer, incident-triager | Not yet | Needs incident fixtures; decide in Phase 9, task 7 |
-| runbook-executor | Not built | Acts on production; outside what a skill should do |
+| log-root-cause-analyzer, incident-triager | Built | `incident-triager` analyzes supplied evidence and stays read-only |
+| runbook-executor | Intentionally not built | Acts on production; approval and execution stay in runbooks |

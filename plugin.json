@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-skills",
   "version": "3.0.0",
-  "description": "Nineteen evidence-based Agent Skills for the development lifecycle: grounded Q&A, specifications, test-first implementation, repository guardrails and instructions, verification and review, infrastructure and CI, release, documentation, Backstage, and skill correction. Each is tested with reply and behaviour evals.",
+  "description": "Twenty-three evidence-based Agent Skills for the development lifecycle: API and schema design, threat and incident analysis, grounded Q&A, specifications, test-first implementation, repository guardrails and instructions, verification and review, infrastructure and CI, release, documentation, Backstage, and skill correction. Each is tested with reply and behaviour evals.",
   "author": {
     "name": "Gautam Pachnanda",
     "url": "https://github.com/gautampachnanda101"

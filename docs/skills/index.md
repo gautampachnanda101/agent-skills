@@ -41,6 +41,10 @@ the Claude plugin route.
 - [grounded-question-answering](grounded-question-answering.md) — factual, cited answers from supplied files, URLs, standards, APIs, and source repositories, with conflicts and gaps.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
 - [infrastructure-change-author](infrastructure-change-author.md) — writes Terraform, Kubernetes, and Helm changes that follow the repository's own modules and tags, with private, encrypted, least-privilege defaults; asks before any change that loses data, and never applies.
+- [api-contract-author](api-contract-author.md) — defines evidence-backed API contracts in existing formats.
+- [schema-modeler](schema-modeler.md) — models data structures, keys, relationships, migrations, and retention.
+- [threat-modeler](threat-modeler.md) — produces design-level threat models with residual risk and verification tests.
+- [incident-triager](incident-triager.md) — separates incident facts from inference and proposes safe read-only checks.
 
 ## Levels and owners
 
@@ -70,6 +74,10 @@ asked to review changes to it, from
 | [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (2 cases) |
 | [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
 | [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (5 cases) |
+| [api-contract-author](api-contract-author.md) | Team | The API owner and the people implementing the contract | @gautampachnanda101 | Unverified: no model recordings |
+| [schema-modeler](schema-modeler.md) | Team | The data owner and migration reviewer | @gautampachnanda101 | Unverified: no model recordings |
+| [threat-modeler](threat-modeler.md) | Team | The security reviewer and the system owner | @gautampachnanda101 | Unverified: no model recordings |
+| [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | Unverified: no model recordings |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 
