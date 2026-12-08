@@ -86,6 +86,11 @@ claude plugin marketplace add gautampachnanda101/agent-skills
 claude plugin install agent-skills@gautampachnanda101-agent-skills
 ```
 
+Gemini CLI, Codex, and other clients of the open Agent Plugins standard can
+install through their own plugin systems too, from files in this repository;
+see [Installing the skills](https://gautampachnanda101.github.io/agent-skills/installation/#installing-as-a-plugin-in-other-assistants)
+for what is checked and what is not.
+
 For a Node.js-based local installation from this checkout, without Make:
 
 ```sh

@@ -1,0 +1,5 @@
+{
+  "name": "agent-skills",
+  "version": "3.0.0",
+  "description": "Nineteen evidence-based Agent Skills for the development lifecycle: grounded Q&A, specifications, test-first implementation, repository guardrails and instructions, verification and review, infrastructure and CI, release, documentation, Backstage, and skill correction. Each is tested with reply and behaviour evals."
+}

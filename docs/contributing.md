@@ -194,7 +194,10 @@ version. Record changes under `## [Unreleased]` until you release.
 To release:
 
 1. Bump `version` in `.claude-plugin/plugin.json` using
-   [Semantic Versioning](https://semver.org/). The tag is `v<version>`.
+   [Semantic Versioning](https://semver.org/). The tag is `v<version>`. Then
+   run `node scripts/plugin-manifests.mjs --write`, which copies the version
+   into `plugin.json` and `gemini-extension.json`; the tests fail if you
+   forget.
 2. Rename `## [Unreleased]` to `## [<version>] - <date>`, and add an empty
    `## [Unreleased]` above it.
 3. Run `make skill-evals` for each skill you changed, and record the pass
