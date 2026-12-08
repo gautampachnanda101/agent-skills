@@ -35,7 +35,7 @@ Contents:
 | 9. Evidence quality | Better tests of selection, reliability, and failure causes | Planned |
 | 10. Personas | One portable definition per documented role | Planned |
 | 11. Orchestration | Workflows that chain personas and skills, with gates | Planned |
-| 12. Plugin coverage | Plugin or extension files for more assistants | Planned |
+| 12. Plugin coverage | Plugin or extension files for more assistants | In progress: Gemini CLI, Codex, OpenCode verified; others open |
 
 ### What is left
 
@@ -233,11 +233,11 @@ time, from one source.
 
 | # | Task | Done when | State |
 | --- | --- | --- | --- |
-| 1 | **Read each host's own documentation for its plugin format.** For each assistant, record where the format is documented, and mark any host with no readable specification as unverified. | A table lists every host, its manifest path, and its source | Not started |
-| 2 | **One source, generated files.** The plugin name, version, description, license, and skill path come from `.claude-plugin/plugin.json`. A script generates each host's file, and CI fails when one differs. | Generated files match and carry the same version | Not started |
-| 3 | **Validate each file.** A test checks required fields, that every path exists, and that the version matches. Use the host's own validator where it has one. | Every generated file passes, and a planted fault in each fails | Not started |
-| 4 | **Install tests.** For each host whose installer can run offline, a test installs from the repository and finds the skills. | The skills appear after install for each such host | Not started |
-| 5 | **Document the routes.** The installation page lists every route per assistant and says which are verified. | The documentation checks pass | Not started |
+| 1 | **Read each host's own documentation for its plugin format.** For each assistant, record where the format is documented, and mark any host with no readable specification as unverified. | A table lists every host, its manifest path, and its source | Partly done. Gemini CLI, Codex, OpenCode and the Agent Plugins standard are verified against the host's own source, docs or CLI. Cursor, Antigravity, Devin, Kimi, Muse, Hermes and Pi are unverified. Copilot CLI could not be installed here, because its package returned a 404 |
+| 2 | **One source, generated files.** The plugin name, version, description, license, and skill path come from `.claude-plugin/plugin.json`. A script generates each host's file, and CI fails when one differs. | Generated files match and carry the same version | Done for `plugin.json` and `gemini-extension.json` |
+| 3 | **Validate each file.** A test checks required fields, that every path exists, and that the version matches. Use the host's own validator where it has one. | Every generated file passes, and a planted fault in each fails | Done, including the official schema and `gemini extensions validate` |
+| 4 | **Install tests.** For each host whose installer can run offline, a test installs from the repository and finds the skills. | The skills appear after install for each such host | Done by hand for Gemini CLI, Codex and OpenCode (19 of 19 skills). Not yet automated in CI |
+| 5 | **Document the routes.** The installation page lists every route per assistant and says which are verified. | The documentation checks pass | Done |
 
 ## How the tracks fit together
 
