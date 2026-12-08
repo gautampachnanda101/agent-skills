@@ -43,3 +43,22 @@ test('a near miss that ranks the skill first is counted as missed', () => {
   const result = measure(descriptions, { skills: { alpha: { wins: ['a', 'b', 'c', 'd'], near_misses: [{ prompt: 'review spreadsheets', belongs_to: 'beta' }, { prompt: 'x', belongs_to: 'beta' }] } } });
   assert.ok(result.missed.some(item => item.kind === 'near miss' && item.wanted === 'beta'));
 });
+
+test('data retention routes to schema, and workflow audit routes to CI review', () => {
+  const descriptions = loadDescriptions();
+  assert.match(descriptions['schema-modeler'], /\b(retention|deletion)\b/i);
+  const result = measure(descriptions, {
+    skills: {
+      'schema-modeler': {
+        wins: ['Document data retention and deletion constraints', 'a', 'b', 'c'],
+        near_misses: [],
+      },
+      'ci-workflow-review': {
+        wins: ['Audit the deploy job in this GitHub Actions workflow', 'a', 'b', 'c'],
+        near_misses: [],
+      },
+    },
+  });
+  assert.ok(!result.missed.some(item => item.prompt === 'Document data retention and deletion constraints'));
+  assert.ok(!result.missed.some(item => item.prompt === 'Audit the deploy job in this GitHub Actions workflow'));
+});

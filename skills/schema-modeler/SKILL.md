@@ -1,11 +1,11 @@
 ---
 name: schema-modeler
-description: Model data structures and persistence from approved requirements and existing code. Produce entities, keys, constraints, relationships, indexes, migration implications, and data lifetime rules. Keep each fact traceable to a requirement or repository evidence. Use for database, event, or data-model design. Not for inventing data policies or applying migrations.
+description: Model data structures and persistence from approved requirements and existing code. Produce entities, keys, constraints, relationships, indexes, migration implications, and retention or deletion rules. Keep each fact traceable to a requirement or repository evidence. Use for database, event, data retention, deletion policy, or data-model design. Not for inventing data policies or applying migrations.
 license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Schema modeler

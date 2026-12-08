@@ -107,7 +107,7 @@
       ],
       "near_misses": [
         { "prompt": "Review this Terraform plan before we apply it", "belongs_to": "infrastructure-change-review" },
-        { "prompt": "Add a deploy job to our GitHub Actions workflow", "belongs_to": "ci-workflow-review" }
+        { "prompt": "Audit the deploy job in this GitHub Actions workflow", "belongs_to": "ci-workflow-review" }
       ]
     },
     "infrastructure-change-review": {

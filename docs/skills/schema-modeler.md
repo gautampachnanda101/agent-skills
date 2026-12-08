@@ -1,6 +1,6 @@
 # schema-modeler
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/schema-modeler/SKILL.md) · plugin name `agent-skills:schema-modeler`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/schema-modeler/SKILL.md) · plugin name `agent-skills:schema-modeler`**
 
 Model a data structure from approved requirements and repository evidence.
 The skill produces entities, keys, relationships, constraints, indexes,

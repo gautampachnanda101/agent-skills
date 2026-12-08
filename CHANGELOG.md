@@ -12,6 +12,7 @@ skill's `metadata.version` field.
   `incident-triager`, closing the remaining standalone catalog gaps.
 - Added portable persona and workflow definitions for the seven documented
   roles, with deterministic checkers and a `feature` workflow pilot.
+- Clarified `schema-modeler` routing for retention and deletion design.
 
 - The npm CLI's `status` command lists installed skills by selected scope,
   including skills from other sources and bundled-version comparisons.
