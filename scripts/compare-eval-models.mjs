@@ -26,6 +26,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { staleRecordings, loadCases } from './agent-evals.mjs';
 import { installTools, missingTools } from './install-tools.mjs';
+import { tally } from './eval-failures.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_MODEL = 'gpt-oss:120b';
@@ -487,6 +488,8 @@ async function main() {
     const casesPassed = results[model].filter(item => item.runs && item.passed === item.runs).length;
     if (runsPassed !== runsTotal) allPassed = false;
     console.log(`  ${model}: ${runsPassed}/${runsTotal} runs passed${runsErrored ? ` (${runsErrored} failed on the request, not graded on content)` : ''}; ${casesPassed}/${results[model].length} cases passed every run`);
+    const causes = tally(results[model].flatMap(item => item.failures ?? []));
+    if (causes.length) console.log(`    ${dim('distinct failures by cause:')} ${causes.map(([label, count]) => `${label} ${count}`).join(', ')}`);
   }
   if (models.length > 1) console.log(`\n${comparisonLines(results).map(line => `  ${line}`).join('\n')}`);
   console.log(`\nResults saved to ${outRoot}/results.json`);

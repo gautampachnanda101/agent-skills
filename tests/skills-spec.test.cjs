@@ -79,6 +79,16 @@ for (const dir of skillDirs) {
 // estimated at four characters each.
 const LINE_LIMIT = 500;
 const TOKEN_LIMIT = 5000;
+const HEADROOM_WARNING = 0.9;
+
+test('skills close to the token limit are listed, so the next edit moves detail into a guide', t => {
+  const near = skillDirs
+    .map(dir => ({ dir, tokens: Math.ceil(fs.readFileSync(path.join(skillsDir, dir, 'SKILL.md'), 'utf8').length / 4) }))
+    .filter(item => item.tokens > TOKEN_LIMIT * HEADROOM_WARNING)
+    .sort((a, b) => b.tokens - a.tokens);
+  for (const item of near) t.diagnostic(`${item.dir}/SKILL.md uses ${item.tokens} of ${TOKEN_LIMIT} tokens (${Math.round(item.tokens / TOKEN_LIMIT * 100)}%); move detail into a guide before adding to it`);
+  assert.ok(near.every(item => item.tokens <= TOKEN_LIMIT));
+});
 
 for (const dir of skillDirs) {
   test(`SKILL.md stays within the size budget, and every guide is linked: ${dir}`, () => {

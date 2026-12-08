@@ -6,7 +6,12 @@
  * is missing. Run after recording with:
  *   make skill-agent-evals AGENT=<assistant> MODEL=<model> ... RECORD=1
  *
- * Usage: node scripts/check-release-evidence.mjs [--json]
+ * A recording can also say how many of its case's runs passed (pass_rate).
+ * Recordings without one stay valid and are reported as unmeasured; those
+ * with a rate below 1 are reported as weak. --min-rate <0 to 1> turns a
+ * measured rate below the minimum into a problem.
+ *
+ * Usage: node scripts/check-release-evidence.mjs [--json] [--min-rate <0-1>]
  * Exits 1 if any eval case is missing or stale, 2 on bad usage.
  */
 import fs from 'node:fs';
@@ -24,32 +29,48 @@ export function assertCurrentEvidence(evidence) {
   return evidence.verified;
 }
 
-export function releaseEvidence(rootDir = root) {
+export function releaseEvidence(rootDir = root, { minRate = 0 } = {}) {
   const stale = staleRecordings();
   const unverified = [];
   const verified = [];
+  const weak = [];
+  const unmeasured = [];
+  const tooWeak = [];
   for (const skill of fs.readdirSync(path.join(rootDir, 'skills')).filter(name => loadCases(name)).sort()) {
     for (const evalCase of loadCases(skill).evals) {
       const file = path.join(rootDir, 'skills', skill, 'tests', 'agent-transcripts', `${evalCase.id}.json`);
       if (!fs.existsSync(file)) continue;
       const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (!stored.agent || !stored.model) unverified.push({ skill, eval: evalCase.id, why: 'recording has no agent/model metadata' });
-      else if (!stale.some(item => item.skill === skill && item.eval === evalCase.id)) verified.push({ skill, eval: evalCase.id, agent: stored.agent, model: stored.model, recorded: stored.recorded });
+      else if (!stale.some(item => item.skill === skill && item.eval === evalCase.id)) {
+        const rate = stored.pass_rate;
+        verified.push({ skill, eval: evalCase.id, agent: stored.agent, model: stored.model, recorded: stored.recorded, ...(rate ? { pass_rate: rate } : {}) });
+        if (!rate) unmeasured.push(`${skill}#${evalCase.id}`);
+        else if (rate.passed < rate.runs) {
+          weak.push({ skill, eval: evalCase.id, ...rate });
+          if (rate.passed / rate.runs < minRate) tooWeak.push({ skill, eval: evalCase.id, why: `passed ${rate.passed} of ${rate.runs} runs, below the minimum ${minRate}` });
+        }
+      }
     }
   }
-  return { verified, problems: [...stale, ...unverified] };
+  return { verified, weak, unmeasured, problems: [...stale, ...unverified, ...tooWeak] };
 }
 
 function main() {
   const args = process.argv.slice(2);
-  if (args.some(arg => arg !== '--json')) {
-    console.error('Usage: node scripts/check-release-evidence.mjs [--json]');
+  const at = args.indexOf('--min-rate');
+  const minRate = at === -1 ? 0 : Number(args[at + 1]);
+  const rest = at === -1 ? args : args.filter((_, index) => index !== at && index !== at + 1);
+  if (rest.some(arg => arg !== '--json') || !(minRate >= 0 && minRate <= 1)) {
+    console.error('Usage: node scripts/check-release-evidence.mjs [--json] [--min-rate <0 to 1>]');
     process.exit(2);
   }
-  const evidence = releaseEvidence();
+  const evidence = releaseEvidence(root, { minRate });
   if (args.includes('--json')) console.log(JSON.stringify(evidence, null, 2));
   else {
     for (const problem of evidence.problems) console.log(`${problem.skill}#${problem.eval}: ${problem.why}`);
+    for (const item of evidence.weak) console.log(`weak: ${item.skill}#${item.eval} passed ${item.passed} of ${item.runs} runs`);
+    if (evidence.unmeasured.length) console.log(`${evidence.unmeasured.length} recording(s) have no pass rate yet, so their reliability is unmeasured.`);
     console.log(`Release behaviour evidence: ${evidence.verified.length} current, ${evidence.problems.length} problem(s).`);
   }
   process.exit(evidence.problems.length ? 1 : 0);

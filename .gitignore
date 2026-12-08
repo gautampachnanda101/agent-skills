@@ -9,3 +9,6 @@ gcse-revision-*/
 !skills/*/tests/fixtures/**/CLAUDE.md
 !skills/*/tests/fixtures/**/.cursor/
 !skills/*/tests/fixtures/**/.cursor/**
+
+# A local install of skills for assistants that read .agents/skills.
+.agents/
