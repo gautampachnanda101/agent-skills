@@ -7,6 +7,12 @@ and grades recorded behaviour runs; the reply and behaviour evals call a
 model, so you run them yourself. To see descriptors in a running catalog, use a
 [local Backstage](local-backstage.md), which CI does not run.
 
+The commands using `make`, `scripts/`, or `skills/` on this page run from a
+checkout of this repository. The npm and third-party installers provide
+individual skills, including their bundled checkers; they do not include the
+repository's Make targets or eval runner. See
+[Installing the skills](installation.md#install-with-npx).
+
 In this page:
 
 - [Check descriptors and TechDocs](#check-descriptors-and-techdocs)
@@ -19,7 +25,16 @@ In this page:
 
 The two checkers also work from any installed skill copy, in `scripts/` beside
 the `SKILL.md`. They have no dependencies and need Node.js 20 or later. CI runs
-them on Node.js 24. Check this repository's own catalogs and fixtures:
+them on Node.js 24. For example, from a target repository where the skill is
+installed in `.agents/skills/`, check its root descriptor:
+
+```sh
+node .agents/skills/backstage-catalog-builder/scripts/check-descriptors.mjs catalog-info.yaml
+node .agents/skills/backstage-catalog-builder/scripts/check-techdocs.mjs catalog-info.yaml
+```
+
+Replace `.agents/skills/` with your chosen installation directory if needed.
+To check this repository's own catalogs and fixtures, from its checkout:
 
 ```sh
 make skill-smoke
@@ -267,6 +282,56 @@ node scripts/agent-evals.mjs --agent openai --model gpt-oss:120b \
 
 Set `OPENAI_API_KEY` in your environment through your credential tooling;
 never put the value in a command, file, or workflow.
+
+To compare models before a release without recording anything, run the
+wizard:
+
+```sh
+scripts/compare-eval-models.sh
+```
+
+It reads the key from `vaultx` (the reference `vault:ollama/key`, or
+`OLLAMA_VAULT_REF`) when `OPENAI_API_KEY` is unset, so `vaultx` asks for your
+authenticator code in the terminal. The wizard then lists the models your
+account can use and asks which to compare, how many runs per case, and which
+cases (by default the stale or missing recordings). It shows the number of
+model runs before it starts, because they use your quota. Each question also
+has a flag, so it can run without prompts; `--help` lists them.
+
+To troubleshoot, run only the cases that failed last time. Choose that option
+in the wizard, or pass a saved result: `--failed-from latest` selects the cases
+that did not pass every run for the models you chose, and also accepts a
+`results.json` file or its directory. `--parallel <n>` runs several cases at
+once; it does not change the number of model runs, but Ollama may reject
+requests above your plan's limits, so the default is 1.
+
+Some cases run real tools. The infrastructure cases run `terraform`, and one
+also runs `tflint`; the runner does not rely on what your machine or a CI
+runner happens to have. `scripts/tools.json` pins each tool's version and
+SHA-256 checksum, and `node scripts/install-tools.mjs` installs them into the
+git-ignored `.tools/bin`, which the runner puts first on `PATH`. The wizard
+checks which pinned tools its cases need and offers to install them; CI
+installs what stale cases need before it runs them. It needs `unzip` and runs
+on macOS and Linux.
+
+The installer refuses to download a tool that has no pinned checksum. To
+update the pins after changing a version in `scripts/tools.json`, run
+`node scripts/install-tools.mjs --pin`, review the diff, and commit it. The
+checksums come from each publisher's own checksum file; the installer does not
+verify signatures. `node scripts/install-tools.mjs --check` reports what is
+installed without changing anything.
+
+Results go to `.eval-results/compare-<time>/` (git-ignored): `results.json`
+holds one entry per case and model, and each run keeps its transcript. The
+transcripts hold model output and fixture content, so review them before
+sharing. Several runs per case show how consistent a model is.
+
+With one model, the wizard can also record: each passing run is saved to the
+case's `tests/agent-transcripts/` as release evidence for that model (the last
+passing run is kept), and the wizard lists the cases that still have no
+current recording. The recordings stay uncommitted so you can review them with
+`git status`, then commit what you want to keep. Changing a skill's text makes
+its recordings stale again; changing only its evals does not.
 
 For package releases on `main`, `Verify` refreshes stale or missing cases
 with Ollama Cloud's `gpt-oss:120b` at `https://ollama.com/v1`, using the

@@ -47,6 +47,12 @@ jobs:
             }
           '
 
+      - name: Install the pinned tools the selected case runs
+        env:
+          SKILL: ${{ inputs.skill }}
+          EVAL: ${{ inputs.eval }}
+        run: node scripts/install-tools.mjs --for "$SKILL#$EVAL"
+
       - name: Run the selected case
         id: eval
         env:

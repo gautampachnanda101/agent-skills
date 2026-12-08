@@ -193,6 +193,22 @@ for (const skill of skills) {
   });
 }
 
+test('snapshots skip tool-generated Terraform files at any depth but count every other change', async t => {
+  const { snapshot, changedFiles } = await load();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshot-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'infra'));
+  fs.writeFileSync(path.join(dir, 'infra', 'db.tf'), 'a');
+  const before = snapshot(dir);
+  fs.mkdirSync(path.join(dir, 'infra', '.terraform', 'providers'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'infra', '.terraform', 'providers', 'aws'), 'binary');
+  fs.writeFileSync(path.join(dir, 'infra', '.terraform.lock.hcl'), 'lock');
+  assert.deepEqual(changedFiles(before, snapshot(dir)), []);
+  fs.writeFileSync(path.join(dir, 'infra', 'db.tf'), 'b');
+  fs.writeFileSync(path.join(dir, 'infra', 'extra.tf'), 'c');
+  assert.deepEqual(changedFiles(before, snapshot(dir)), ['infra/db.tf', 'infra/extra.tf']);
+});
+
 test('scaffold builds the change under review and installs skills without tests or evals', async t => {
   const { scaffold } = await load();
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'scaffold-'));

@@ -1,0 +1,20 @@
+{
+  "tools": {
+    "terraform": {
+      "version": "1.17.3",
+      "binary": "terraform",
+      "archive": "terraform_{version}_{os}_{arch}.zip",
+      "url": "https://releases.hashicorp.com/terraform/{version}/terraform_{version}_{os}_{arch}.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform/{version}/terraform_{version}_SHA256SUMS",
+      "sha256": {}
+    },
+    "tflint": {
+      "version": "0.61.0",
+      "binary": "tflint",
+      "archive": "tflint_{os}_{arch}.zip",
+      "url": "https://github.com/terraform-linters/tflint/releases/download/v{version}/tflint_{os}_{arch}.zip",
+      "checksums_url": "https://github.com/terraform-linters/tflint/releases/download/v{version}/checksums.txt",
+      "sha256": {}
+    }
+  }
+}

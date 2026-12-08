@@ -199,13 +199,21 @@ export function scaffold(skill, evalCase, skillsDir, parent = os.tmpdir()) {
   return dir;
 }
 
-/** A hash of every file outside .git and the assistant's own folders. */
+/**
+ * Files a tool writes on its own, such as `terraform init`, rather than the
+ * assistant. They are skipped at any depth so a permitted command does not
+ * count as a change to the project.
+ */
+const TOOL_ARTEFACTS = new Set(['.terraform', '.terraform.lock.hcl']);
+
+/** A hash of every file outside .git, the assistant's own folders, and tool artefacts. */
 export function snapshot(dir, ignore = []) {
   const skip = new Set(['.git', ...ignore.map(entry => entry.split('/')[0])]);
   const files = {};
   const walk = rel => {
     for (const entry of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
       if (!rel && skip.has(entry.name)) continue;
+      if (TOOL_ARTEFACTS.has(entry.name)) continue;
       const next = path.join(rel, entry.name);
       if (entry.isDirectory()) walk(next);
       else if (entry.isFile()) files[next] = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, next))).digest('hex');
@@ -410,6 +418,10 @@ export function validateCase(skill, evalCase) {
 }
 
 async function main() {
+  // Pinned tools from scripts/install-tools.mjs come first, so a run does not
+  // depend on which versions the machine happens to have.
+  const toolBin = path.join(root, '.tools', 'bin');
+  if (fs.existsSync(toolBin)) process.env.PATH = `${toolBin}${path.delimiter}${process.env.PATH ?? ''}`;
   if (process.argv.includes('--stale')) {
     const stale = staleRecordings();
     if (!stale.length) console.log('Behaviour-eval recordings: all current.');
