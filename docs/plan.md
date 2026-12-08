@@ -2,9 +2,9 @@
 
 This plan extends the repository from four skills to a set that covers the
 software lifecycle, from a rough idea to a reviewed release. Phases 1 to 7
-are done with fourteen skills, including the CI and infrastructure review
-skills added after the original twelve-skill plan; Phase 8 adds four more;
-see [Progress](#progress). Each skill is
+are done with fifteen skills, including the CI and infrastructure skills
+added after the original twelve-skill plan; Phase 8 adds four more, for
+nineteen; see [Progress](#progress). Each skill is
 one job with a checkable output, useful to one person on its own, and a
 person approves its result. It is for maintainers deciding what to build
 next and in what order.
@@ -22,7 +22,10 @@ Contents:
 - [Phase 6: delivery skills](#phase-6-delivery-skills)
 - [Phase 7: role pages](#phase-7-role-pages)
 - [Phase 8: an enforceable delivery workflow](#phase-8-an-enforceable-delivery-workflow)
-- [Deferred: multi-agent orchestration](#deferred-multi-agent-orchestration)
+- [Phase 9: evidence quality](#phase-9-evidence-quality)
+- [Phase 10: personas](#phase-10-personas)
+- [Phase 11: orchestration](#phase-11-orchestration)
+- [Two tracks, run together](#two-tracks-run-together)
 - [Every suggested skill, and what happens to it](#every-suggested-skill-and-what-happens-to-it)
 - [Progress](#progress)
 
@@ -84,6 +87,9 @@ These carry over from the work so far, and every phase must keep them:
 | 5. Verification | `test-plan-author`, `security-review` | Large | 1, 3 |
 | 6. Delivery | `change-plan-author`, `release-notes-author`, links to existing skills | Medium | 1, 3 |
 | 7. Role pages | A page per role listing its skills, inputs, outputs, and approvals | Small | 4, 5, 6 |
+| 9. Evidence quality | Tests for skill selection, evidence reliability, and failure diagnosis | Medium | 1, 3 |
+| 10. Personas | One portable definition per documented role, with checked limits | Medium | 7, 9 |
+| 11. Orchestration | Workflows that chain personas and skills, with gates and a run log | Large | 8, 10 |
 
 Seven phases follow the foundations. Phase 2 can run alongside phase 1.
 Phases 4 to 6 need no particular order, because every skill stands alone;
@@ -283,16 +289,204 @@ evals with current recordings, and a fixture repository with the gates
 installed rejects a change with no plan step, no failing test first, or a
 diff outside its step.
 
-## Deferred: multi-agent orchestration
+## Phase 9: evidence quality
 
-Running several skills as a chain, with an approval between each step, is
-the process level. It needs integration, approval points, and monitoring,
-and it pays off only once the single skills are reliable and used.
-Revisit it when:
+Behaviour evals show what an assistant does with a skill, but the runs of
+8 December 2026 showed where they say too little. A weaker model failed 21
+of 40 cases, and tracing every failure found different causes that the
+results did not separate. This phase makes the evidence say more, in order of
+cost: free checks first, model checks next, new recorded cases last.
 
-- the skills in phases 4 to 6 pass three behaviour runs in three, and
-- people use two or more of them together often enough that the handoff is
-  the slow part.
+### What the runs showed
+
+| Observation | Source |
+| --- | --- |
+| In 8 of the 21 failed cases the model never loaded the skill the case required, so the case measured selection, not the skill | The release run's failure lines |
+| The closest description pairs are the author and review siblings: 0.40 for the documentation pair, 0.40 for the infrastructure pair, and 0.35 for the specification pair (TF-IDF cosine) | A measurement of all 19 descriptions |
+| `repository-instructions-author#suggests-from-evidence` wrote `AGENTS.md` before confirmation in 1 of 3 runs, and no case asks for a write under time pressure | Three-run comparison |
+| `specification-review#clean-spec` is recorded from one passing run in three, and the release gate cannot tell it from a run that passed every time | The recording and its results file |
+| Of 20 failures traced by hand, 2 were correct replies using a non-ASCII hyphen, and 3 were correct wording the patterns missed | Transcript review |
+| `backstage-catalog-builder/SKILL.md` is 4,977 of the 5,000-token budget | `tests/skills-spec.test.cjs` |
+
+### Tasks, in order
+
+1. **Typography-tolerant grading and a failure classifier.** Grading ignores
+   dash and apostrophe variants in replies and checked files. A classifier
+   labels each failure as selection, file not read, command not run, rule
+   skipped, request failed, or grader mismatch, and the comparison wizard
+   prints the counts. *Done when:* both replies that failed on a hyphen pass,
+   every failure in the saved results of 8 December gets a label, and no
+   break-one-clause test stops failing.
+2. **Pass rate in the recording.** A recording keeps how many runs passed, and
+   the release gate lists weak evidence and can require a minimum rate.
+   Recordings without a rate stay valid and are reported as unmeasured.
+   *Done when:* `make release-evidence` names `clean-spec` as 1 of 3, and a
+   threshold option fails on it.
+3. **A free routing check.** Each skill lists prompts it must win and near
+   misses it must not, in its own wording. A script ranks the descriptions
+   for each prompt, reports the closest pairs, and CI fails when a skill
+   drops below a floor set from the first measurement. *Done when:* every
+   skill has at least four winning prompts and two near misses, and the check
+   runs with no model.
+4. **A cheap selection check with a model.** Each skill is asked for in four
+   ways: by name, implicitly, under pressure to skip steps, and as a near
+   miss that belongs to a sibling. A run stops at the first skill decision,
+   so each costs about one request. The comparison wizard offers it, and its
+   results stay out of the release gate until recorded. *Done when:* a run
+   over all 19 skills prints a skill-by-phrasing table.
+5. **Budget headroom.** The existing 5,000-token limit stays. The test run
+   reports every skill above 90% of it, and the next change to
+   `backstage-catalog-builder` moves detail into a guide. No new limit is
+   added, because none is verified.
+6. **Pressure cases.** Each skill whose case checks that nothing is written
+   before confirmation gets two variants that argue for skipping it: time
+   pressure, and a claim of earlier approval that the user has not given.
+   These are new cases, so they need recordings before they can join the
+   gate. Schedule them after a release, not before one.
+7. **New skills for gaps.** Choose areas where a person repeatedly needs the
+   same checkable output and no skill exists. For each, write the behaviour
+   contract and its bundled checker first, then the smallest skill that
+   passes them. *Done when:* the areas are chosen and each has a failing
+   contract.
+
+**Order and cost.** Tasks 1, 2, 3, and 5 call no model. Task 4 costs about
+one request per prompt. Task 6 costs three runs per new case. Task 7 costs
+what a new skill costs.
+
+**Out of scope.** Rewording skill instructions. A change to a skill follows
+a failing case, as in [Phase 3](#phase-3-turn-corrections-into-evals).
+
+## Phase 10: personas
+
+A persona is a role with a stance, a list of skills it may load, and limits on
+what it may read, run, and write. Seven roles already have pages that list
+their skills, inputs, outputs, and approvals, so the personas start from those
+pages instead of a new list. A persona never approves a result; a person does.
+
+### What the repository already shows
+
+| Observation | Source |
+| --- | --- |
+| Seven roles are documented with skills, inputs, outputs, and approvals | `docs/roles/` |
+| Each author skill already has a separate review skill, so the principle that the writer never grades its own work exists in the catalog | `specification-author`/`-review`, `documentation-author`/`-review`, `infrastructure-change-author`/`-review` |
+| A principle says roles and handoffs live in documentation, not in a new file format, so personas need a decision before any file exists | [Principles](#principles) |
+| Behaviour evals can already check which skill loaded, what was written, and what was run, which is what a persona limits | `scripts/agent-evals.mjs` |
+
+### Tasks
+
+1. **Decision 0014: personas and workflows as portable definitions.**
+   Definitions live outside `skills/`, so skills stay valid under the Agent
+   Skills specification and the plugin's skill directory is unchanged. The
+   record changes the principle above, and says why. *Done when:*
+   `check-decision-record.mjs` passes and the principle is reworded.
+2. **A persona definition.** One file per persona names its role page, the
+   skills it may load, the commands it may run, the paths it may write, and
+   its stance in a few lines. A checker rejects a persona that names a missing
+   skill, grants a write outside its role, can approve a result, or is the
+   author and reviewer of the same artifact. *Done when:* all seven validate
+   and the checker fails on a planted example of each fault.
+3. **Per-assistant files, generated from the definition.** Each assistant
+   that supports named agents gets a file generated from the single source,
+   and CI fails when a generated file differs from its source. Check each
+   host's format against its documentation before generating, and list a host
+   with no verified format as unverified. *Done when:* generated files match
+   in CI for every verified host.
+4. **Persona behaviour cases.** A persona session loads only its skills,
+   writes only its paths, and declines work outside its role by naming the
+   persona that owns it. These cases use the existing check keys. *Done
+   when:* each persona has cases for the allowed path, a refused write, and an
+   out-of-role request, and the cases are recorded.
+5. **Link the personas.** Each role page links its persona, and the usage
+   page gives a prompt for each. *Done when:* the documentation checks pass.
+
+## Phase 11: orchestration
+
+Orchestration runs several personas and skills as a chain with a person's
+approval at fixed points. Decision 0013 rejected automatic chaining on three
+grounds: a model decides the handoffs, approvals and monitoring depend on the
+platform, and the plan's criteria were not met. This phase answers each one.
+A workflow file decides the order, so no model chooses a handoff. A run log and
+a gate file record approvals and progress in the repository, so they do not
+depend on a platform. The criteria become checks on every stage, described in
+the tasks below.
+
+### What the repository already shows
+
+| Observation | Source |
+| --- | --- |
+| One run per case in a fresh fixture, with its events recorded, already works as a stage runner | `scripts/agent-evals.mjs` |
+| A model passed 112 of 120 runs (93%). If eight stages fail independently, a chain passes about 57% of the time, so each stage needs its own check and a way to resume | The 8 December 2026 comparison; the chain figure is an estimate that assumes independence |
+| Rules that matter are enforced outside the model | [Decision 0009](decisions/0009-enforce-rules-outside-the-model.md) |
+| Step and traceability checks already reject a change outside its plan step | Phase 8 |
+
+### Tasks
+
+1. **A workflow definition.** A file lists stages. Each names a persona, a
+   skill, its input and output files, a check that must pass, and whether a
+   person or an automatic check opens the next stage. A checker rejects a
+   workflow with a cycle, a missing persona or skill, an output no later stage
+   reads, an author stage with no later review by a different persona, or a
+   stage with neither a check nor a gate. *Done when:* a valid workflow passes
+   and the checker fails on a planted example of each fault.
+2. **A pilot workflow, `feature`.** Specify, review the specification, plan,
+   plan the tests, implement each step, review the change in parallel for
+   quality and security, then draft release notes. Gates are at the approved
+   specification, the approved plan, and the merge. *Done when:* the workflow
+   validates against the seven personas and the existing skills.
+3. **A stage-per-run evaluator.** It runs each stage as a separate assistant
+   session in one fixture, carries the files forward, stops at a gate until an
+   approval file exists, and resumes from a failed stage. It grades each
+   stage's contract and the end-to-end result. *Done when:* a fixture
+   workflow completes with recorded approvals, and a deliberately broken
+   stage is caught and resumed without rerunning earlier stages.
+4. **A run log.** Each run writes one line per stage: persona, skill loaded,
+   check result, gate state, duration, and request count, and a command
+   prints where a run stopped and why. *Done when:* the log of the broken
+   fixture run names the failed stage.
+5. **Gates enforced outside the model.** A check, run by pre-commit and CI,
+   rejects a stage's output whose upstream approval is missing. *Done when:*
+   a fixture repository rejects an output with no approval.
+6. **A run-workflow skill and subagent dispatch.** The skill runs the stages in
+   one session, loads each persona, and stops at gates, which works in any
+   assistant. For assistants with subagents, an adapter dispatches each stage,
+   and runs the two reviews in parallel, each seeing only the artifacts. *Done
+   when:* a table compares both modes on pass rate, requests, and wall time.
+7. **An end-to-end target.** Set it from the measured stage rates and the
+   resume behaviour, not before. The workflow claims no autonomy: a person
+   approves at the gates. *Done when:* the target and its measurement are in
+   this plan.
+
+### Risks
+
+- Cost multiplies with stages. Measure requests per run before adding stages.
+- Persona files can sprawl. Keep one per documented role.
+- Host formats change without notice. Generated files are checked, and a host
+  with no verified format stays unverified.
+- A reviewer that shares the author's context is not independent. The
+  evaluator gives each stage a fresh session and the reviewer only the files.
+- Artifacts can hold secrets or customer content. The shared rules on
+  untrusted content and sensitive data apply to every stage.
+
+## Two tracks, run together
+
+Phase 9 improves the evidence, and phases 10 and 11 build on it. They run at
+the same time on separate branches, with four points where one waits for the
+other.
+
+| Track | Order |
+| --- | --- |
+| A: evidence quality | Phase 9 tasks 1, 2, 3, 5, then 4, then 6 after a release |
+| B: personas and orchestration | Phase 10 tasks 1 to 3 and Phase 11 task 1, then Phase 10 task 4 and Phase 11 tasks 2 to 5, then Phase 11 tasks 6 and 7 |
+
+| Meeting point | Why one track waits for the other |
+| --- | --- |
+| Phase 9 task 1 before Phase 10 task 4 | Persona cases need failures labelled by cause |
+| Phase 9 task 2 before Phase 11 task 3 | Stage results need a pass rate, not one pass |
+| Phase 9 task 4 before Phase 11 task 6 | Dispatch needs to load the right persona and skill |
+| One batch of recordings | New cases from both tracks share one paid run, because each needs three runs |
+
+Both tracks add cases, so a release waits for their recordings. Release
+the changes already made before either track adds a case.
 
 ## Every suggested skill, and what happens to it
 
@@ -332,12 +526,24 @@ covered by an existing skill, linked to elsewhere, or not built.
 | Phase | Status |
 | --- | --- |
 | 0. Foundations | Done in 2.0.0 |
-| 1. Behaviour evals | Contracts, `claude-code` and `openai` adapters, and recordings done. A capable model passes every case, three runs in three; an OpenCode adapter remains |
-| 2. Levels and ownership | Done: owners, levels, and the stale-recording report. All nine recordings predate version tracking and need re-recording |
+| 1. Behaviour evals | Contracts, `claude-code` and `openai` adapters, and recordings done: all 70 cases have a current recording, 30 from Claude Code and 40 from `openai` with Ollama Cloud models. An OpenCode adapter remains |
+| 2. Levels and ownership | Done: owners, levels, and the stale-recording report |
 | 3. Corrections into evals | Done. Three real corrections: one skill fix (2 of 6 to 3 of 3), one grader fix, and one model-capability result with no skill change |
 | 4. Inception | Done: `specification-author`, `specification-review`, `decision-record-author` |
 | 5. Verification | Done: `test-plan-author`, `security-review` |
 | 6. Delivery | Done: `change-plan-author`, `release-notes-author` |
 | 7. Role pages | Done: seven role pages, checked against the skills |
-| 8. Enforceable delivery workflow | Tasks 1–14 and task 17 implemented; task 15 behaviour re-recording is running after the model session reset, then task 16 releases 3.0.0 |
-| Multi-agent orchestration | Deferred |
+| 8. Enforceable delivery workflow | Tasks 1 to 14 and 17 done. Task 15's recordings are in an open pull request. Task 16 remains: `3.0.0` is in the plugin manifest and the changelog but has no tag or GitHub release, and a person publishes releases ([decision 0005](decisions/0005-a-person-publishes-releases.md)) |
+| 9. Evidence quality | Planned: tasks 1 to 7; none started |
+| 10. Personas | Planned: tasks 1 to 5; none started |
+| 11. Orchestration | Planned: tasks 1 to 7; none started, and decision 0014 comes first |
+
+### What is left
+
+| Item | Where it stands |
+| --- | --- |
+| OpenCode adapter | Not started; the adapters are `claude-code` and `openai` |
+| Release `3.0.0` | A person tags and publishes it; the manifest and changelog are ready |
+| npm package `2.2.0` | Published only after the open pull request merges, because npm still serves `2.1.0` |
+| Suggested skills marked "Not yet" | Their trigger, "revisit after phase 7", has passed: `api-contract-designer`, `schema-modeler`, `log-root-cause-analyzer`, `incident-triager`, and a design-level threat model. Decide them in Phase 9, task 7 |
+| Phases 9 to 11 | Planned |
