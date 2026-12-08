@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import test from 'node:test';
 import { spawn, spawnSync } from 'node:child_process';
-import { buildQuestions, decision, table, tableLines, run, PHRASINGS } from '../scripts/check-selection.mjs';
+import { buildQuestions, retryQuestions, decision, table, tableLines, run, PHRASINGS } from '../scripts/check-selection.mjs';
 
 const routing = JSON.parse(fs.readFileSync(new URL('./routing-prompts.json', import.meta.url), 'utf8'));
 
@@ -21,6 +21,18 @@ test('each skill is asked by name, implicitly, under pressure, and as a near mis
     assert.match(own.find(q => q.phrasing === 'pressure').prompt, /skip the usual steps/);
   }
   assert.ok(buildQuestions(routing, 'security-review').every(question => question.skill === 'security-review'));
+});
+
+test('failed selections become a repeatable retry set', () => {
+  const saved = { results: [
+    { skill: 'change-implementer', phrasing: 'implicit', prompt: 'Implement step 3', expect: 'change-implementer', got: 'other tool' },
+    { skill: 'schema-modeler', phrasing: 'implicit', prompt: 'Retention', expect: 'schema-modeler', got: 'documentation-author' },
+    { skill: 'change-plan-author', phrasing: 'implicit', prompt: 'Passed', expect: 'change-plan-author', got: 'change-plan-author' },
+  ] };
+  const retries = retryQuestions(saved, 3);
+  assert.equal(retries.length, 6);
+  assert.deepEqual(retries.map(item => item.run), [1, 2, 3, 1, 2, 3]);
+  assert.equal(retries.every(item => item.prompt), true);
 });
 
 test('the first tool call decides, whether structured or written as text', () => {

@@ -15,7 +15,8 @@
  * gate. Nothing runs without --yes, because each prompt is a paid request.
  *
  * Usage: OPENAI_API_KEY=... node scripts/check-selection.mjs --model <id>
- *          [--base-url <url>] [--skill <name>] [--parallel <n>] [--yes]
+ *          [--base-url <url>] [--skill <name>] [--parallel <n>]
+ *          [--failed-from <selection.json> --runs <n>] [--yes]
  * Without --yes it prints how many requests it would make and stops.
  */
 import fs from 'node:fs';
@@ -73,6 +74,19 @@ export function tableLines(rows) {
   return lines;
 }
 
+/** Load one retry question for each miss in a saved selection matrix. */
+export function retryQuestions(saved, repeat = 1) {
+  const misses = (saved.results ?? []).filter(item =>
+    !item.error && item.got !== item.expect);
+  return misses.flatMap(item => Array.from({ length: repeat }, (_, index) => ({
+    skill: item.skill,
+    phrasing: item.phrasing,
+    prompt: item.prompt,
+    expect: item.expect,
+    run: index + 1,
+  })));
+}
+
 async function ask(question, { baseUrl, model, system, tools }) {
   const response = await chat(baseUrl, { model, messages: [{ role: 'system', content: system }, { role: 'user', content: question.prompt }], tools });
   return decision(response.choices?.[0]?.message);
@@ -98,21 +112,24 @@ export async function run(questions, send, parallel = 2) {
 }
 
 function parseArgs(argv) {
-  const args = { yes: false, parallel: 2 };
+  const args = { yes: false, parallel: 2, runs: 1 };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--yes') args.yes = true;
-    else if (['--model', '--base-url', '--skill', '--parallel'].includes(arg)) args[arg.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = argv[++i];
+    else if (['--model', '--base-url', '--skill', '--parallel', '--failed-from', '--runs'].includes(arg)) {
+      args[arg.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = argv[++i];
+    }
     else return null;
   }
   args.parallel = Number(args.parallel);
-  return args.model && args.parallel >= 1 ? args : null;
+  args.runs = Number(args.runs);
+  return args.model && args.parallel >= 1 && args.runs >= 1 ? args : null;
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args) {
-    console.error('Usage: OPENAI_API_KEY=... node scripts/check-selection.mjs --model <id> [--base-url <url>] [--skill <name>] [--parallel <n>] [--yes]');
+    console.error('Usage: OPENAI_API_KEY=... node scripts/check-selection.mjs --model <id> [--base-url <url>] [--skill <name>] [--parallel <n>] [--failed-from <selection.json> --runs <n>] [--yes]');
     process.exit(2);
   }
   const routing = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'routing-prompts.json'), 'utf8'));
@@ -120,7 +137,17 @@ async function main() {
     console.error(`check-selection: no routing prompts for "${args.skill}"`);
     process.exit(2);
   }
-  const questions = buildQuestions(routing, args.skill);
+  let questions;
+  if (args.failedFrom) {
+    if (!fs.existsSync(args.failedFrom)) {
+      console.error(`check-selection: result file not found: ${args.failedFrom}`);
+      process.exit(2);
+    }
+    const saved = JSON.parse(fs.readFileSync(args.failedFrom, 'utf8'));
+    questions = retryQuestions(saved, args.runs);
+  } else {
+    questions = buildQuestions(routing, args.skill);
+  }
   if (!args.yes) {
     console.log(`${questions.length} requests to ${args.model}, one per prompt. Add --yes to run them; this uses your quota.`);
     return;
