@@ -1,25 +1,42 @@
 # Local Backstage
 
 Run a local [open-source Backstage](https://backstage.io/docs/getting-started/)
-app that loads descriptors produced by the skill:
+app to inspect descriptors produced by `backstage-catalog-builder`. The
+skill and the Backstage app are separate: installing the skill does not start
+Backstage or register catalog entities.
 
-```sh
-make backstage CATALOG_FILES="/path/to/repo/catalog-info.yaml"
-```
+Install the skill with npm or the third-party skills CLI using
+[Installing the skills](installation.md#install-with-npx), then ask your
+assistant to use it. The local app below requires a separate checkout of this
+repository; it is not included in the npm installer. The published skill may
+also be older than the version described on this site.
 
 In this page:
 
+- [Start local Backstage](#start-local-backstage)
 - [Backstage options](#backstage-options)
 - [Test a cloned repository](#test-a-cloned-repository)
 - [GitHub organization discovery](#github-organization-discovery)
 - [Connect through MCP](#connect-through-mcp)
 
-The first run scaffolds the app with `@backstage/create-app` and installs
-dependencies, which takes a few minutes. If `yarn install` stops with a
-network error, run the command again; setup resumes where it stopped. Open
-the UI at `http://localhost:3000` and the catalog API at
-`http://localhost:7007/api/catalog`. Both need the token when
-`BACKSTAGE_TOKEN` is set.
+## Start local Backstage
+
+You need Git, Make, a POSIX shell, network access, and Node.js 24.15+ in the
+24.x line, 26.13+ in the 26.x line, or 27 or later. Clone this repository if
+you do not already have a checkout:
+
+```sh
+git clone https://github.com/gautampachnanda101/agent-skills
+cd agent-skills
+make backstage
+```
+
+Run `make backstage` from the checkout root. The first run scaffolds the app
+with `@backstage/create-app` and installs dependencies, which takes a few
+minutes. If `yarn install` stops with a network error, run the command again;
+setup resumes where it stopped. Open the UI at `http://localhost:3000` and
+the catalog API at `http://localhost:7007/api/catalog`. Both need the token
+when `BACKSTAGE_TOKEN` is set.
 
 ## Backstage options
 

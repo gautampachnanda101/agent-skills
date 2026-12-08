@@ -8,7 +8,7 @@ anything in Backstage.
 
 In this page:
 
-- [Quick start](#quick-start) — the one command for every supported assistant
+- [Quick start](#quick-start) — install with npm or from a checkout
 - [Install with npx](#install-with-npx)
 - [Updating installed copies](#updating-installed-copies)
 - [Installing as a Claude plugin](#installing-as-a-claude-plugin)
@@ -18,6 +18,18 @@ In this page:
 - [Assistant-specific notes](#assistant-specific-notes)
 
 ## Quick start
+
+Install from the published npm package without a checkout:
+
+```sh
+npx @gpachnanda/agent-skills@latest
+```
+
+In the wizard, choose a scope, destination, and skills. Review the proposed
+changes and confirm them to install.
+
+To install every skill into the default personal destinations from a
+checkout, run this command from the repository root:
 
 ```sh
 make install
@@ -59,6 +71,8 @@ npx @gpachnanda/agent-skills@latest update
 
 No clone, Git command, Make, or separate template download is required.
 `@latest` means the current npm release, not the repository's main branch.
+This site describes the current repository, so it can include skill features
+that have not reached the published package yet.
 For a reproducible installation, replace `latest` with an exact published
 package version. Each package bundles skill versions and templates together;
 skill versions may differ from the package version.
@@ -70,8 +84,20 @@ and symlinks. Local edits inside a confirmed replacement are overwritten.
 It does not remove renamed skills or discover installations at custom destinations
 not selected in the wizard.
 
+The `status` command was added in package version 2.2.0; older packages report
+`Unknown option: status`. Check the version that `@latest` resolves to:
+
+```sh
+npm view @gpachnanda/agent-skills version
+```
+
+From a checkout, `make status` is an alternative. It compares the checkout's
+skill versions with the personal destinations by default; add
+`DEST=/path/to/skills` to inspect one directory. It does not compare against
+the npm package.
+
 To list installed skills without changing them, choose a project, personal,
-or custom scope:
+or custom scope in a terminal:
 
 ```sh
 npx @gpachnanda/agent-skills@latest status
@@ -79,8 +105,9 @@ npx @gpachnanda/agent-skills@latest status
 
 The report includes skills from other sources and compares matching skills
 owned by this project with the versions bundled in the npm package. It
-reports symbolic links without following them. For a specific directory or
-non-interactive use, pass `status --dest /path/to/skills`. The command does
+reports symbolic links without following them. Without `--dest`, `status`
+needs a terminal; for a specific directory or automation, pass
+`status --dest /path/to/skills`. The command does
 not search custom directories unless you select or specify them. Project and
 personal scopes search the respective paths in
 [Destinations and overrides](#destinations-and-overrides).

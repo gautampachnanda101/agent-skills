@@ -67,12 +67,11 @@ npx @gpachnanda/agent-skills@latest update
 
 The wizard previews destinations and installed-to-bundled versions before
 confirmation. Pin an exact published package version instead of `latest`
-for reproducible installs. Until publication, use the checkout options below.
-Subsequent package-version increases merged into `main` publish automatically
-after all Verify checks pass.
+for reproducible installs. Eligible package versions on `main` publish after
+the required verification and release-evidence checks pass.
 
-Requires Make and a POSIX shell. Copy every skill into the personal skills
-directories of all supported assistants:
+To install from a checkout, use Make and a POSIX shell. Copy every skill into
+the default personal skills directories:
 
 ```sh
 git clone https://github.com/gautampachnanda101/agent-skills

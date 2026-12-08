@@ -18,9 +18,8 @@ cannot express, so inline HTML is allowed for this block only. -->
 
 <section class="tap-terminal" aria-label="Installation example">
   <div class="terminal-bar"><span></span><span></span><span></span><strong>shell</strong></div>
-  <pre><code><span class="terminal-prompt">$</span> git clone https://github.com/gautampachnanda101/agent-skills
-<span class="terminal-prompt">$</span> cd agent-skills &amp;&amp; make install
-<span class="terminal-success">installed</span>  skills in supported assistant directories</code></pre>
+  <pre><code><span class="terminal-prompt">$</span> npx @gpachnanda/agent-skills@latest
+<span class="terminal-success">wizard</span>  choose skills and destinations, then confirm</code></pre>
 </section>
 
 <div class="formula-grid">
@@ -73,8 +72,9 @@ operating system. Not every client has been tested; see
   runs, and writes. See [Verification](verification.md).
 - **Controls outside the model** — settings, checkers, required CI, and
   their limits are in [Make a skill's rules hard](hard-rules.md).
-- **Install once** — `make install` copies the skills into every supported
-  assistant, and the Claude plugin installs them in Claude Code.
+- **Install for your assistant** — use the npm wizard without a checkout,
+  install from a checkout, or use the Claude plugin for Claude Code. See
+  [Installing the skills](installation.md).
 
 ## Available skills
 
