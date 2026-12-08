@@ -13,6 +13,7 @@ skill's `metadata.version` field.
 - Added portable persona and workflow definitions for the seven documented
   roles, with deterministic checkers and a `feature` workflow pilot.
 - Clarified `schema-modeler` routing for retention and deletion design.
+- Clarified `api-contract-author` routing for OpenAPI and AsyncAPI schemas.
 
 - The npm CLI's `status` command lists installed skills by selected scope,
   including skills from other sources and bundled-version comparisons.
