@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and a shell or source retriever. Reading Word, Excel, PDF, and images needs extraction tools declared by the repository or an approved external source reader; OCR is optional. Network access is read-only and requires user approval when not explicitly requested.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Grounded question answering
+
+## Gotchas
+
+- The source that is relevant is not necessarily authoritative; distinguish
+  the user's approved evidence from its assumptions and conflicts.
+- A citation is not a locator for every claim: attach the exact file, line,
+  section, URL, or quotation that supports the material statement.
+- Do not answer from general knowledge when the user limits the evidence; say
+  the answer is unknown or not verifiable instead.
 
 Answer with evidence, not confidence. A source the user supplied outranks a
 general standard, and a source the user explicitly approved may join the

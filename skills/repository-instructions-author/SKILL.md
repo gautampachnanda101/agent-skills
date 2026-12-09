@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Node.js 20+ is optional for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Repository instructions author
+
+## Gotchas
+
+- Do not invent a test command or convention; detect it from manifests, scripts,
+  CI, existing instructions, and actual repository files.
+- Assistant-specific instructions must duplicate no more than necessary and must
+  point to shared repository guidance instead of fragmenting rules.
+- Never overwrite user edits or replace an existing AGENTS.md without evidence
+  for which instruction is stale or contradictory.
 
 Write the instructions an assistant needs to make correct repository-local
 decisions. Keep them short enough to remain in context and strict enough not

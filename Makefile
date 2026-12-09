@@ -33,7 +33,7 @@ SKILL_AUTHOR = gautampachnanda101
 BACKSTAGE_HOME_ENV = BACKSTAGE_HOME=$$(node "$(CURDIR)/scripts/backstage-home.cjs" resolve "$$BACKSTAGE_HOME" "$(CURDIR)"); \
 	export BACKSTAGE_HOME
 
-.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
+.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
 
 help:
 	@set -eu; \
@@ -60,6 +60,8 @@ help:
 	entry 'hooks-install' 'Enable repository pre-commit checks, preserving existing Git hooks.'; \
 	entry 'hooks-check' 'Run pre-commit checks on all tracked files.'; \
 	entry 'skill-spec' 'Validate the Agent Skills frontmatter, layout, and resource links.'; \
+	entry 'docs-examples' 'Generate and check evidence-linked public examples.'; \
+	entry 'docs-examples' 'Generate and check evidence-linked public examples.'; \
 	entry 'skill-smoke' 'Run the bundled descriptor and TechDocs checkers over fixtures and this repository.'; \
 	entry 'skill-techdocs' 'Run the bundled TechDocs/MkDocs checker over fixtures and this repository.'; \
 	entry 'skill-llm-verify' 'Run the skill evals with a local llama.cpp model and a without-skill baseline benchmark.'; \
@@ -220,6 +222,9 @@ hooks-check:
 
 skill-spec:
 	@node "$(CURDIR)/scripts/validate-agent-skills.mjs" --repository "$(CURDIR)"
+
+docs-examples:
+	@node "$(CURDIR)/scripts/generate-doc-examples.mjs" $(if $(WRITE),--write)
 
 skill-smoke: skill-techdocs
 	@node skills/backstage-catalog-builder/scripts/check-descriptors.mjs \

@@ -88,8 +88,8 @@ function option(name, fallback) {
   return value;
 }
 
-export function skillVersion(skill) {
-  const text = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
+export function skillVersion(skill, skillsRoot = path.join(root, 'skills')) {
+  const text = fs.readFileSync(path.join(skillsRoot, skill, 'SKILL.md'), 'utf8');
   return /^metadata:\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*["']?([^"'\s]+)/m.exec(text)?.[1] ?? null;
 }
 
@@ -143,22 +143,23 @@ export function staleness(recordingVersion, currentVersion, exists = true, recor
 }
 
 /** Every case whose recorded transcript is missing or older than its skill. */
-export function staleRecordings() {
+export function staleRecordings(rootDir = root) {
   const stale = [];
-  for (const skill of fs.readdirSync(path.join(root, 'skills')).filter(name => loadCases(name)).sort()) {
-    const current = skillVersion(skill);
-    for (const evalCase of loadCases(skill).evals) {
-      const file = path.join(root, 'skills', skill, 'tests', 'agent-transcripts', `${evalCase.id}.json`);
+  const skillsRoot = path.join(rootDir, 'skills');
+  for (const skill of fs.readdirSync(skillsRoot).filter(name => loadCases(name, rootDir)).sort()) {
+    const current = skillVersion(skill, skillsRoot);
+    for (const evalCase of loadCases(skill, rootDir).evals) {
+      const file = path.join(skillsRoot, skill, 'tests', 'agent-transcripts', `${evalCase.id}.json`);
       const stored = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
-      const why = staleness(stored?.skill_version, current, Boolean(stored), stored?.skill_digest, skillDigest(skill));
+      const why = staleness(stored?.skill_version, current, Boolean(stored), stored?.skill_digest, skillDigest(skill, skillsRoot));
       if (why) stale.push({ skill, eval: evalCase.id, why });
     }
   }
   return stale;
 }
 
-export function loadCases(skill) {
-  const file = path.join(root, 'skills', skill, 'evals', 'agent-evals.json');
+export function loadCases(skill, rootDir = root) {
+  const file = path.join(rootDir, 'skills', skill, 'evals', 'agent-evals.json');
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 }
 

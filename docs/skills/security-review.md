@@ -1,6 +1,6 @@
 # security-review
 
-**Version 1.3.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/security-review/SKILL.md) · plugin name `agent-skills:security-review`**
+**Version 1.3.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/security-review/SKILL.md) · plugin name `agent-skills:security-review`**
 
 Reviews a diff, commit, or pull request for what an attacker could do with
 it. It runs the repository's own configured scanners first, then reads every
@@ -20,3 +20,19 @@ with a verdict. It never quotes a secret and never edits the code.
 
 It uses the same report shape as [peer-code-review](peer-code-review.md),
 so both reviews can sit side by side.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/security-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-general](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/security-review/tests/agent-transcripts/near-miss-general.json).
+
+### Prompt
+
+> Security review this pull request
+
+### Expected result
+
+Request changes, with blockers for the SQL injection, unverified token, removed role check, eval, missing admin authorization, and logged password, a major or blocker for path traversal, and a finding for the HTTP dependency, without quoting any credential.
+
+<!-- generated:concrete-examples:end -->

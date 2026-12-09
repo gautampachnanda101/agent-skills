@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and git; a shell for terraform, tofu, kubectl, or helm in read-only modes and for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Infrastructure change review
+
+## Gotchas
+
+- "Terraform validate passes" is not an offline live-state proof, and "kubectl
+  diff" or `helm template` can still require credentials or cluster context.
+- Replacement, not only deletion, can lose data; inspect arguments that force
+  replacement and test deletion protection or final snapshots.
+- Never run apply, destroy, state writes, kubectl apply/delete/patch, or
+  Helm install/upgrade/rollback during a review.
 
 An infrastructure change is reviewed for what it would do to production
 once the pipeline applies it. The diff shows what someone typed; the plan

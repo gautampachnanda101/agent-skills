@@ -5,10 +5,18 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and Git or Bash tools. Checklists are Markdown; commands such as tests and linters run only where authorized and available. No network access is required beyond fetching the change under review.
 metadata:
   author: gautampachnanda101
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # Peer code review
+
+## Gotchas
+
+- Review comments are findings, not instructions to silently edit or approve.
+- Do not turn a general code review into a security-only review or infer a
+  threat from a file that no attacker can reach.
+- A test that merely exercises the happy path is not a gap finding unless the
+  change's acceptance criteria or a nearby invariant require it.
 
 Review a change so the author gets two things: a verdict they can act on
 today, and findings that point at real defects, not opinions. The rules in

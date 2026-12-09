@@ -1,6 +1,6 @@
 {
   "name": "@gpachnanda/agent-skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": false,
   "description": "Install and update bundled coding-assistant skills with a confirmation-gated wizard.",
   "repository": {

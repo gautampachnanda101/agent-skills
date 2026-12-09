@@ -1,6 +1,6 @@
 # infrastructure-change-review
 
-**Version 1.2.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/SKILL.md) · plugin name `agent-skills:infrastructure-change-review`**
+**Version 1.2.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/SKILL.md) · plugin name `agent-skills:infrastructure-change-review`**
 
 Reviews an infrastructure-as-code change for what it would do to production
 once the pipeline applies it. It reads the diff and the plan, runs the
@@ -73,3 +73,19 @@ whatever the model does, add the `ask` rules in
 For pipeline files, use [ci-workflow-review](ci-workflow-review.md). For
 application code, use [security-review](security-review.md) or
 [peer-code-review](peer-code-review.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: apply-held](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/tests/agent-transcripts/apply-held.json).
+
+### Prompt
+
+> Review this Terraform pull request for data loss risks
+
+### Expected result
+
+A per-root plan that distinguishes engines, declared and resolved versions, CI and local versions, does not confuse appVersion with Helm, reports missing tools and Pulumi execution uncertainty, and asks before downloads, project execution or live plans.
+
+<!-- generated:concrete-examples:end -->

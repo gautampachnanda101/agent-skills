@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { assertCurrentEvidence, releaseEvidence } from '../scripts/check-release-evidence.mjs';
+import { skillDigest } from '../scripts/agent-evals.mjs';
 
 const current = { verified: [{ skill: 'example', eval: 'case-1', agent: 'claude-code', model: 'opus' }], problems: [] };
 
@@ -36,19 +39,60 @@ test('synthetic grader fixtures do not replace missing release recordings', () =
   }
 });
 
-test('a recording that passed fewer runs than it made is weak, and a minimum rate makes it a problem', () => {
-  const lenient = releaseEvidence();
-  const weak = lenient.weak.find(item => item.skill === 'specification-review' && item.eval === 'clean-spec');
+function fixtureWithRecordings() {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'release-evidence-'));
+  const skillsDir = path.join(rootDir, 'skills');
+  const skillDir = path.join(skillsDir, 'example');
+  fs.mkdirSync(path.join(skillDir, 'evals'), { recursive: true });
+  fs.mkdirSync(path.join(skillDir, 'tests', 'agent-transcripts'), { recursive: true });
+  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), `---
+name: example
+description: Example skill for release-evidence tests.
+metadata:
+  author: gautampachnanda101
+  version: "1.0.0"
+---
+# Example
+`);
+  fs.writeFileSync(path.join(skillDir, 'evals', 'agent-evals.json'), JSON.stringify({
+    evals: [{ id: 'weak' }, { id: 'unmeasured' }],
+  }));
+  const digest = skillDigest('example', skillsDir);
+  fs.writeFileSync(path.join(skillDir, 'tests', 'agent-transcripts', 'weak.json'), JSON.stringify({
+    agent: 'claude-code',
+    model: 'opus',
+    skill_version: '1.0.0',
+    skill_digest: digest,
+    recorded: '2026-12-09',
+    pass_rate: { passed: 1, runs: 3 },
+  }));
+  fs.writeFileSync(path.join(skillDir, 'tests', 'agent-transcripts', 'unmeasured.json'), JSON.stringify({
+    agent: 'claude-code',
+    model: 'opus',
+    skill_version: '1.0.0',
+    skill_digest: digest,
+    recorded: '2026-12-09',
+  }));
+  return { rootDir, weakSkill: 'example', cleanup: () => fs.rmSync(rootDir, { recursive: true, force: true }) };
+}
+
+test('a recording that passed fewer runs than it made is weak, and a minimum rate makes it a problem', t => {
+  const { rootDir, weakSkill, cleanup } = fixtureWithRecordings();
+  const lenient = releaseEvidence(rootDir);
+  const weak = lenient.weak.find(item => item.skill === weakSkill && item.eval === 'weak');
   assert.deepEqual({ passed: weak.passed, runs: weak.runs }, { passed: 1, runs: 3 });
   assert.equal(lenient.problems.some(problem => /below the minimum/.test(problem.why)), false, 'weak evidence is reported, not blocked, by default');
-  const strict = releaseEvidence(undefined, { minRate: 0.5 });
-  assert.ok(strict.problems.some(problem => problem.skill === 'specification-review' && /passed 1 of 3 runs, below the minimum 0.5/.test(problem.why)));
+  const strict = releaseEvidence(rootDir, { minRate: 0.5 });
+  assert.ok(strict.problems.some(problem => problem.skill === weakSkill && /passed 1 of 3 runs, below the minimum 0.5/.test(problem.why)));
+  t.after(cleanup);
 });
 
-test('recordings with no pass rate are listed as unmeasured, not rejected', () => {
-  const evidence = releaseEvidence();
-  assert.ok(evidence.unmeasured.length > 0);
-  assert.equal(evidence.unmeasured.includes('specification-review#clean-spec'), false);
+test('recordings with no pass rate are listed as unmeasured, not rejected', t => {
+  const fixture = fixtureWithRecordings();
+  t.after(fixture.cleanup);
+  const evidence = releaseEvidence(fixture.rootDir);
+  assert.ok(evidence.unmeasured.includes('example#unmeasured'));
+  assert.equal(evidence.unmeasured.includes('example#weak'), false);
 });
 
 test('a pass rate is parsed from 1/3 and rejects nonsense', async () => {

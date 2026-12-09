@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools. Writes nothing; the review is the reply.
 metadata:
   author: gautampachnanda101
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # Specification review
+
+## Gotchas
+
+- An untestable requirement is not made testable by adding a vague acceptance
+  criterion; name the missing threshold or observable result.
+- Contradictions require two supported statements. Do not invent one from an
+  unrelated implementation detail.
+- Do not implement or edit the specification while reviewing it unless the
+  task separately requests that change.
 
 A specification defect is cheapest to fix before the code exists: an
 ambiguous requirement becomes two different implementations, and an

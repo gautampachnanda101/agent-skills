@@ -30,14 +30,14 @@ export function assertCurrentEvidence(evidence) {
 }
 
 export function releaseEvidence(rootDir = root, { minRate = 0 } = {}) {
-  const stale = staleRecordings();
+  const stale = staleRecordings(rootDir);
   const unverified = [];
   const verified = [];
   const weak = [];
   const unmeasured = [];
   const tooWeak = [];
-  for (const skill of fs.readdirSync(path.join(rootDir, 'skills')).filter(name => loadCases(name)).sort()) {
-    for (const evalCase of loadCases(skill).evals) {
+  for (const skill of fs.readdirSync(path.join(rootDir, 'skills')).filter(name => loadCases(name, rootDir)).sort()) {
+    for (const evalCase of loadCases(skill, rootDir).evals) {
       const file = path.join(rootDir, 'skills', skill, 'tests', 'agent-transcripts', `${evalCase.id}.json`);
       if (!fs.existsSync(file)) continue;
       const stored = JSON.parse(fs.readFileSync(file, 'utf8'));

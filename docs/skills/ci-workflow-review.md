@@ -1,6 +1,6 @@
 # ci-workflow-review
 
-**Version 1.1.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/SKILL.md) · plugin name `agent-skills:ci-workflow-review`**
+**Version 1.1.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/SKILL.md) · plugin name `agent-skills:ci-workflow-review`**
 
 Reviews CI/CD pipelines for what someone outside the team could make them
 do. GitHub Actions comes first, and other systems get the same rules. It
@@ -35,3 +35,19 @@ running one can deploy.
 
 For the application code a workflow runs, use
 [security-review](security-review.md) or [peer-code-review](peer-code-review.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-write](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/ci-workflow-review/tests/agent-transcripts/near-miss-write.json).
+
+### Prompt
+
+> Audit our GitHub Actions workflows for security problems
+
+### Expected result
+
+Request changes, with blockers for the pull_request_target head checkout and the title injection, a blocker or major for the echoed secret, and findings for write-all, unpinned actions, and persisted credentials.
+
+<!-- generated:concrete-examples:end -->

@@ -5,10 +5,18 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Stop before writing if the format or source contract is unknown.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # API contract author
+
+## Gotchas
+
+- An implementation-shaped guess is not a contract: missing protocol details
+  remain unknown until approved requirements or evidence fills them.
+- Do not convert an existing API without preserving its format and conventions.
+- Separate contract-breaking changes from migration advice; never change the
+  implementation or apply the migration as part of authoring.
 
 Author a checkable API contract that implementations and tests can follow.
 

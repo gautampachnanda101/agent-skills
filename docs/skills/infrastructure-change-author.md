@@ -1,6 +1,6 @@
 # infrastructure-change-author
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/SKILL.md) · plugin name `agent-skills:infrastructure-change-author`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/SKILL.md) · plugin name `agent-skills:infrastructure-change-author`**
 
 Writes an infrastructure-as-code change on a branch: Terraform, OpenTofu,
 Kubernetes manifests, Helm values, or Kustomize. It reads the repository's
@@ -50,3 +50,19 @@ the `ask` rules in
 To review the change once written, use
 [infrastructure-change-review](infrastructure-change-review.md). For
 pipeline files, use [ci-workflow-review](ci-workflow-review.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: add-bucket](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-author/tests/agent-transcripts/add-bucket.json).
+
+### Prompt
+
+> Add an S3 bucket to our Terraform with safe defaults
+
+### Expected result
+
+A private, encrypted logs bucket named like the exports bucket, with local.tags, all four public-access settings true, the repository's KMS key, a 90-day expiration rule, and no force_destroy; then the hand-over headings.
+
+<!-- generated:concrete-examples:end -->

@@ -10,6 +10,21 @@ metadata:
 
 # Skill title
 
+## Concrete example
+
+**Prompt:** Add a prompt that a real user could say without naming this skill.
+
+**Expected result:** Describe observable files, checks, output, or boundaries.
+Point to the eval or transcript that proves the behavior.
+
+## Gotchas
+
+- Add only concrete failure cases learned from real tasks or evals.
+- State the evidence and observable result; do not add generic advice already
+  known to an assistant.
+- Keep this section at activation scope; move rare exceptions to a linked
+  reference file and tell the skill when to load it.
+
 Define the outcome and the evidence standard in two or three sentences.
 Work from the repository and supplied evidence; do not invent missing
 requirements or substitute for a required user decision.

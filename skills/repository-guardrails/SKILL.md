@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Node.js 20+ for the bundled manifest and hook checker.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Repository guardrails
+
+## Gotchas
+
+- A proposed guardrail is not installed until the complete preview is shown and
+  the user confirms the exact scope.
+- Installing a file is not branch, remote, or CI configuration; report manual
+  steps and never claim production settings changed.
+- Existing user instructions, hooks, and permissions must be preserved or
+  delegated to rather than overwritten silently.
 
 Turn assistant safety advice into reviewable repository-local configuration.
 The skill only installs the permissions the repository can enforce locally;
