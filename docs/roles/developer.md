@@ -11,6 +11,7 @@ Build the change in steps a reviewer can follow, and review others' changes.
 | [test-plan-author](../skills/test-plan-author.md) | The acceptance criteria | A test plan, and failing tests first when asked |
 | [peer-code-review](../skills/peer-code-review.md) | A diff, commit, or pull request | A verdict and findings with file and line evidence |
 | [documentation-author](../skills/documentation-author.md) | The change and its users | Pages that pass the bundled page check |
+| [accessibility-review](../skills/accessibility-review.md) | UI and document source, a browser, or a user flow | Prioritized accessibility findings |
 
 ## What you approve
 

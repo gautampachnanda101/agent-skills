@@ -8,6 +8,7 @@ Prove the change does what was asked, independently of whoever built it.
 | --- | --- | --- |
 | [test-plan-author](../skills/test-plan-author.md) | The specification, never the implementation | Tests for every criterion, with negative and boundary cases |
 | [specification-review](../skills/specification-review.md) | A specification | Untestable requirements and criteria, before they are built |
+| [accessibility-review](../skills/accessibility-review.md) | A page, interface, component, or user flow | WCAG 2.2 AA and GOV.UK findings with runtime checks marked |
 
 ## What you approve
 

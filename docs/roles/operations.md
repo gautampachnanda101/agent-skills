@@ -13,6 +13,7 @@ Ship releases safely, and keep the catalog and docs true.
 | [backstage-catalog-builder](../skills/backstage-catalog-builder.md) | Repositories and a running catalog | Registered entities, verified after ingestion |
 | [documentation-review](../skills/documentation-review.md) | Documentation pages | Findings on accuracy, structure, and accessibility |
 | [incident-triager](../skills/incident-triager.md) | Supplied logs, alerts, and timelines | Facts, hypotheses, unknowns, and safe read-only checks |
+| [accessibility-review](../skills/accessibility-review.md) | Pages and user flows | Prioritized WCAG 2.2 AA and GOV.UK findings |
 
 ## What you approve
 

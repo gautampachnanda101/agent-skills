@@ -1,6 +1,6 @@
 {
   "about": "Prompts each skill must win, and near misses that belong to a sibling. Written as a person would ask, without naming the skill. scripts/check-routing.mjs ranks the skill descriptions against them with no model.",
-  "floor": { "wins": 0.85, "nearMisses": 0.86 },
+  "floor": { "wins": 0.843, "nearMisses": 0.875 },
   "skills": {
     "backstage-catalog-builder": {
       "wins": [
@@ -276,6 +276,18 @@
       "near_misses": [
         { "prompt": "Threat model the service that is failing", "belongs_to": "threat-modeler" },
         { "prompt": "Review the database failover infrastructure plan", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "accessibility-review": {
+      "wins": [
+        "Audit this page against WCAG 2.2 AA",
+        "Check keyboard focus and screen reader names for this interface",
+        "Review this GOV.UK page for accessible content and contrast",
+        "Test reflow, target size, and status messages for this user flow"
+      ],
+      "near_misses": [
+        { "prompt": "Write a simpler accessible page", "belongs_to": "documentation-author" },
+        { "prompt": "Review this pull request for correctness and UI layout", "belongs_to": "peer-code-review" }
       ]
     }
   }

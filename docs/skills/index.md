@@ -41,6 +41,9 @@ the Claude plugin route.
 - [grounded-question-answering](grounded-question-answering.md) — factual, cited answers from supplied files, URLs, standards, APIs, and source repositories, with conflicts and gaps.
 - [infrastructure-change-review](infrastructure-change-review.md) — reviews Terraform, Kubernetes, and Helm changes for data loss, public exposure, wide access, secrets, and unpinned dependencies, and never applies them.
 - [infrastructure-change-author](infrastructure-change-author.md) — writes Terraform, Kubernetes, and Helm changes that follow the repository's own modules and tags, with private, encrypted, least-privilege defaults; asks before any change that loses data, and never applies.
+- [accessibility-review](accessibility-review.md) — reviews pages, interfaces,
+  documents, and user flows against WCAG 2.2 AA and GOV.UK content guidance,
+  with file and line evidence and explicit untested runtime checks.
 - [api-contract-author](api-contract-author.md) — defines evidence-backed API contracts in existing formats.
 - [schema-modeler](schema-modeler.md) — models data structures, keys, relationships, migrations, and retention.
 - [threat-modeler](threat-modeler.md) — produces design-level threat models with residual risk and verification tests.
@@ -78,6 +81,7 @@ asked to review changes to it, from
 | [schema-modeler](schema-modeler.md) | Team | The data owner and migration reviewer | @gautampachnanda101 | Unverified: no model recordings |
 | [threat-modeler](threat-modeler.md) | Team | The security reviewer and the system owner | @gautampachnanda101 | Unverified: no model recordings |
 | [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | Unverified: no model recordings |
+| [accessibility-review](accessibility-review.md) | Team | The content or interface owner and whoever approves the change | @gautampachnanda101 | Unverified: no model recordings |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

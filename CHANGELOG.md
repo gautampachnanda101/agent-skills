@@ -8,6 +8,9 @@ skill's `metadata.version` field.
 
 ### Added
 
+- Added `accessibility-review` for WCAG 2.2 AA and GOV.UK content
+  accessibility checks, with prioritized findings and explicit runtime gaps.
+
 - Added `api-contract-author`, `schema-modeler`, `threat-modeler`, and
   `incident-triager`, closing the remaining standalone catalog gaps.
 - Added portable persona and workflow definitions for the seven documented
@@ -40,7 +43,7 @@ skill's `metadata.version` field.
   marketplace file (it did not need the new files), and OpenCode listed 19
   skills from `.agents/skills`. `plugin.json` passes the standard's official
   schema, but no other client of the standard was tried. The plugin and
-  marketplace descriptions now say twenty-three skills.
+  marketplace descriptions now say twenty-four skills.
 - `scripts/skill-evidence.mjs` keeps the skills index's "Verified with"
   column in step with the recordings, and a test fails when it drifts. The
   column had named Claude Code and Opus 5.5 for skills whose current
