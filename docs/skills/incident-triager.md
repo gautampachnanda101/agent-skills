@@ -7,4 +7,4 @@ inference, report conflicts and unknowns, and propose safe read-only checks.
 The skill never executes a remediation or runbook.
 
 Use from [Operations](../roles/operations.md) or [Security](../roles/security.md).
-The entry point is [`skills/incident-triager/SKILL.md`](../../skills/incident-triager/SKILL.md).
+The entry point is [`skills/incident-triager/SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/incident-triager/SKILL.md).
