@@ -7,4 +7,4 @@ The skill captures authentication, authorization, operations, inputs, outputs,
 errors, pagination, idempotency, versioning, examples, and migration implications.
 
 Use from [Architect](../roles/architect.md) or [Developer](../roles/developer.md).
-The entry point is [`skills/api-contract-author/SKILL.md`](../../skills/api-contract-author/SKILL.md).
+The entry point is [`skills/api-contract-author/SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/SKILL.md).

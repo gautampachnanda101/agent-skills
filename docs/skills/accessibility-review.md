@@ -9,4 +9,4 @@ or assistive-technology tooling are marked untested.
 
 Use from [Developer](../roles/developer.md), [QA](../roles/qa.md), or
 [Operations](../roles/operations.md). The entry point is
-[`skills/accessibility-review/SKILL.md`](../../skills/accessibility-review/SKILL.md).
+[`skills/accessibility-review/SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/accessibility-review/SKILL.md).

@@ -45,7 +45,7 @@ decision.
 
 ## The repeatable skill template
 
-Copy [`template/SKILL.md`](../../template/SKILL.md) for the repository-native
+Copy [`template/SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/template/SKILL.md) for the repository-native
 starter. Replace every placeholder, keep the YAML fields, and run
 `make skill-spec` before adding evals or tests.
 
