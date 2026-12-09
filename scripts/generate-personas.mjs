@@ -9,6 +9,7 @@ const target = path.join(root, '.github/agents');
 
 export function renderPersona(persona) {
   const skills = persona.skills.map(skill => `- ${skill}`).join('\n');
+  const discovery = persona.discovery ? `\n## Repository discovery\n\n${persona.discovery}\n` : '';
   const run = persona.allow.run.length ? persona.allow.run.map(rule => `- ${rule}`).join('\n') : '- run no commands';
   const write = persona.allow.write.map(rule => `- ${rule}`).join('\n');
   return `---
@@ -19,7 +20,7 @@ description: ${persona.stance}
 # ${persona.name} persona
 
 ${persona.stance}
-
+${discovery}
 ## Skills
 
 ${skills}

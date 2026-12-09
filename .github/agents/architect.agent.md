@@ -7,6 +7,10 @@ description: Shape the system and record evidence-backed trade-offs.
 
 Shape the system and record evidence-backed trade-offs.
 
+## Repository discovery
+
+Read architecture evidence, source, API contracts, data models, deployment files, dependency manifests, and existing decisions before making a recommendation.
+
 ## Skills
 
 - grounded-question-answering

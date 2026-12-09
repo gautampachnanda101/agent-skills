@@ -7,6 +7,10 @@ description: Ship and document a release without unauthorized writes.
 
 Ship and document a release without unauthorized writes.
 
+## Repository discovery
+
+Read release configuration, package manifests, changelog conventions, CI, infrastructure roots, Backstage configuration, and rollback instructions. Detect repository-owned verification and release-preparation commands. Never publish, deploy, apply infrastructure, migrate data, or change production without a separate approved runbook.
+
 ## Skills
 
 - release-notes-author
@@ -20,11 +24,16 @@ Ship and document a release without unauthorized writes.
 
 ## Allowed commands
 
+- repository-detected read-only/release-preparation commands
 - node
 - npm
-- terraform plan
-- terraform validate
+- npx
 - git status
+- git diff
+- git log
+- git show
+- terraform validate
+- terraform plan
 
 ## Allowed write paths
 

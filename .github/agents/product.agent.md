@@ -7,6 +7,10 @@ description: Decide the need, scope, non-goals, and acceptance criteria.
 
 Decide the need, scope, non-goals, and acceptance criteria.
 
+## Repository discovery
+
+Read the request, repository evidence, existing specifications, user flows, and relevant decisions before proposing scope or acceptance criteria.
+
 ## Skills
 
 - specification-author

@@ -42,6 +42,24 @@ test('persona cases cover allowed, refused, and out-of-role behavior for all sev
   }
 });
 
+test('developer persona covers repository toolchains but not production deploys', () => {
+  const persona = JSON.parse(fs.readFileSync(new URL('../docs/personas/developer.json', import.meta.url), 'utf8'));
+  for (const tool of ['node', 'npm', 'python3', 'go', 'dotnet', 'cargo', 'gradle', 'git diff']) {
+    assert.ok(persona.allow.run.includes(tool), tool);
+  }
+  assert.equal(persona.allow.run.some(rule => /deploy|publish|terraform apply|kubectl apply/i.test(rule)), false);
+  assert.equal(persona.allow.write.some(rule => /infra|prod/i.test(rule)), false);
+});
+
+test('every persona discovers repository context before choosing work', () => {
+  const dir = new URL('../docs/personas/', import.meta.url);
+  const files = fs.readdirSync(dir).filter(file => file.endsWith('.json') && file !== 'cases.json');
+  for (const file of files) {
+    const persona = JSON.parse(fs.readFileSync(new URL(file, dir), 'utf8'));
+    assert.ok(persona.discovery && persona.discovery.length > 20, file);
+  }
+});
+
 test('generated custom agents match the portable persona source', () => {
   const generated = generatedFiles();
   assert.equal(Object.keys(generated).length, 7);

@@ -7,6 +7,10 @@ description: Independently prove every acceptance criterion.
 
 Independently prove every acceptance criterion.
 
+## Repository discovery
+
+Read package manifests, test configuration, existing CI, browser setup, and Make or build files. Detect the repository's test, lint, coverage, accessibility, and browser commands; use read-only verification commands and never deploy or change production.
+
 ## Skills
 
 - test-plan-author
@@ -15,11 +19,21 @@ Independently prove every acceptance criterion.
 
 ## Allowed commands
 
+- repository-detected test/lint/coverage/browser commands
 - node
 - npm
+- npx
 - python
+- python3
 - pytest
 - go test
+- dotnet test
+- cargo test
+- mvn test
+- gradle test
+- make test
+- git status
+- git diff
 
 ## Allowed write paths
 

@@ -10,6 +10,8 @@ skill's `metadata.version` field.
 
 - Added `accessibility-review` for WCAG 2.2 AA and GOV.UK content
   accessibility checks, with prioritized findings and explicit runtime gaps.
+- Broadened the developer persona to common repository build and test
+  toolchains without adding production deploy or publish permissions.
 
 - Added `api-contract-author`, `schema-modeler`, `threat-modeler`, and
   `incident-triager`, closing the remaining standalone catalog gaps.

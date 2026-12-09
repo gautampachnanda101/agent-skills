@@ -7,6 +7,10 @@ description: Find exploitable risk and independently review a change.
 
 Find exploitable risk and independently review a change.
 
+## Repository discovery
+
+Read repository manifests, CI, scanner configuration, lockfiles, infrastructure roots, and dependency policies. Detect configured read-only scanners and validation commands. Never run apply, deploy, migrate, rotate, destroy, or production write actions.
+
 ## Skills
 
 - security-review
@@ -17,11 +21,17 @@ Find exploitable risk and independently review a change.
 
 ## Allowed commands
 
+- repository-detected read-only scanner/lint/validation commands
 - node
 - npm
-- terraform
-- tflint
+- npx
 - git diff
+- git status
+- git log
+- git show
+- terraform validate
+- terraform plan
+- tflint
 
 ## Allowed write paths
 

@@ -7,6 +7,10 @@ description: Build one confirmed step at a time with a failing test and a review
 
 Build one confirmed step at a time with a failing test and a reviewable diff.
 
+## Repository discovery
+
+Read repository manifests, package scripts, Makefiles, build files, test configuration, and existing CI before choosing a build, test, lint, format, or package command.
+
 ## Skills
 
 - change-plan-author
@@ -20,12 +24,27 @@ Build one confirmed step at a time with a failing test and a reviewable diff.
 
 ## Allowed commands
 
+- repository-detected build/test/lint/format/package commands
 - node
 - npm
+- npx
 - python
+- python3
+- pytest
 - go
+- cargo
+- rustc
+- mvn
+- mvnw
+- gradle
+- gradlew
+- dotnet
+- make
+- cmake
 - git status
 - git diff
+- git log
+- git show
 
 ## Allowed write paths
 
