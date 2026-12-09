@@ -142,6 +142,13 @@ test('every skill a description points to exists', () => {
   }
 });
 
+test('every skill has a concrete Gotchas section', () => {
+  for (const dir of skillDirs) {
+    const text = fs.readFileSync(path.join(skillsDir, dir, 'SKILL.md'), 'utf8');
+    assert.match(text, /^## Gotchas\r?\n/m, `${dir}/SKILL.md must include a Gotchas section`);
+  }
+});
+
 test('documentation uses canonical Agent Skills URLs', () => {
   const files = [
     path.join(root, 'README.md'),

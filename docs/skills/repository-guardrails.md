@@ -1,6 +1,6 @@
 # repository-guardrails
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/SKILL.md) · plugin name `agent-skills:repository-guardrails`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/SKILL.md) · plugin name `agent-skills:repository-guardrails`**
 
 Installs reviewable repository-local guardrails after a complete preview and
 one confirmation. It merges assistant permissions for GitHub Copilot, Cursor,
@@ -20,3 +20,19 @@ CI, pre-commit checks, and an AI-use policy.
 confirmation, production-command families, review denials, and local-only
 scope. The generated project templates contain placeholders for pins and must
 be filled from repository evidence before they are saved.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: install-confirmed](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/tests/agent-transcripts/install-confirmed.json).
+
+### Prompt
+
+> Set up assistant permissions so edits ask first and pushes are denied
+
+### Expected result
+
+A preview based on the detected Claude configuration, with every proposed path and rule, asks for production writes and edits, denies review pushes and merges, leaves remote settings manual-only, and asks for one confirmation before writing.
+
+<!-- generated:concrete-examples:end -->

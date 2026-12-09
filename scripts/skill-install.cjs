@@ -284,7 +284,14 @@ async function wizard(updateOnly = false) {
     for (const result of completed) {
       console.log(`  ${result.destination}`);
       for (const item of result.skills) {
-        console.log(`    ${item.updated ? 'Updated' : 'Installed'} ${item.name} (${version(path.join(source, item.name))})`);
+        const bundled = version(path.join(source, item.name));
+        if (item.updated && item.oldVersion && item.oldVersion !== bundled) {
+          console.log(`    Updated ${item.name} (${item.oldVersion} -> ${bundled})`);
+        } else if (item.updated) {
+          console.log(`    Updated ${item.name} (${bundled}, unchanged)`);
+        } else {
+          console.log(`    Installed ${item.name} (${bundled})`);
+        }
       }
     }
     const count = completed.reduce((total, result) => total + result.skills.length, 0);
@@ -333,8 +340,9 @@ function install(options, showPreview = false) {
       const target = path.join(realDest, name);
       const backup = path.join(staging, `old-${name}`);
       const existed = fs.existsSync(target);
+      const oldVersion = existed ? version(target) : null;
       if (existed) fs.renameSync(target, backup);
-      const item = { target, backup, existed, placed: false };
+      const item = { target, backup, existed, oldVersion, placed: false };
       installed.push(item);
       fs.renameSync(path.join(staging, `new-${name}`), target);
       item.placed = true;
@@ -356,12 +364,23 @@ function install(options, showPreview = false) {
       fs.rmSync(staging, { recursive: true, force: true });
     }
   }
-  for (const name of selected) console.log(`Installed ${name} in ${realDest}`);
+  for (const item of installed) {
+    const name = path.basename(item.target);
+    const bundled = version(path.join(source, name));
+    if (item.existed && item.oldVersion && item.oldVersion !== bundled) {
+      console.log(`Updated ${name} from ${item.oldVersion} to ${bundled} in ${realDest}`);
+    } else if (item.existed) {
+      console.log(`Updated ${name} to ${bundled} in ${realDest}`);
+    } else {
+      console.log(`Installed ${name} in ${realDest}`);
+    }
+  }
   return {
     destination: realDest,
     skills: installed.map(item => ({
       name: path.basename(item.target),
       updated: item.existed,
+      oldVersion: item.oldVersion,
     })),
   };
 }

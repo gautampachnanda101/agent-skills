@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; Bash or Node are optional for running commands, link checks, and Markdown linters. Network access requires permission.
 metadata:
   author: gautampachnanda101
-  version: "2.4.2"
+  version: "2.4.3"
 ---
 
 # Documentation author
+
+## Gotchas
+
+- Test commands, links, imports, and code samples before presenting them as
+  working documentation.
+- Do not invent a page type, audience, API, version, or configuration value;
+  missing evidence stays explicit.
+- Accessibility is part of the page, not a separate cleanup pass: preserve
+  heading order, meaningful link text, image alternatives, and table structure.
 
 Write and rewrite documentation with the same discipline a reviewer will
 later demand: one reader need per page, the right Diátaxis form, plain

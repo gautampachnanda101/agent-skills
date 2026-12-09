@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and optional write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Threat modeler
+
+## Gotchas
+
+- A control that is not evidenced in the design or repository is a proposed
+  control, not an existing mitigation.
+- STRIDE categories do not replace business, privacy, or recovery impact;
+  report residual risk where evidence ends.
+- Do not present an assumed threat actor or trust boundary as a fact; distinguish
+  it from a modeled assumption.
 
 Assess a design before implementation. Do not replace the implementation diff review.
 

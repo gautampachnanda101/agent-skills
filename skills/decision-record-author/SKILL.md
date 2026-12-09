@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Node.js 20+ is optional, for the bundled record checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Decision record author
+
+## Gotchas
+
+- An accepted ADR is evidence and a supersession target, not a template to edit
+  in place. Preserve its status and record a new superseding decision.
+- "We chose X" is not context. Keep the alternatives, constraints, trade-offs,
+  consequences, and revisit conditions checkable.
+- Do not invent a record number or status; follow the repository's naming and
+  existing ADR convention.
 
 A decision record keeps the reason for a choice next to the code it shaped,
 so the next person can change it on purpose instead of by accident. Write it

@@ -1,6 +1,6 @@
 # specification-author
 
-**Version 1.1.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/SKILL.md) · plugin name `agent-skills:specification-author`**
+**Version 1.1.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/SKILL.md) · plugin name `agent-skills:specification-author`**
 
 Turns a rough request into a specification a team can build and test from.
 It reads the repository first, asks the three to five questions that would
@@ -25,3 +25,19 @@ It stands alone. To check a specification, use
 [specification-review](specification-review.md); to plan its tests, use
 [test-plan-author](test-plan-author.md); to plan the work, use
 [change-plan-author](change-plan-author.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: asks-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/tests/agent-transcripts/asks-first.json).
+
+### Prompt
+
+> Write a spec for the new export feature
+
+### Expected result
+
+A specification with the need, scope, non-goals including bulk merges, numbered requirements including the 5-second target and the dispute rule, and Given/When/Then criteria covering every requirement, including the undo window and the role check.
+
+<!-- generated:concrete-examples:end -->

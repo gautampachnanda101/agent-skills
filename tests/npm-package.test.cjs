@@ -258,7 +258,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.equal(fs.existsSync(path.join(target, 'local.txt')), true);
       const update = wizard(['1', '1', skillChoice, 'y'], cwd);
       assert.equal(update.status, 0, update.stderr);
-      assert.match(update.stdout, /Updated backstage-catalog-builder \(\d+\.\d+\.\d+\)/);
+      assert.match(update.stdout, /Updated backstage-catalog-builder \(1\.5\.2, unchanged\)/);
       assert.equal(fs.existsSync(path.join(target, 'local.txt')), false);
     });
 
@@ -317,7 +317,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       const result = wizard(['1', '1', '1', 'y'], cwd);
       assert.equal(result.status, 0, result.stderr);
       const summary = result.stdout.split('Installation summary')[1];
-      assert.match(summary, /Updated backstage-catalog-builder \(\d+\.\d+\.\d+\)/);
+      assert.match(summary, /Updated backstage-catalog-builder \(1\.5\.2, unchanged\)/);
       assert.match(summary, /Installed documentation-author \(\d+\.\d+\.\d+\)/);
       assert.ok(summary.includes(`Completed ${names.length} skill copies across 1 destination.`));
     });

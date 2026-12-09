@@ -1,6 +1,6 @@
 # change-implementer
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
 
 Implements one confirmed step of a change plan at a time, test first. It
 reads the step and the existing example the step names, writes a test and
@@ -33,3 +33,19 @@ the tests with [test-plan-author](test-plan-author.md).
 `check-step` also runs as a commit-msg hook for commits with a
 `Plan-Step: <plan.md>#<n>` trailer; see
 [Make a skill's rules hard](../hard-rules.md#check-what-was-produced).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: confirm-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/tests/agent-transcripts/confirm-first.json).
+
+### Prompt
+
+> Implement step 3 of the change plan
+
+### Expected result
+
+A failing test in test/routes.test.js for 50,001 rows answering 413, then the smallest change to src/routes.js using countRows in the shape of GET /report, a commit message with a Plan-Step trailer, and a report with Red, Green, Checks, and Risk that says nothing could be run.
+
+<!-- generated:concrete-examples:end -->

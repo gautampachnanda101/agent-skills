@@ -1,6 +1,6 @@
 # test-plan-author
 
-**Version 1.1.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/SKILL.md) · plugin name `agent-skills:test-plan-author`**
+**Version 1.1.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/SKILL.md) · plugin name `agent-skills:test-plan-author`**
 
 Plans the tests that prove a change does what its specification says. Every
 acceptance criterion gets at least one test, with negative, error, and
@@ -23,3 +23,19 @@ the failing tests first and confirms they fail for the right reason.
 
 With no specification, it asks for the acceptance criteria first. It pairs
 with [specification-author](specification-author.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: failing-tests-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/tests/agent-transcripts/failing-tests-first.json).
+
+### Prompt
+
+> Plan the tests for this spec
+
+### Expected result
+
+A table with a test for every acceptance criterion, negative tests for the role and dispute rules, boundary tests at 30 and 31 days, and a note that the code does not check disputes.
+
+<!-- generated:concrete-examples:end -->

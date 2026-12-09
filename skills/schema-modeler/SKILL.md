@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Schema modeler
+
+## Gotchas
+
+- A foreign key, retention rule, or migration is not valid because it looks
+  conventional; trace it to requirements or existing repository evidence.
+- Do not propose a data rewrite or destructive migration merely to satisfy a
+  normalized design.
+- Missing data ownership or retention evidence stays unknown rather than being
+  filled with a sample policy.
 
 Turn existing evidence into a reviewable schema and migration plan.
 

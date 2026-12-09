@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools and git; a shell for terraform, tofu, kubectl, or helm in read-only modes. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Infrastructure change author
+
+## Gotchas
+
+- A Terraform plan is not a completed change and never proves replacement,
+  rollback, or live-state safety.
+- Do not write a state-changing command or apply a migration just because the
+  code is ready; authoring stops before shared or production writes.
+- Check engine, provider, module, and resource conventions before filling
+  defaults; an inferred region or module source is not evidence.
 
 Write infrastructure as code so the reviewer sees a small change that does
 what was asked, and the plan holds no surprises. The change goes on a

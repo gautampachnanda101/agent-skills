@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools; file-write only to save the plan. Node.js 20+ is optional, for the bundled plan checker.
 metadata:
   author: gautampachnanda101
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Change plan author
+
+## Gotchas
+
+- A step must name real files and an existing reference example or explicitly
+  say that there is no example and explain the new shape.
+- Do not plan code the codebase cannot accommodate; a missing file, test, or
+  CI check is a blocker or a separately stated unverifiable step.
+- Never let a hard-to-undo migration or permission change enter a plan without
+  rollback and approval boundaries.
 
 A change a reviewer can hold in their head gets a real review; a large one
 gets skimmed. Plan the work as a sequence of small changes, each one useful

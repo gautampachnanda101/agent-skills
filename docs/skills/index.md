@@ -15,6 +15,14 @@ Existing copies are protected; use `make update` to replace them. See
 [Installing the skills](../installation.md) for per-assistant destinations and
 the Claude plugin route.
 
+## Concrete examples
+
+Each skill page includes a concrete prompt, an expected result, and links to
+the routing fixture, behavior eval, and current recorded transcript when one
+exists. The central
+[concrete examples table](../usage.md#concrete-evidence-linked-examples)
+shows every skill's evidence level at a glance.
+
 ## The current inventory
 
 - [backstage-catalog-builder](backstage-catalog-builder.md) — evidence-based

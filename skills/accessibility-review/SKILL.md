@@ -5,10 +5,18 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and a browser or assistive-technology tooling when runtime checks are requested.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Accessibility review
+
+## Gotchas
+
+- Automated scanners do not prove WCAG or screen-reader behavior; mark runtime
+  checks unverified when no browser or assistive-technology tooling is available.
+- A visual finding is not a contrast, zoom, or keyboard finding without the
+  corresponding evidence.
+- Never edit the interface or claim "ready" when a blocker or major remains.
 
 Review whether people can perceive, operate, understand, and use an interface
 or document. WCAG 2.2 AA is the default standard. GOV.UK content design applies

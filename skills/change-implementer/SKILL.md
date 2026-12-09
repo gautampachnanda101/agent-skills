@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read, file-write, and shell tools; runs the project's own test command and git. Node.js 20+ for the bundled step and traceability checkers.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Change implementer
+
+## Gotchas
+
+- "The test fails" is not enough: confirm it fails for the missing behavior,
+  not from an import error, typo, missing fixture, or setup failure.
+- If no test command can be detected, stop for the user to name the runner and
+  command before writing tests or code.
+- Do not widen the step because a dependency, manifest, or CI file needs a
+  change outside the step; stop and return a plan-level change.
 
 Code is where most defects enter, so it gets the same evidence as every
 other step: a test that fails first, the smallest change that makes it

@@ -5,10 +5,18 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; running tests needs the project's test command. Node.js 20+ is optional, for the bundled plan checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Test plan author
+
+## Gotchas
+
+- Every acceptance criterion needs a test mapping; a test name that repeats the
+  criterion without proving it is not coverage.
+- Do not weaken or remove a failing test to make a suite green.
+- A repository with no test command or no CI is unverified; stop and identify
+  the runner rather than selecting one by preference.
 
 Tests are only independent if they come from what was asked for. Plan them
 from the specification's acceptance criteria, not from the code: code

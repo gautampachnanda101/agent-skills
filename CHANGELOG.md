@@ -6,7 +6,17 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-09
+
 ### Added
+
+- The npm installer summary now identifies upgraded skills and reports
+  old-to-new versions, while unchanged updates are labeled explicitly.
+- Added concrete, evidence-linked public examples to every skill page and the
+  public usage guide, with routing, behavior-eval, and recorded-transcript labels.
+
+- Added concise `## Gotchas` sections to every skill, grounded in the existing
+  workflow boundaries and known failure patterns.
 
 - Added `accessibility-review` for WCAG 2.2 AA and GOV.UK content
   accessibility checks, with prioritized findings and explicit runtime gaps.

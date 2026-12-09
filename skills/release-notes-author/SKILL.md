@@ -5,10 +5,18 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and, for history, git. Node.js 20+ is optional, for the bundled notes checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # Release notes author
+
+## Gotchas
+
+- Commit subjects are leads, not proof of user impact; translate only changes
+  supported by diffs, changelogs, migrations, or the code.
+- A breaking change needs exact upgrade steps and a rollback statement or an
+  explicit statement that rollback is not supported.
+- Do not add an upcoming, unpublished, or assumed fix to release notes.
 
 Release notes are for the people about to install a version, and their
 first question is "what do I have to do?". Answer that first, then say what

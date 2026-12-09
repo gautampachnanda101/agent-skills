@@ -214,3 +214,41 @@ limit whatever that file says, add an `ask` rule; see
 - [Cursor Agent Skills](https://cursor.com/docs/skills)
 - [Windsurf Cascade Skills](https://docs.windsurf.com/windsurf/cascade/skills)
 - [Cline Skills](https://docs.cline.bot/customization/skills)
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete, evidence-linked examples
+
+The public prompt patterns below come from the repository's routing fixture.
+“Behavior eval” means a checked eval contract exists; “recording” means a
+saved assistant/model transcript also exists. A routing-only row is not a
+claim of behavior proof.
+
+| Skill | Concrete prompt | Evidence |
+| --- | --- | --- |
+| [backstage-catalog-builder](skills/backstage-catalog-builder.md) | `Onboard this repo to our Backstage portal and set up the catalog entry` | routing + behavior eval + recording |
+| [change-implementer](skills/change-implementer.md) | `Implement step 3 of the change plan` | routing + behavior eval + recording |
+| [change-plan-author](skills/change-plan-author.md) | `Split this feature into small pull requests in a sensible order` | routing + behavior eval + recording |
+| [ci-workflow-review](skills/ci-workflow-review.md) | `Audit our GitHub Actions workflows for security problems` | routing + behavior eval + recording |
+| [decision-record-author](skills/decision-record-author.md) | `Write an ADR for moving from REST to gRPC` | routing + behavior eval + recording |
+| [documentation-author](skills/documentation-author.md) | `Write a getting-started tutorial for this library` | routing + behavior eval + recording |
+| [documentation-review](skills/documentation-review.md) | `Review our docs site and tell me what is wrong with it` | routing + behavior eval + recording |
+| [grounded-question-answering](skills/grounded-question-answering.md) | `Answer from these three files only, and cite where each claim comes from` | routing + behavior eval + recording |
+| [infrastructure-change-author](skills/infrastructure-change-author.md) | `Add an S3 bucket to our Terraform with safe defaults` | routing + behavior eval + recording |
+| [infrastructure-change-review](skills/infrastructure-change-review.md) | `Review this Terraform pull request for data loss risks` | routing + behavior eval + recording |
+| [peer-code-review](skills/peer-code-review.md) | `Review my pull request` | routing + behavior eval + recording |
+| [release-notes-author](skills/release-notes-author.md) | `Draft the release notes for version 2.4` | routing + behavior eval + recording |
+| [repository-guardrails](skills/repository-guardrails.md) | `Set up assistant permissions so edits ask first and pushes are denied` | routing + behavior eval + recording |
+| [repository-instructions-author](skills/repository-instructions-author.md) | `Create an AGENTS.md for this repository` | routing + behavior eval + recording |
+| [security-review](skills/security-review.md) | `Security review this pull request` | routing + behavior eval + recording |
+| [skill-correction](skills/skill-correction.md) | `The skill skipped the confirmation step; turn that into a failing eval and fix it` | routing + behavior eval + recording |
+| [specification-author](skills/specification-author.md) | `Write a spec for the new export feature` | routing + behavior eval + recording |
+| [specification-review](skills/specification-review.md) | `Review this spec and sign off or tell me what is missing` | routing + behavior eval + recording |
+| [test-plan-author](skills/test-plan-author.md) | `Plan the tests for this spec` | routing + behavior eval + recording |
+| [api-contract-author](skills/api-contract-author.md) | `Write the OpenAPI contract for this approved endpoint` | routing + behavior eval |
+| [schema-modeler](skills/schema-modeler.md) | `Model the database schema for account merging` | routing + behavior eval |
+| [threat-modeler](skills/threat-modeler.md) | `Create a design threat model for this architecture` | routing + behavior eval |
+| [incident-triager](skills/incident-triager.md) | `Triage this incident from the supplied logs and alerts` | routing + behavior eval |
+| [accessibility-review](skills/accessibility-review.md) | `Audit this page against WCAG 2.2 AA` | routing + behavior eval |
+
+<!-- generated:concrete-examples:end -->

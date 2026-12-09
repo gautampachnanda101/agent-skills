@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools; a shell for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.1"
+  version: "1.1.2"
 ---
 
 # CI workflow review
+
+## Gotchas
+
+- `pull_request_target` plus an untrusted checkout can execute attacker-controlled
+  code with secrets; find the trust boundary before rating other findings.
+- Script injection can live in shell or JavaScript expressions, not only in a
+  literal shell command.
+- Do not claim a workflow is safe because a linter passed; pinned third-party
+  actions and least-privilege permissions still require direct review.
 
 A CI pipeline runs code with secrets and a token that can push to the
 repository, so a pipeline defect is a supply-chain defect. Review the

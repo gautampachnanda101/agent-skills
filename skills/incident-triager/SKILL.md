@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with read-only repository and log access.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Incident triager
+
+## Gotchas
+
+- Facts, hypotheses, and severity conclusions belong in separate fields;
+  correlation is not causation.
+- A missing log stream is not evidence of a healthy dependency. Mark the
+  evidence gap and the remaining uncertainty.
+- Never change production state or restart, migrate, rotate, or remediate
+  unless a person-approved runbook and explicit authorization exist.
 
 Help responders reason about an incident without taking production action.
 
