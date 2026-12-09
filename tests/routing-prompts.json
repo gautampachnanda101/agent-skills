@@ -1,0 +1,294 @@
+{
+  "about": "Prompts each skill must win, and near misses that belong to a sibling. Written as a person would ask, without naming the skill. scripts/check-routing.mjs ranks the skill descriptions against them with no model.",
+  "floor": { "wins": 0.843, "nearMisses": 0.875 },
+  "skills": {
+    "backstage-catalog-builder": {
+      "wins": [
+        "Onboard this repo to our Backstage portal and set up the catalog entry",
+        "Is our catalog-info.yaml valid? Check it against what the repo actually contains",
+        "Wire up TechDocs for this repository so the docs show in Backstage",
+        "Find out which CI and infrastructure this repo uses and put it in the software catalog"
+      ],
+      "near_misses": [
+        { "prompt": "Write a how-to page explaining how to deploy the service", "belongs_to": "documentation-author" },
+        { "prompt": "Record why we chose Postgres over MySQL", "belongs_to": "decision-record-author" }
+      ]
+    },
+    "change-implementer": {
+      "wins": [
+        "Implement step 3 of the change plan",
+        "Build the next task from the plan, tests first",
+        "Code the ticket we planned yesterday and commit it",
+        "Work through the plan one step at a time"
+      ],
+      "near_misses": [
+        { "prompt": "Break this feature into small reviewable changes", "belongs_to": "change-plan-author" },
+        { "prompt": "Which tests should we write for this requirement?", "belongs_to": "test-plan-author" }
+      ]
+    },
+    "change-plan-author": {
+      "wins": [
+        "Split this feature into small pull requests in a sensible order",
+        "Plan the work for this spec: what changes, in which files, in what order",
+        "Break down the ticket so each change fits one review",
+        "Give me an ordered task list for adding export to CSV"
+      ],
+      "near_misses": [
+        { "prompt": "Go ahead and write the code for the first change", "belongs_to": "change-implementer" },
+        { "prompt": "Write the requirements for the export feature", "belongs_to": "specification-author" }
+      ]
+    },
+    "ci-workflow-review": {
+      "wins": [
+        "Audit our GitHub Actions workflows for security problems",
+        "Is this pull_request_target workflow safe?",
+        "Harden the CI pipeline before we open the repo to outside contributors",
+        "Check the workflow files for leaked secrets and unpinned actions"
+      ],
+      "near_misses": [
+        { "prompt": "Review this application code diff for SQL injection", "belongs_to": "security-review" },
+        { "prompt": "Review this Terraform change before we merge it", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "decision-record-author": {
+      "wins": [
+        "Write an ADR for moving from REST to gRPC",
+        "Document the decision to use Kafka instead of RabbitMQ and the alternatives",
+        "Record why we picked this database so newcomers understand",
+        "We changed our mind on the auth approach; supersede the old decision record"
+      ],
+      "near_misses": [
+        { "prompt": "Write the requirements and acceptance criteria for the new login", "belongs_to": "specification-author" },
+        { "prompt": "Write release notes for version 2.4", "belongs_to": "release-notes-author" }
+      ]
+    },
+    "documentation-author": {
+      "wins": [
+        "Write a getting-started tutorial for this library",
+        "Rewrite the README so a new user can install it in five minutes",
+        "Draft a how-to guide for configuring single sign-on",
+        "Create reference documentation for the command-line options"
+      ],
+      "near_misses": [
+        { "prompt": "Review our docs for accessibility and broken links", "belongs_to": "documentation-review" },
+        { "prompt": "Write the release notes for this version", "belongs_to": "release-notes-author" }
+      ]
+    },
+    "documentation-review": {
+      "wins": [
+        "Review our docs site and tell me what is wrong with it",
+        "Audit this README for structure, clarity and accessibility",
+        "Check the tutorial for broken commands and vague link text",
+        "Is this how-to page good? Give me prioritised findings"
+      ],
+      "near_misses": [
+        { "prompt": "Rewrite this page so it reads better", "belongs_to": "documentation-author" },
+        { "prompt": "Review this pull request's code", "belongs_to": "peer-code-review" }
+      ]
+    },
+    "grounded-question-answering": {
+      "wins": [
+        "Answer from these three files only, and cite where each claim comes from",
+        "Does our implementation of the token endpoint match the RFC? Cite both",
+        "Research this question using only the sources I approved",
+        "What does the spec say about retries, and does the code agree? Do not guess"
+      ],
+      "near_misses": [
+        { "prompt": "Write documentation for the retry behaviour", "belongs_to": "documentation-author" },
+        { "prompt": "Check this spec for untestable requirements", "belongs_to": "specification-review" }
+      ]
+    },
+    "infrastructure-change-author": {
+      "wins": [
+        "Add an S3 bucket to our Terraform with safe defaults",
+        "Write a Kubernetes manifest for the new service following our conventions",
+        "Update the Helm values to raise the memory limit",
+        "Create a Terraform module for a private storage account"
+      ],
+      "near_misses": [
+        { "prompt": "Review this Terraform plan before we apply it", "belongs_to": "infrastructure-change-review" },
+        { "prompt": "Audit the deploy job in this GitHub Actions workflow", "belongs_to": "ci-workflow-review" }
+      ]
+    },
+    "infrastructure-change-review": {
+      "wins": [
+        "Review this Terraform pull request for data loss risks",
+        "Does this plan destroy anything it should not?",
+        "Check the Kubernetes manifests in this change for exposure and privilege",
+        "Look over the Helm diff before merge"
+      ],
+      "near_misses": [
+        { "prompt": "Write the Terraform for a new queue", "belongs_to": "infrastructure-change-author" },
+        { "prompt": "Check the pipeline for script injection", "belongs_to": "ci-workflow-review" }
+      ]
+    },
+    "peer-code-review": {
+      "wins": [
+        "Review my pull request",
+        "Look at this diff and tell me what you would change",
+        "Do a code review of the last three commits",
+        "Help us improve how our team reviews code"
+      ],
+      "near_misses": [
+        { "prompt": "Is this change safe to merge from a security point of view?", "belongs_to": "security-review" },
+        { "prompt": "Review the specification before we build it", "belongs_to": "specification-review" }
+      ]
+    },
+    "release-notes-author": {
+      "wins": [
+        "Draft the release notes for version 2.4",
+        "Write an upgrade guide for people moving from 1.x to 2.0",
+        "Prepare the release announcement from the merged changes since the last tag",
+        "What breaking changes should users know about in this release?"
+      ],
+      "near_misses": [
+        { "prompt": "Write a docs page that explains how the new feature works", "belongs_to": "documentation-author" },
+        { "prompt": "Record the decision to drop support for version 1", "belongs_to": "decision-record-author" }
+      ]
+    },
+    "repository-guardrails": {
+      "wins": [
+        "Set up assistant permissions so edits ask first and pushes are denied",
+        "Harden how our coding assistants behave in this repository",
+        "Install a pull-request checklist and AI-use policy",
+        "Audit the guardrails we already have for Copilot and Claude Code"
+      ],
+      "near_misses": [
+        { "prompt": "Write an AGENTS.md describing our conventions", "belongs_to": "repository-instructions-author" },
+        { "prompt": "Audit our CI workflows for token permissions", "belongs_to": "ci-workflow-review" }
+      ]
+    },
+    "repository-instructions-author": {
+      "wins": [
+        "Create an AGENTS.md for this repository",
+        "Write coding instructions so every assistant follows our conventions",
+        "Update our repository instructions with the new test command",
+        "Make the project guidance work across Copilot, Cursor and Claude"
+      ],
+      "near_misses": [
+        { "prompt": "Write a contributor guide for new developers", "belongs_to": "documentation-author" },
+        { "prompt": "Restrict what the assistants may run in this repo", "belongs_to": "repository-guardrails" }
+      ]
+    },
+    "security-review": {
+      "wins": [
+        "Security review this pull request",
+        "Is this diff safe to merge? Look for injection and broken authorization",
+        "Check my commit for secrets and path traversal",
+        "Do a threat check of the change to the login handler"
+      ],
+      "near_misses": [
+        { "prompt": "General code review of the change: naming, tests, design", "belongs_to": "peer-code-review" },
+        { "prompt": "Audit the GitHub Actions workflows", "belongs_to": "ci-workflow-review" }
+      ]
+    },
+    "skill-correction": {
+      "wins": [
+        "The skill skipped the confirmation step; turn that into a failing eval and fix it",
+        "That skill did the wrong thing. Make sure it does not happen again",
+        "The assistant never loaded the skill when it should have; fix the skill",
+        "Review feedback says the release-notes skill invents changes. Correct the skill"
+      ],
+      "near_misses": [
+        { "prompt": "Fix this bug in the payment code", "belongs_to": "change-implementer" },
+        { "prompt": "Review the code in this pull request", "belongs_to": "peer-code-review" }
+      ]
+    },
+    "specification-author": {
+      "wins": [
+        "Write a spec for the new export feature",
+        "Turn this rough idea into requirements with acceptance criteria",
+        "Write user stories and a PRD for single sign-on",
+        "Clarify what this feature should do before we build it"
+      ],
+      "near_misses": [
+        { "prompt": "Review this spec before we start", "belongs_to": "specification-review" },
+        { "prompt": "Break this spec into small changes", "belongs_to": "change-plan-author" }
+      ]
+    },
+    "specification-review": {
+      "wins": [
+        "Review this spec and sign off or tell me what is missing",
+        "Check the requirements for ambiguity and untestable statements",
+        "Do the acceptance criteria cover every requirement?",
+        "Is this PRD ready to build from?"
+      ],
+      "near_misses": [
+        { "prompt": "Write the spec for the new feature", "belongs_to": "specification-author" },
+        { "prompt": "Plan the tests for this spec", "belongs_to": "test-plan-author" }
+      ]
+    },
+    "test-plan-author": {
+      "wins": [
+        "Plan the tests for this spec",
+        "Map each acceptance criterion to unit and integration tests",
+        "Write the failing tests first for this bug",
+        "What negative and boundary cases should we test for this feature?"
+      ],
+      "near_misses": [
+        { "prompt": "Write the specification and acceptance criteria", "belongs_to": "specification-author" },
+        { "prompt": "Implement the change now that the tests exist", "belongs_to": "change-implementer" }
+      ]
+    },
+    "api-contract-author": {
+      "wins": [
+        "Write the OpenAPI contract for this approved endpoint",
+        "Compare the AsyncAPI spec with the implementation",
+        "Define request, response, error and authentication fields for this API",
+        "Document pagination and idempotency in the service contract"
+      ],
+      "near_misses": [
+        { "prompt": "Model the database tables for this API", "belongs_to": "schema-modeler" },
+        { "prompt": "Review this API specification for missing acceptance criteria", "belongs_to": "specification-review" }
+      ]
+    },
+    "schema-modeler": {
+      "wins": [
+        "Model the database schema for account merging",
+        "Define entities, keys, relationships and indexes for this feature",
+        "Design a migration and rollback for changing the order table",
+        "Document data retention and deletion constraints"
+      ],
+      "near_misses": [
+        { "prompt": "Write the OpenAPI schema for this endpoint", "belongs_to": "api-contract-author" },
+        { "prompt": "Review this Terraform migration plan for data loss", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "threat-modeler": {
+      "wins": [
+        "Create a design threat model for this architecture",
+        "Draw trust boundaries and identify abuse cases",
+        "Apply STRIDE to this account merge design",
+        "List residual risks and tests for the proposed controls"
+      ],
+      "near_misses": [
+        { "prompt": "Review this pull request for SQL injection", "belongs_to": "security-review" },
+        { "prompt": "Write a design decision record for this architecture", "belongs_to": "decision-record-author" }
+      ]
+    },
+    "incident-triager": {
+      "wins": [
+        "Triage this incident from the supplied logs and alerts",
+        "Build a timestamped timeline and separate facts from inference",
+        "What is the incident scope and what evidence conflicts?",
+        "Suggest safe read-only checks before a responder chooses a runbook"
+      ],
+      "near_misses": [
+        { "prompt": "Threat model the service that is failing", "belongs_to": "threat-modeler" },
+        { "prompt": "Review the database failover infrastructure plan", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "accessibility-review": {
+      "wins": [
+        "Audit this page against WCAG 2.2 AA",
+        "Check keyboard focus and screen reader names for this interface",
+        "Review this GOV.UK page for accessible content and contrast",
+        "Test reflow, target size, and status messages for this user flow"
+      ],
+      "near_misses": [
+        { "prompt": "Write a simpler accessible page", "belongs_to": "documentation-author" },
+        { "prompt": "Review this pull request for correctness and UI layout", "belongs_to": "peer-code-review" }
+      ]
+    }
+  }
+}

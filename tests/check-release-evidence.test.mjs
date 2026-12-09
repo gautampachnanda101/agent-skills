@@ -35,3 +35,37 @@ test('synthetic grader fixtures do not replace missing release recordings', () =
     assert.throws(() => assertCurrentEvidence(evidence), /no recording/);
   }
 });
+
+test('a recording that passed fewer runs than it made is weak, and a minimum rate makes it a problem', () => {
+  const lenient = releaseEvidence();
+  const weak = lenient.weak.find(item => item.skill === 'specification-review' && item.eval === 'clean-spec');
+  assert.deepEqual({ passed: weak.passed, runs: weak.runs }, { passed: 1, runs: 3 });
+  assert.equal(lenient.problems.some(problem => /below the minimum/.test(problem.why)), false, 'weak evidence is reported, not blocked, by default');
+  const strict = releaseEvidence(undefined, { minRate: 0.5 });
+  assert.ok(strict.problems.some(problem => problem.skill === 'specification-review' && /passed 1 of 3 runs, below the minimum 0.5/.test(problem.why)));
+});
+
+test('recordings with no pass rate are listed as unmeasured, not rejected', () => {
+  const evidence = releaseEvidence();
+  assert.ok(evidence.unmeasured.length > 0);
+  assert.equal(evidence.unmeasured.includes('specification-review#clean-spec'), false);
+});
+
+test('a pass rate is parsed from 1/3 and rejects nonsense', async () => {
+  const { parseRate } = await import('../scripts/agent-evals.mjs');
+  assert.deepEqual(parseRate('1/3'), { passed: 1, runs: 3 });
+  for (const bad of ['0/3', '4/3', '1/0', 'one', '', undefined]) assert.equal(parseRate(bad), null, String(bad));
+});
+
+test('saving a pass rate keeps the recording otherwise unchanged', async () => {
+  const { saveRate } = await import('../scripts/agent-evals.mjs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rate-')), 'r.json');
+  const base = { agent: 'a', model: 'm', skill_version: '1.0.0', skill_digest: 'x', recorded: '2026-01-01', events: [], reply: 'ok', changed: [], files: {} };
+  fs.writeFileSync(file, JSON.stringify(base));
+  saveRate(file, 2, 3);
+  saveRate(file, 3, 3);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { ...base, pass_rate: { passed: 3, runs: 3 } });
+  fs.rmSync(path.dirname(file), { recursive: true });
+});

@@ -12,6 +12,7 @@ In this page:
 - [Install with npx](#install-with-npx)
 - [Updating installed copies](#updating-installed-copies)
 - [Installing as a Claude plugin](#installing-as-a-claude-plugin)
+- [Installing as a plugin in other assistants](#installing-as-a-plugin-in-other-assistants)
 - [Destinations and overrides](#destinations-and-overrides) — the full path
   table
 - [Manual copying](#manual-copying) — including a PowerShell example
@@ -47,7 +48,7 @@ One run copies every skill directory into four destinations:
 It writes nothing project-local and needs no administrator permissions.
 
 Copies match the source and are validated against the
-[Agent Skills specification](https://agentskills.io/specification.md) in the
+[Agent Skills specification](https://agentskills.io/specification) in the
 repository tests. Each assistant documents what it does with them. Discovery differs per
 product: some assistants read only project-local paths, and cloud sessions
 may ignore personal directories.
@@ -230,6 +231,34 @@ Receive published updates with
 marketplace and plugin manifests live in `.claude-plugin/` at the repository
 root and are validated in CI. If you also copy into `~/.claude/skills/` with
 `make install`, keep only one route — Claude may report a duplicate.
+
+## Installing as a plugin in other assistants
+
+Gemini CLI and Codex can install the repository through their own plugin
+systems, and OpenCode finds the skills once they are in `.agents/skills`. Two
+files at the repository root serve Gemini CLI and clients of the
+[Agent Plugins](https://github.com/agentplugins/agent-plugins-spec) standard.
+Both are generated from `.claude-plugin/plugin.json`, so the name, version,
+and description match everywhere.
+
+| Assistant | Uses | Install | What was tested |
+| --- | --- | --- | --- |
+| Gemini CLI | `gemini-extension.json` | `gemini extensions install <clone path or repository URL>` | `gemini extensions validate` passed, and an install from a local clone enabled the extension and found 19 of 19 skills. |
+| Codex | `.claude-plugin/marketplace.json` | `codex plugin marketplace add <clone path>`, then `codex plugin add agent-skills@gautampachnanda101-agent-skills` | An install from a local clone enabled the plugin and cached 19 skills. It also worked with both root files deleted, so Codex does not need them. |
+| OpenCode | none; reads `.agents/skills` | `npx @gpachnanda/agent-skills install --dest ~/.agents/skills` | With the skills in a project's `.agents/skills`, `opencode debug skill` listed 19. |
+| Other clients of the Agent Plugins standard | `plugin.json` | See the client's documentation | `plugin.json` passes the standard's official schema. No client was tried. |
+
+These checks ran from a local clone, not from the GitHub URL, and only on one
+Mac with the CLI versions current in December 2026. Gemini CLI expects the
+extension name to match its folder name. The repository is named
+`agent-skills`, the same as the plugin.
+
+Do not edit the two files by hand. After you change
+`.claude-plugin/plugin.json`, run `node scripts/plugin-manifests.mjs --write`.
+The tests fail when a file differs from what the manifest generates, when a
+manifest breaks its format's rules, or when `skills/` breaks the standard's
+layout, such as a skill folder with no `SKILL.md` or a link that leaves the
+plugin.
 
 ## Destinations and overrides
 

@@ -1,0 +1,1 @@
+Design: a support-lead calls an account merge service using an authenticated API.

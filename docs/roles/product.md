@@ -17,3 +17,6 @@ The scope, the non-goals, and the acceptance criteria, before anyone builds.
 ## Where the skills connect
 
 A specification from `specification-author` is what `specification-review`, `test-plan-author`, and `change-plan-author` read, but each also works from a written request.
+
+Portable persona: [product](../personas/product.json). Example prompt:
+`Act as the product persona: write the specification for <request> and stop for approval.`

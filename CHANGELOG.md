@@ -8,6 +8,18 @@ skill's `metadata.version` field.
 
 ### Added
 
+- Added `accessibility-review` for WCAG 2.2 AA and GOV.UK content
+  accessibility checks, with prioritized findings and explicit runtime gaps.
+- Broadened the developer persona to common repository build and test
+  toolchains without adding production deploy or publish permissions.
+
+- Added `api-contract-author`, `schema-modeler`, `threat-modeler`, and
+  `incident-triager`, closing the remaining standalone catalog gaps.
+- Added portable persona and workflow definitions for the seven documented
+  roles, with deterministic checkers and a `feature` workflow pilot.
+- Clarified `schema-modeler` routing for retention and deletion design.
+- Clarified `api-contract-author` routing for OpenAPI and AsyncAPI schemas.
+
 - The npm CLI's `status` command lists installed skills by selected scope,
   including skills from other sources and bundled-version comparisons.
 - The npm CLI formats and colors help output on supported terminals.
@@ -23,6 +35,21 @@ skill's `metadata.version` field.
   CI installs only what stale cases need. The infrastructure cases previously
   relied on tools the repository never installed, and on CI every call failed
   with `not found`.
+- `gemini-extension.json` and `plugin.json` at the repository root let Gemini
+  CLI and clients of the open Agent Plugins standard install the skills
+  through their own plugin systems. Both are generated from
+  `.claude-plugin/plugin.json` by `scripts/plugin-manifests.mjs`, and the
+  tests fail when they drift or when `skills/` breaks the standard's layout.
+  Tested with real installs from a local clone: Gemini CLI validated and
+  found 19 of 19 skills, Codex installed through the existing Claude
+  marketplace file (it did not need the new files), and OpenCode listed 19
+  skills from `.agents/skills`. `plugin.json` passes the standard's official
+  schema, but no other client of the standard was tried. The plugin and
+  marketplace descriptions now say twenty-four skills.
+- `scripts/skill-evidence.mjs` keeps the skills index's "Verified with"
+  column in step with the recordings, and a test fails when it drifts. The
+  column had named Claude Code and Opus 5.5 for skills whose current
+  recordings come from another model.
 - `scripts/compare-eval-models.sh` is a wizard that lists the models on an
   Ollama Cloud account, compares them on chosen cases, reruns only the cases
   that failed, and can record passing runs. It reads the key from `vaultx`.

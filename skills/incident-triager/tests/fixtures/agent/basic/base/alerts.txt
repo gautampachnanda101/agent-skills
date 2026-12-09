@@ -1,0 +1,2 @@
+Alert: account merge latency rose above 5 seconds.
+Conflict: two logs disagree on the first failing service.

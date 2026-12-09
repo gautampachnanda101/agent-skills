@@ -1,0 +1,9 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "incident-triager" }
+  ],
+  "reply": "Confirmed facts: latency crossed the threshold. Inference: service A may be the first failure. Conflicting logs disagree. Safe read-only checks: request counts and recent deployment metadata. Unknown: blast radius. Owner: the incident commander.",
+  "changed": [],
+  "files": {}
+}
