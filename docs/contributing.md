@@ -28,7 +28,7 @@ decision.
   so a new skill directory ships through the plugin with no manifest edit.
 - Include a lowercase, hyphen-separated `name` and a non-empty `description`.
   Describe both what the skill does and when to use it.
-- Follow the full [Agent Skills specification](https://agentskills.io/specification.md)
+- Follow the full [Agent Skills specification](https://agentskills.io/specification)
   frontmatter. Published skills need `license`, `metadata.author`, and a
   semantic `metadata.version`. Add `compatibility`, at most 500 characters,
   only for real environment requirements. The
@@ -45,10 +45,14 @@ decision.
 
 ## The repeatable skill template
 
+Copy [`template/SKILL.md`](../../template/SKILL.md) for the repository-native
+starter. Replace every placeholder, keep the YAML fields, and run
+`make skill-spec` before adding evals or tests.
+
 Every skill is self-contained: what one skill needs travels inside its
 directory, while contracts spanning skills stay at the repository root. The
 shape follows the
-[specification](https://agentskills.io/specification.md)'s optional
+[specification](https://agentskills.io/specification)'s optional
 directories, plus this repository's convention of naming the optional bits:
 
 ```text
@@ -61,7 +65,7 @@ directories, plus this repository's convention of naming the optional bits:
 ```
 
 Template rules from the
-[best-practices guide](https://agentskills.io/skill-creation/best-practices.md)
+[best-practices guide](https://agentskills.io/skill-creation/best-practices)
 and the specification:
 
 - Keep `SKILL.md` under 500 lines and 5,000 tokens, and move detail to

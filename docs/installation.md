@@ -48,7 +48,7 @@ One run copies every skill directory into four destinations:
 It writes nothing project-local and needs no administrator permissions.
 
 Copies match the source and are validated against the
-[Agent Skills specification](https://agentskills.io/specification.md) in the
+[Agent Skills specification](https://agentskills.io/specification) in the
 repository tests. Each assistant documents what it does with them. Discovery differs per
 product: some assistants read only project-local paths, and cloud sessions
 may ignore personal directories.

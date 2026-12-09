@@ -22,16 +22,10 @@ Read repository manifests, CI, scanner configuration, lockfiles, infrastructure 
 ## Allowed commands
 
 - repository-detected read-only scanner/lint/validation commands
-- node
-- npm
-- npx
 - git diff
 - git status
 - git log
 - git show
-- terraform validate
-- terraform plan
-- tflint
 
 ## Allowed write paths
 

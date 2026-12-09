@@ -20,18 +20,6 @@ Read package manifests, test configuration, existing CI, browser setup, and Make
 ## Allowed commands
 
 - repository-detected test/lint/coverage/browser commands
-- node
-- npm
-- npx
-- python
-- python3
-- pytest
-- go test
-- dotnet test
-- cargo test
-- mvn test
-- gradle test
-- make test
 - git status
 - git diff
 

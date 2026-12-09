@@ -9,7 +9,7 @@ Keep shared skills correct through evidence-based corrections.
 
 ## Repository discovery
 
-Read package manifests, test runners, pre-commit configuration, CI, skill manifests, and existing evals. Detect repository-owned verification commands and run them before proposing or writing a correction.
+Read package manifests, test runners, validation configuration, CI, skill manifests, and existing evals. Detect repository-owned verification commands and run them before proposing or writing a correction.
 
 ## Skills
 
@@ -19,11 +19,7 @@ Read package manifests, test runners, pre-commit configuration, CI, skill manife
 
 ## Allowed commands
 
-- repository-detected test/lint/eval/pre-commit commands
-- node
-- npm
-- npx
-- pre-commit
+- repository-detected test/lint/eval/validation commands
 - git diff
 - git status
 - git log

@@ -13,13 +13,16 @@
   "license": "Apache-2.0",
   "bin": {
     "agent-skills": "scripts/skill-install.cjs",
-    "agent-skills-local": "scripts/skill-install.cjs"
+    "agent-skills-local": "scripts/skill-install.cjs",
+    "agent-skills-check": "scripts/validate-agent-skills.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "files": [
     "scripts/skill-install.cjs",
+    "scripts/validate-agent-skills.mjs",
+    "template",
     "skills"
   ]
 }

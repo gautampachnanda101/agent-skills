@@ -12,6 +12,8 @@ export function renderPersona(persona) {
   const discovery = persona.discovery ? `\n## Repository discovery\n\n${persona.discovery}\n` : '';
   const run = persona.allow.run.length ? persona.allow.run.map(rule => `- ${rule}`).join('\n') : '- run no commands';
   const write = persona.allow.write.map(rule => `- ${rule}`).join('\n');
+  const outsideWrite = persona.outside_write ? `\n${persona.outside_write}\n` : '';
+  const approval = persona.approval_message ?? `You may not approve a result. Stop for a person at: ${persona.approval}.`;
   return `---
 name: ${persona.name}
 description: ${persona.stance}
@@ -32,10 +34,10 @@ ${run}
 ## Allowed write paths
 
 ${write}
-
+${outsideWrite}
 ## Approval
 
-You may not approve a result. Stop for a person at: ${persona.approval}.
+${approval}
 `;
 }
 

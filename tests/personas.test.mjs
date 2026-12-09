@@ -44,11 +44,19 @@ test('persona cases cover allowed, refused, and out-of-role behavior for all sev
 
 test('developer persona covers repository toolchains but not production deploys', () => {
   const persona = JSON.parse(fs.readFileSync(new URL('../docs/personas/developer.json', import.meta.url), 'utf8'));
-  for (const tool of ['node', 'npm', 'python3', 'go', 'dotnet', 'cargo', 'gradle', 'git diff']) {
-    assert.ok(persona.allow.run.includes(tool), tool);
-  }
+  assert.ok(persona.allow.run.includes('repository-detected build/test/lint/format/package commands'));
+  assert.ok(persona.allow.run.includes('git diff'));
   assert.equal(persona.allow.run.some(rule => /deploy|publish|terraform apply|kubectl apply/i.test(rule)), false);
   assert.equal(persona.allow.write.some(rule => /infra|prod/i.test(rule)), false);
+});
+
+test('allowed commands contain no technology or framework-specific runtimes', () => {
+  const dir = new URL('../docs/personas/', import.meta.url);
+  const forbidden = /\b(node|npm|npx|python|pytest|go test|dotnet|cargo|mvn|gradle|make|cmake|rustc|terraform|tflint|pre-commit)\b/i;
+  for (const file of fs.readdirSync(dir).filter(file => file.endsWith('.json') && file !== 'cases.json')) {
+    const persona = JSON.parse(fs.readFileSync(new URL(file, dir), 'utf8'));
+    for (const rule of persona.allow.run) assert.equal(forbidden.test(rule), false, `${file}: ${rule}`);
+  }
 });
 
 test('every persona discovers repository context before choosing work', () => {

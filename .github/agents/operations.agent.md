@@ -25,15 +25,10 @@ Read release configuration, package manifests, changelog conventions, CI, infras
 ## Allowed commands
 
 - repository-detected read-only/release-preparation commands
-- node
-- npm
-- npx
 - git status
 - git diff
 - git log
 - git show
-- terraform validate
-- terraform plan
 
 ## Allowed write paths
 

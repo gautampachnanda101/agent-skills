@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
@@ -9,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const NAME_LIMIT = 64;
 const DESCRIPTION_LIMIT = 1024;
 const COMPATIBILITY_LIMIT = 500;
-const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ALLOWED_FIELDS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 
 function simpleScalar(value) {
   const text = value.trim();
@@ -54,14 +56,29 @@ for (const dir of skillDirs) {
     const name = topLevel.name;
     assert.ok(name, 'name is required');
     assert.ok(name.length <= NAME_LIMIT, `name must be at most ${NAME_LIMIT} characters`);
-    assert.match(name, NAME_PATTERN, 'name must be lowercase alphanumerics and non-consecutive hyphens');
+    const normalizedName = name.normalize('NFKC');
+    assert.equal(normalizedName, normalizedName.toLowerCase(), 'name must be lowercase');
+    assert.ok(!normalizedName.startsWith('-') && !normalizedName.endsWith('-'), 'name must not start or end with a hyphen');
+    assert.ok(!normalizedName.includes('--'), 'name must not contain consecutive hyphens');
+    assert.match(normalizedName, /^[\p{L}\p{N}-]+$/u, 'name must contain only letters, digits, and hyphens');
     assert.equal(name, dir, 'name must match the parent directory');
+
+    for (const field of Object.keys(topLevel)) {
+      assert.ok(ALLOWED_FIELDS.has(field), `${dir}/SKILL.md uses unexpected frontmatter field ${field}`);
+    }
 
     const description = topLevel.description;
     assert.ok(description, 'description is required');
     assert.ok(description.length <= DESCRIPTION_LIMIT, 'description must be at most 1024 characters');
 
+    assert.equal(typeof topLevel.license, 'string', `${dir}/SKILL.md license must be a string`);
+    assert.ok(topLevel.license, `${dir}/SKILL.md must declare a license`);
+    assert.ok(topLevel.metadata?.author, `${dir}/SKILL.md metadata.author is required`);
+    assert.equal(topLevel.metadata.author, 'gautampachnanda101', `${dir}/SKILL.md metadata.author must identify the repository owner`);
+
     if (topLevel.compatibility !== undefined) {
+      assert.equal(typeof topLevel.compatibility, 'string', 'compatibility must be a string');
+      assert.ok(topLevel.compatibility.length > 0, 'compatibility must not be empty');
       assert.ok(topLevel.compatibility.length <= COMPATIBILITY_LIMIT, 'compatibility must be at most 500 characters');
     }
     if (topLevel.metadata !== undefined) {
@@ -123,4 +140,36 @@ test('every skill a description points to exists', () => {
       }
     }
   }
+});
+
+test('documentation uses canonical Agent Skills URLs', () => {
+  const files = [
+    path.join(root, 'README.md'),
+    path.join(root, 'docs', 'contributing.md'),
+  ];
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /agentskills\.io\/specification\.md/, `${path.relative(root, file)} uses an obsolete specification URL`);
+    assert.doesNotMatch(text, /agentskills\.io\/skill-creation\/best-practices\.md/, `${path.relative(root, file)} uses an obsolete best-practices URL`);
+  }
+});
+
+test('validator supports general skill directories and opt-in repository rules', t => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skill-validator-'));
+  t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
+  const skill = path.join(temporary, 'example-skill');
+  fs.mkdirSync(skill);
+  fs.writeFileSync(path.join(skill, 'SKILL.md'), `---
+name: example-skill
+description: Demonstrate general Agent Skills validation.
+---
+# Example
+`);
+
+  const general = spawnSync(process.execPath, [path.join(root, 'scripts', 'validate-agent-skills.mjs'), skill], { encoding: 'utf8' });
+  assert.equal(general.status, 0, general.stderr);
+
+  const repository = spawnSync(process.execPath, [path.join(root, 'scripts', 'validate-agent-skills.mjs'), '--repository', skill], { encoding: 'utf8' });
+  assert.notEqual(repository.status, 0);
+  assert.match(repository.stderr, /repository publication requires/);
 });
