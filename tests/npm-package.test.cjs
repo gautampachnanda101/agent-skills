@@ -101,7 +101,7 @@ test('packed npm CLI supports the documented install, update and validation jour
     fs.symlinkSync(foreign, path.join(statusDest, 'linked-skill'), 'dir');
     const result = cli('status', '--dest', statusDest);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /backstage-catalog-builder: 0\.0\.1 \(bundled \d+\.\d+\.\d+\)/);
+    assert.match(result.stdout, /backstage-catalog-builder: 0\.0\.1 \(bundled \d+\.\d+\.\d+, update available\)/);
     assert.match(result.stdout, /my-skill: version unavailable \(not bundled\)/);
     assert.match(result.stdout, /documentation-author: 1\.0\.0 \(bundled name, ownership not verified\)/);
     assert.match(result.stdout, /linked-skill: symbolic link \(not inspected\)/);
@@ -146,7 +146,8 @@ test('packed npm CLI supports the documented install, update and validation jour
       const result = wizard(['invalid', '1'], cwd, 'status');
       assert.equal(result.status, 0, result.stderr);
       assert.match(result.stdout, /Enter a number from 1 to 4/);
-      assert.match(result.stdout, /backstage-catalog-builder: \d+\.\d+\.\d+ \(bundled \d+\.\d+\.\d+, up to date\)/);
+      const plainOutput = result.stdout.replace(/\x1b\[[0-9;]*m/g, '');
+      assert.match(plainOutput, /backstage-catalog-builder: \d+\.\d+\.\d+ \(bundled \d+\.\d+\.\d+, up to date\)/);
       assert.match(result.stdout, /No skills directory/);
       const custom = wizard(['4', dest], cwd, 'status');
       assert.equal(custom.status, 0, custom.stderr);

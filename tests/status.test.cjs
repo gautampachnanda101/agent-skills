@@ -44,6 +44,20 @@ test('status flags version drift between an installed copy and the source', t =>
   const stale = source.replace(/version: "[\d.]+"/, 'version: "0.0.9"');
   fs.writeFileSync(path.join(dest, 'documentation-review', 'SKILL.md'), stale);
   const output = run('status', `DEST=${dest}`);
-  assert.match(output, /documentation-review\s+installed 0\.0\.9/);
+  assert.match(output, /update available.*installed 0\.0\.9/);
   assert.doesNotMatch(output, /documentation-review\s+up to date/);
+});
+
+test('status uses a clear heading and can force plain or coloured output', t => {
+  const { run, env } = setup(t);
+  const dest = path.join(env.HOME, 'formatted-status');
+  run('install', `DEST=${dest}`);
+
+  const plain = run('status', `DEST=${dest}`, 'COLOR=never');
+  assert.match(plain, /Skill status/);
+  assert.doesNotMatch(plain, /\x1b\[/);
+
+  const coloured = run('status', `DEST=${dest}`, 'COLOR=always');
+  assert.match(coloured, /\x1b\[1;36mSkill status\x1b\[0m/);
+  assert.match(coloured, /\x1b\[32mup to date\x1b\[0m/);
 });

@@ -284,6 +284,14 @@ update:
 # SKILL.md metadata.version so users can see drift before running make update.
 status:
 	@set -eu; \
+	case "$$COLOR" in auto|always|never) ;; *) echo 'COLOR must be auto, always, or never.' >&2; exit 1;; esac; \
+	cyan=''; green=''; yellow=''; red=''; reset=''; \
+	if [ -z "$${NO_COLOR:-}" ] && { [ "$$COLOR" = always ] || \
+		{ [ "$$COLOR" = auto ] && [ -t 1 ] && [ "$${TERM:-dumb}" != dumb ]; }; }; then \
+		cyan=$$(printf '\033[1;36m'); green=$$(printf '\033[32m'); \
+		yellow=$$(printf '\033[33m'); red=$$(printf '\033[31m'); reset=$$(printf '\033[0m'); \
+	fi; \
+	printf '\n%bSkill status%b\n' "$$cyan" "$$reset"; \
 	if [ -n "$$DEST" ]; then dests="$$DEST"; \
 	elif [ -n "$$GLOBAL_DESTS" ]; then dests="$$GLOBAL_DESTS"; \
 	else dests=$$(sh "$(CURDIR)/scripts/skill-destinations.sh"); fi; \
@@ -292,19 +300,19 @@ status:
 		src="$${entry%/SKILL.md}"; \
 		name="$${src#skills/}"; \
 		src_version=$$(sed -n "s/^  version: \"\([^\]*\)\"$$/\1/p" "$$src/SKILL.md" | head -n 1); \
-		printf "%s: source %s\n" "$$name" "$$src_version"; \
+		printf "%b%s: source %s%b\n" "$$cyan" "$$name" "$$src_version" "$$reset"; \
 		IFS=":"; \
 		for dest in $$dests; do \
 			[ -n "$$dest" ] || continue; \
 			dest_file="$$dest/$$name/SKILL.md"; \
 			if [ ! -f "$$dest_file" ]; then \
-				printf "  %-46s not installed\n" "$$dest/$$name"; \
+				printf "  %-46s %bnot installed%b\n" "$$dest/$$name" "$$red" "$$reset"; \
 			else \
 				inst=$$(sed -n "s/^  version: \"\([^\]*\)\"$$/\1/p" "$$dest_file" | head -n 1); \
 				if [ "$$inst" = "$$src_version" ]; then \
-					printf "  %-46s up to date\n" "$$dest/$$name"; \
+					printf "  %-46s %bup to date%b\n" "$$dest/$$name" "$$green" "$$reset"; \
 				else \
-					printf "  %-46s installed %s\n" "$$dest/$$name" "$$inst"; \
+					printf "  %-46s %bupdate available%b (installed %s)\n" "$$dest/$$name" "$$yellow" "$$reset" "$$inst"; \
 				fi; \
 			fi; \
 		done; \
