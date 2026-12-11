@@ -59,12 +59,13 @@ jobs:
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo 'Set the OLLAMA_API_KEY repository secret before releasing.' >&2; exit 1; }
           node scripts/agent-evals.mjs --agent openai --model "$MODEL" \
-            --base-url "$BASE_URL" --stale-only --record --out .eval-results/ollama
+            --base-url "$BASE_URL" --stale-only --runs 3 --record --out .eval-results/ollama
 
       - name: Validate refreshed evidence
         if: steps.release.outputs.publish == 'true'
         run: |
-          node scripts/check-release-evidence.mjs
+          node scripts/check-release-evidence.mjs --min-rate 1
+          node scripts/release-preflight.mjs --min-rate 1
           node --test tests/agent-evals.test.cjs tests/check-release-evidence.test.mjs
 
       - name: Preserve release recordings
@@ -118,7 +119,9 @@ jobs:
 
       - name: Require current behaviour recordings before publication
         if: steps.release.outputs.publish == 'true'
-        run: node scripts/check-release-evidence.mjs
+        run: |
+          node scripts/check-release-evidence.mjs --min-rate 1
+          node scripts/release-preflight.mjs --min-rate 1
 
       - name: Inspect the package without publishing
         if: steps.release.outputs.publish == 'true'

@@ -3,6 +3,7 @@ import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assertCurrentEvidence, releaseEvidence } from '../scripts/check-release-evidence.mjs';
 import { skillDigest } from '../scripts/agent-evals.mjs';
 
@@ -93,6 +94,9 @@ test('recordings with no pass rate are listed as unmeasured, not rejected', t =>
   const evidence = releaseEvidence(fixture.rootDir);
   assert.ok(evidence.unmeasured.includes('example#unmeasured'));
   assert.equal(evidence.unmeasured.includes('example#weak'), false);
+  assert.equal(evidence.problems.some(problem => /no pass-rate/.test(problem.why)), false);
+  const strict = releaseEvidence(fixture.rootDir, { minRate: 1 });
+  assert.ok(strict.problems.some(problem => problem.eval === 'unmeasured' && /no pass-rate/.test(problem.why)));
 });
 
 test('a pass rate is parsed from 1/3 and rejects nonsense', async () => {
@@ -112,4 +116,14 @@ test('saving a pass rate keeps the recording otherwise unchanged', async () => {
   saveRate(file, 3, 3);
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { ...base, pass_rate: { passed: 3, runs: 3 } });
   fs.rmSync(path.dirname(file), { recursive: true });
+});
+
+test('release preflight reports package, plugin, notes and strict evidence', async () => {
+  const { releasePreflight } = await import('../scripts/release-preflight.mjs');
+  const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const result = releasePreflight(repositoryRoot, { minRate: 1 });
+  assert.equal(typeof result.packageVersion, 'string');
+  assert.equal(typeof result.pluginVersion, 'string');
+  assert.ok(Array.isArray(result.evidence.verified));
+  assert.equal(result.evidence.problems.some(problem => /below the minimum/.test(problem.why)), false);
 });

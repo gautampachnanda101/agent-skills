@@ -107,10 +107,11 @@ enumerates skills:
    or add a task-specific check rather than assuming generic coverage.
 
 `make status` lists recordings made before their skill's text last changed.
-Run `make release-evidence` before a release; it and
-`node scripts/release.mjs --target <sha>` fail on missing/stale recordings or
-recordings without assistant/model metadata. A change to a skill's evals or version
-alone keeps its recordings current, and changing a recording needs no
+Run `make release-check` before a release. It requires every behaviour case to
+have a current assistant/model recording with a pass rate of 100%, and it also
+checks package, plugin, and release-note metadata. `node scripts/release.mjs
+--target <sha>` applies the same evidence gate. A change to a skill's evals or
+version alone keeps its recordings current, and changing a recording needs no
 version bump.
 
 `make install` copies every directory under `skills/` that contains a

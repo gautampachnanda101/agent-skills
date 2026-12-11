@@ -99,9 +99,10 @@ test('npm publishing is gated on every Verify job and cannot run on pull request
   assert.doesNotMatch(publish, /secrets\.|NODE_AUTH_TOKEN|continue-on-error|always\(\)/);
   assert.match(publish, /npm publish --provenance --ignore-scripts --access public --registry https:\/\/registry\.npmjs\.org/);
   assert.equal((publish.match(/if: steps\.release\.outputs\.publish == 'true'/g) ?? []).length, 5);
-  assert.match(publish, /if: steps\.release\.outputs\.publish == 'true'\n\s+run: node scripts\/check-release-evidence\.mjs/);
+  assert.match(publish, /if: steps\.release\.outputs\.publish == 'true'\n\s+run: \|\n\s+node scripts\/check-release-evidence\.mjs --min-rate 1/);
+  assert.match(publish, /node scripts\/release-preflight\.mjs --min-rate 1/);
   assert.ok(publish.indexOf('run: node scripts/check-release-evidence.mjs') < publish.indexOf('run: npm publish'));
-  assert.ok(publish.indexOf('uses: actions/download-artifact@') < publish.indexOf('run: node scripts/check-release-evidence.mjs'));
+  assert.ok(publish.indexOf('uses: actions/download-artifact@') < publish.indexOf('node scripts/check-release-evidence.mjs --min-rate 1'));
   assert.match(publish, /name: release-evidence-\$\{\{ github\.sha \}\}\n\s+path: skills/);
 });
 
@@ -116,8 +117,10 @@ test('Ollama Cloud evidence runs only for verified main releases with a step-sco
   assert.match(evidence, /OPENAI_API_KEY: \$\{\{ secrets\.OLLAMA_API_KEY \}\}/);
   assert.match(evidence, /MODEL: gpt-oss:120b/);
   assert.match(evidence, /BASE_URL: https:\/\/ollama\.com\/v1/);
-  assert.match(evidence, /--stale-only --record/);
-  assert.match(evidence, /node scripts\/check-release-evidence\.mjs/);
+  assert.match(evidence, /--stale-only --runs 3 --record/);
+  assert.match(evidence, /--stale-only --runs 3 --record/);
+  assert.match(evidence, /node scripts\/check-release-evidence\.mjs --min-rate 1/);
+  assert.match(evidence, /node scripts\/release-preflight\.mjs --min-rate 1/);
   assert.match(evidence, /name: release-evidence-\$\{\{ github\.sha \}\}/);
   assert.match(evidence, /path: skills\/\*\/tests\/agent-transcripts\/\*\.json/);
   assert.match(evidence, /overwrite: true/);

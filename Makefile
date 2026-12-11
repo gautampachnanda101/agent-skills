@@ -33,7 +33,7 @@ SKILL_AUTHOR = gautampachnanda101
 BACKSTAGE_HOME_ENV = BACKSTAGE_HOME=$$(node "$(CURDIR)/scripts/backstage-home.cjs" resolve "$$BACKSTAGE_HOME" "$(CURDIR)"); \
 	export BACKSTAGE_HOME
 
-.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
+.PHONY: help install install-global update status release-check _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
 
 help:
 	@set -eu; \
@@ -68,6 +68,7 @@ help:
 	entry 'skill-evals' 'Grade every skill against its evals with the model in SKILL_EVAL_CMD.'; \
 	entry 'skill-agent-evals' 'Run behaviour evals with an assistant: AGENT=claude-code|openai [MODEL=] [BASE_URL=].'; \
 	entry 'release-evidence' 'Fail unless every behaviour case has current assistant/model evidence.'; \
+	entry 'release-check' 'Run the strict local release preflight (evidence, notes, package and plugin metadata).'; \
 	heading 'Local Backstage'; \
 	entry 'backstage' 'Set up if needed, then start the UI and backend. Ctrl+C stops them.'; \
 	entry 'backstage-backend' 'Start only the backend and catalog API.'; \
@@ -259,6 +260,11 @@ skill-agent-evals:
 
 release-evidence:
 	@node "$(CURDIR)/scripts/check-release-evidence.mjs"
+
+release-check:
+	@set -eu; \
+	node "$(CURDIR)/scripts/check-release-evidence.mjs" --min-rate 1; \
+	node "$(CURDIR)/scripts/release-preflight.mjs" --min-rate 1
 
 install:
 	@set -eu; \
