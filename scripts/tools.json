@@ -6,7 +6,12 @@
       "archive": "terraform_{version}_{os}_{arch}.zip",
       "url": "https://releases.hashicorp.com/terraform/{version}/terraform_{version}_{os}_{arch}.zip",
       "checksums_url": "https://releases.hashicorp.com/terraform/{version}/terraform_{version}_SHA256SUMS",
-      "sha256": {}
+      "sha256": {
+        "darwin_amd64": "f5dc415ff9368b0856f3c97c90191bf4715f9f9cfcbd6e9c9926515cd1f9f2c4",
+        "darwin_arm64": "1ec818694f4905a016f34daf131ea6e8a058d1c8fb031eca3b63a19d1f22d184",
+        "linux_amd64": "c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510",
+        "linux_arm64": "f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db"
+      }
     },
     "tflint": {
       "version": "0.61.0",
@@ -14,7 +19,12 @@
       "archive": "tflint_{os}_{arch}.zip",
       "url": "https://github.com/terraform-linters/tflint/releases/download/v{version}/tflint_{os}_{arch}.zip",
       "checksums_url": "https://github.com/terraform-linters/tflint/releases/download/v{version}/checksums.txt",
-      "sha256": {}
+      "sha256": {
+        "darwin_amd64": "9cd3106c7b74f83cbcd90e0593dfaa1ce14dc5260fe32d946915fd0004aec2f4",
+        "darwin_arm64": "6593fa24cb6e14d2d0cf7af7fd02a271242f1038af6ecb5384f6738e105a0fea",
+        "linux_amd64": "ca4e4e8cb7cc3436f2b6979e9c4fd4e2623a66fcca1ad1fe12f8669967636ae2",
+        "linux_arm64": "999c25cfdb5208fe1133dec6b219e666a39fc2a7a0786a781dc9924ea5945ebf"
+      }
     }
   }
 }
