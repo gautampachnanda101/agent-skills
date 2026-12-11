@@ -115,7 +115,7 @@ test('Ollama Cloud evidence runs only for verified main releases with a step-sco
   assert.doesNotMatch(evidence, /id-token: write|contents: write|continue-on-error|pull_request_target/);
   assert.match(evidence, /persist-credentials: false/);
   assert.match(evidence, /OPENAI_API_KEY: \$\{\{ secrets\.OLLAMA_API_KEY \}\}/);
-  assert.match(evidence, /MODEL: gpt-oss:120b/);
+  assert.match(evidence, /MODEL: deepseek-v4\.1-flash/);
   assert.match(evidence, /BASE_URL: https:\/\/ollama\.com\/v1/);
   assert.match(evidence, /--stale-only --runs 3 --record/);
   assert.match(evidence, /--stale-only --runs 3 --record/);

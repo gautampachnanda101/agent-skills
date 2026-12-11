@@ -61,7 +61,7 @@ jobs:
           EVAL: ${{ inputs.eval }}
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo 'Set the OLLAMA_API_KEY repository secret.' >&2; exit 1; }
-          node scripts/agent-evals.mjs --agent openai --model gpt-oss:120b \
+          node scripts/agent-evals.mjs --agent openai --model deepseek-v4.1-flash \
             --base-url https://ollama.com/v1 --skill "$SKILL" --eval "$EVAL" \
             --out .eval-results/diagnostic-raw
 

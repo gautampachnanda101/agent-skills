@@ -240,7 +240,7 @@ version can be corrected downward if it is still newer than all published
 stable versions. Registry lookup failures block publication. Package versions are
 independent of plugin and skill versions. Before publishing an unpublished package
 version, a separate read-only job refreshes stale or missing recordings with
-Ollama Cloud (`gpt-oss:120b`) using the repository secret `OLLAMA_API_KEY`.
+Ollama Cloud (`deepseek-v4.1-flash`) using the repository secret `OLLAMA_API_KEY`.
 This job runs only for verified `main` releases, never for pull requests.
 It consumes Cloud quota and preserves recordings as an artifact, not a Git
 commit. The publisher restores that artifact and requires current genuine
