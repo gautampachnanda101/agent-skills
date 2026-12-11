@@ -278,8 +278,8 @@ for the non-strict current-evidence view, but it is not a sufficient release gat
 To refresh only stale or missing cases with Ollama Cloud from your machine:
 
 ```sh
-node scripts/agent-evals.mjs --agent openai --model gpt-oss:120b \
-  --base-url https://ollama.com/v1 --stale-only --record
+node scripts/agent-evals.mjs --agent openai --model deepseek-v4.1-flash \
+  --base-url https://ollama.com/v1 --stale-only --runs 3 --record
 ```
 
 Set `OPENAI_API_KEY` in your environment through your credential tooling;
@@ -336,7 +336,7 @@ current recording. The recordings stay uncommitted so you can review them with
 its recordings stale again; changing only its evals does not.
 
 For package releases on `main`, `Verify` refreshes stale or missing cases
-with Ollama Cloud's `gpt-oss:120b` at `https://ollama.com/v1`, using the
+with Ollama Cloud's `deepseek-v4.1-flash` at `https://ollama.com/v1`, using the
 repository secret `OLLAMA_API_KEY`. This consumes your Cloud quota; a model
 is not assumed to pass merely because another one did. Missing credentials,
 failed contracts, authentication errors and quota limits block publication.

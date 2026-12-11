@@ -29,7 +29,7 @@ import { installTools, missingTools } from './install-tools.mjs';
 import { tally } from './eval-failures.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_MODEL = 'gpt-oss:120b';
+const DEFAULT_MODEL = 'deepseek-v4.1-flash';
 const DEFAULT_RUNS = 3;
 const DEFAULT_PARALLEL = 1;
 // Measured in a 120-run deepseek-v4.1-flash run: 26 seconds per run, run one at a time.
