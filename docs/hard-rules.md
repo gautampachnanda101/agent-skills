@@ -94,7 +94,7 @@ observed behaviour; they are not a runtime permission boundary.
 | `infrastructure-change-author` | Safe defaults: private, encrypted, pinned, no secrets | `check-iac` in pre-commit or CI, and `infrastructure-change-review` on the pull request |
 | `skill-correction` | Never weaken a check to make a case pass | Required review of eval changes by the skill's owner, through `CODEOWNERS` |
 | All | Never commit a secret | gitleaks in pre-commit and CI |
-| Release | Behaviour recordings are current and name the assistant/model | `make release-evidence`, also enforced by `scripts/release.mjs --target` |
+| Release | Behaviour recordings are current, measured, 100% passing, and name the assistant/model | `make release-check`, also enforced by CI and `scripts/release.mjs --target` |
 
 ## Ask before writing, in each assistant
 

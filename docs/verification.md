@@ -270,9 +270,11 @@ as unverified.
 Existing recordings still take precedence and must pass; a synthetic sample
 cannot hide a failing recording.
 
-Release verification remains separate: `make release-evidence` requires
-genuine, current recordings for every case and does not read contract
-fixtures. Re-record after changing a skill.
+Release verification remains separate: `make release-check` requires genuine,
+current recordings for every case, with assistant/model metadata and a
+100% pass rate. It also checks package, plugin, and release-note metadata.
+Re-record after changing a skill. `make release-evidence` remains available
+for the non-strict current-evidence view, but it is not a sufficient release gate.
 To refresh only stale or missing cases with Ollama Cloud from your machine:
 
 ```sh

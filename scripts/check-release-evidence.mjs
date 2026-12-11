@@ -36,6 +36,7 @@ export function releaseEvidence(rootDir = root, { minRate = 0 } = {}) {
   const weak = [];
   const unmeasured = [];
   const tooWeak = [];
+  const measuredProblems = [];
   for (const skill of fs.readdirSync(path.join(rootDir, 'skills')).filter(name => loadCases(name, rootDir)).sort()) {
     for (const evalCase of loadCases(skill, rootDir).evals) {
       const file = path.join(rootDir, 'skills', skill, 'tests', 'agent-transcripts', `${evalCase.id}.json`);
@@ -45,7 +46,10 @@ export function releaseEvidence(rootDir = root, { minRate = 0 } = {}) {
       else if (!stale.some(item => item.skill === skill && item.eval === evalCase.id)) {
         const rate = stored.pass_rate;
         verified.push({ skill, eval: evalCase.id, agent: stored.agent, model: stored.model, recorded: stored.recorded, ...(rate ? { pass_rate: rate } : {}) });
-        if (!rate) unmeasured.push(`${skill}#${evalCase.id}`);
+        if (!rate) {
+          unmeasured.push(`${skill}#${evalCase.id}`);
+          if (minRate > 0) measuredProblems.push({ skill, eval: evalCase.id, why: 'recording has no pass-rate measurement' });
+        }
         else if (rate.passed < rate.runs) {
           weak.push({ skill, eval: evalCase.id, ...rate });
           if (rate.passed / rate.runs < minRate) tooWeak.push({ skill, eval: evalCase.id, why: `passed ${rate.passed} of ${rate.runs} runs, below the minimum ${minRate}` });
@@ -53,7 +57,7 @@ export function releaseEvidence(rootDir = root, { minRate = 0 } = {}) {
       }
     }
   }
-  return { verified, weak, unmeasured, problems: [...stale, ...unverified, ...tooWeak] };
+  return { verified, weak, unmeasured, problems: [...stale, ...unverified, ...tooWeak, ...measuredProblems] };
 }
 
 function main() {
