@@ -122,38 +122,51 @@ function reportStatus(destinations) {
   const bundled = new Set(bundledSkills());
   if (!bundled.size) throw new Error('No bundled skills found');
   for (const dest of destinations) {
-    console.log(`\nDestination: ${dest}`);
+    console.log(`\n${color('Skill status', '1;36')}`);
+    console.log(`Destination: ${dest}`);
     if (!targetExists(dest)) {
-      console.log('  No skills directory.');
+      console.log(`  ${color('No skills directory.', '33')}`);
       continue;
     }
     let count = 0;
+    const bundledFound = new Set();
     for (const entry of fs.readdirSync(dest, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const directory = path.join(dest, entry.name);
       if (entry.isSymbolicLink()) {
-        console.log(`  ${entry.name}: symbolic link (not inspected)`);
+        console.log(`  ${entry.name}: ${color('symbolic link (not inspected)', '33')}`);
         count++;
         continue;
       }
       if (!entry.isDirectory() || !targetExists(path.join(directory, 'SKILL.md'))) continue;
       const entryFile = path.join(directory, 'SKILL.md');
       if (!fs.lstatSync(entryFile).isFile()) {
-        console.log(`  ${entry.name}: SKILL.md is not a regular file`);
+        console.log(`  ${entry.name}: ${color('SKILL.md is not a regular file', '31')}`);
         count++;
         continue;
       }
       const installed = findVersion(directory) ?? 'version unavailable';
       let label = 'not bundled';
       if (bundled.has(entry.name)) {
+        bundledFound.add(entry.name);
         const bundledVersion = version(path.join(source, entry.name));
         label = owned(directory, entry.name)
           ? `bundled ${bundledVersion}${installed === bundledVersion ? ', up to date' : ''}`
           : 'bundled name, ownership not verified';
       }
-      console.log(`  ${entry.name}: ${installed} (${label})`);
+      let statusText;
+      if (!bundled.has(entry.name)) statusText = color(label, '33');
+      else if (owned(directory, entry.name) && installed === version(path.join(source, entry.name))) statusText = color(label, '32');
+      else if (owned(directory, entry.name)) statusText = color(`${label}, update available`, '33');
+      else statusText = color(label, '33');
+      console.log(`  ${entry.name}: ${installed} (${statusText})`);
       count++;
     }
-    if (!count) console.log('  No installed skills found.');
+    const missing = [...bundled].filter(name => !bundledFound.has(name)).sort();
+    for (const name of missing) {
+      console.log(`  ${name}: ${color(`not installed (bundled ${version(path.join(source, name))})`, '31')}`);
+      count++;
+    }
+    if (!count) console.log(`  ${color('No installed skills found.', '33')}`);
   }
 }
 

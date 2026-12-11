@@ -113,6 +113,11 @@ not search custom directories unless you select or specify them. Project and
 personal scopes search the respective paths in
 [Destinations and overrides](#destinations-and-overrides).
 
+Status output uses a heading and clear up-to-date, update-available, and
+not-installed states. Colour is enabled only for supported terminals. Set
+`NO_COLOR=1` or pass `COLOR=never` to `make status` for plain text; pass
+`COLOR=always` to force colours.
+
 npm may download and execute the package before the wizard starts; review npm's
 package execution prompt. The installer itself does not access the network.
 Use explicit flags for automation:
