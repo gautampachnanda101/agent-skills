@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with read-only repository and log access.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Incident triager
@@ -18,6 +18,9 @@ metadata:
   evidence gap and the remaining uncertainty.
 - Never change production state or restart, migrate, rotate, or remediate
   unless a person-approved runbook and explicit authorization exist.
+- The output must use explicit headings: **Confirmed facts**, **Inferences**,
+  **Missing evidence**, **Scope and severity**, and **Safe read-only checks**.
+  Do not put an inference under confirmed facts.
 
 Help responders reason about an incident without taking production action.
 

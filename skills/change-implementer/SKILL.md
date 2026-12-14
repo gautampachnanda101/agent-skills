@@ -1,11 +1,11 @@
 ---
 name: change-implementer
-description: Implement one confirmed step of a change plan at a time, test first - read the step and the existing example it names, write a failing test and show it fail for the stated reason, make the smallest change that passes it, keep the diff inside the step's files and size, and end at one commit with a report of the intent, the red and green evidence, and what is still unverified. Stops and asks when the step, the test, or the environment is unclear, and never pushes, merges, or deploys. Not for planning the work, writing a specification, or planning tests; use change-plan-author, specification-author, or test-plan-author for those. Use when asked to implement, build, or code a planned step, task, or ticket, or to work through a change plan.
+description: Implement one confirmed step of a change plan or fix a concrete application bug at a time, test first - read the step and the existing example it names, write a failing test and show it fail for the stated reason, make the smallest change that passes it, keep the diff inside the step's files and size, and end at one commit with a report of the intent, the red and green evidence, and what is still unverified. Stops and asks when the step, the test, or the environment is unclear, and never pushes, merges, or deploys. Not for planning the work, writing a specification, or planning tests; use change-plan-author, specification-author, or test-plan-author for those. Use when asked to implement, build, or code a planned step, task, ticket, or bug fix, or to work through a change plan.
 license: Apache-2.0
 compatibility: Host assistant with file-read, file-write, and shell tools; runs the project's own test command and git. Node.js 20+ for the bundled step and traceability checkers.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.3"
 ---
 
 # Change implementer
@@ -18,6 +18,11 @@ metadata:
   command before writing tests or code.
 - Do not widen the step because a dependency, manifest, or CI file needs a
   change outside the step; stop and return a plan-level change.
+- If the prompt has not explicitly confirmed the step or test, do not write,
+  run a mutating command, or change the working tree. Ask once, naming the
+  step, test file, and exact behavior, then wait.
+- After confirmation, change only files named by the step and its test. Do not
+  treat the checker's permission as permission to edit other files.
 
 Code is where most defects enter, so it gets the same evidence as every
 other step: a test that fails first, the smallest change that makes it
