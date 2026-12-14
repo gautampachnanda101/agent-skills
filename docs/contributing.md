@@ -120,6 +120,15 @@ fixtures, add them to `make skill-smoke`.
 
 ## Checks before pushing
 
+Refresh stale or missing behavior recordings interactively:
+
+```sh
+scripts/refresh-release-evidence.sh
+```
+
+Run this in a real terminal. The wrapper asks `vaultx` for the authenticator
+code and does not print or save that credential.
+
 Install [pre-commit](https://pre-commit.com/#install). Tests run on Node
 24.15+ or 26.13+; if the active `node` is older, they re-run under the newest
 qualifying install found in nvm or asdf. Then enable hooks:

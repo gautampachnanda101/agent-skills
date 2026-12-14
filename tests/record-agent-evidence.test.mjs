@@ -7,6 +7,27 @@ import { spawnSync } from 'node:child_process';
 
 const root = path.resolve(import.meta.dirname, '..');
 const script = path.join(root, 'scripts', 'record-agent-evidence.sh');
+const refreshScript = path.join(root, 'scripts', 'refresh-release-evidence.sh');
+
+test('interactive refresh wrapper documents vaultx and forwards options', t => {
+  const result = spawnSync(refreshScript, ['--help'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /real interactive terminal/);
+  assert.match(result.stdout, /authenticator code/);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'refresh-evidence-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fake = path.join(dir, 'record');
+  fs.writeFileSync(fake, '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+  const forwarded = spawnSync(refreshScript, ['--runs', '3', '--case', 'threat-modeler#model'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, RECORD_AGENT_EVIDENCE_BIN: fake },
+  });
+  assert.equal(forwarded.status, 0, forwarded.stderr);
+  assert.match(forwarded.stdout, /--runs\n3/);
+  assert.match(forwarded.stdout, /--case\nthreat-modeler#model/);
+});
 
 test('record evidence help documents reusable modes', () => {
   const result = spawnSync(script, ['--help'], { cwd: root, encoding: 'utf8' });
