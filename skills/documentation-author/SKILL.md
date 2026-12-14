@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; Bash or Node are optional for running commands, link checks, and Markdown linters. Network access requires permission.
 metadata:
   author: gautampachnanda101
-  version: "2.4.3"
+  version: "2.4.4"
 ---
 
 # Documentation author
@@ -18,6 +18,9 @@ metadata:
   missing evidence stays explicit.
 - Accessibility is part of the page, not a separate cleanup pass: preserve
   heading order, meaningful link text, image alternatives, and table structure.
+- Follow repository wording rules exactly. If `AGENTS.md`, a steering file,
+  or the source page prohibits `log in`, write `sign in`; never report or
+  insert the prohibited form.
 
 Write and rewrite documentation with the same discipline a reviewer will
 later demand: one reader need per page, the right Diátaxis form, plain

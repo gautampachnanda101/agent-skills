@@ -1,6 +1,6 @@
 # threat-modeler
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/threat-modeler/SKILL.md) · plugin name `agent-skills:threat-modeler`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/threat-modeler/SKILL.md) · plugin name `agent-skills:threat-modeler`**
 
 Model assets, trust boundaries, entry points, threats, controls, residual risk,
 and verification tests from design evidence.

@@ -1,6 +1,6 @@
 # change-implementer
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
+**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
 
 Implements one confirmed step of a change plan at a time, test first. It
 reads the step and the existing example the step names, writes a test and

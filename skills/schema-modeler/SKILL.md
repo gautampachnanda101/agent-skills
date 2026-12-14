@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Schema modeler
@@ -18,6 +18,9 @@ metadata:
   normalized design.
 - Missing data ownership or retention evidence stays unknown rather than being
   filled with a sample policy.
+- When modeling a relational system, make the output explicitly include
+  **Primary key**, **Foreign keys and relationships**, **Migration**, and
+  **Retention** sections. Do not omit primary or foreign-key rationale.
 
 Turn existing evidence into a reviewable schema and migration plan.
 

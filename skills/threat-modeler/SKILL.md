@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and optional write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Threat modeler
@@ -18,6 +18,9 @@ metadata:
   report residual risk where evidence ends.
 - Do not present an assumed threat actor or trust boundary as a fact; distinguish
   it from a modeled assumption.
+- The output must explicitly name every **Asset**, **Trust boundary**,
+  **Residual risk**, and verification test. Never omit trust boundaries or
+  residual risk even when the design is simple.
 
 Assess a design before implementation. Do not replace the implementation diff review.
 

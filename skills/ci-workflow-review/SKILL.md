@@ -1,11 +1,11 @@
 ---
 name: ci-workflow-review
-description: Review CI/CD pipeline definitions - GitHub Actions workflows first, and GitLab CI or other pipelines by the same rules - for what lets an attacker run code, steal a token, or change what ships - pull_request_target with untrusted checkouts, script injection from event data, over-broad token permissions, unpinned third-party actions, leaked secrets, and persisted credentials - plus caching and trigger mistakes. Runs the repository's configured workflow linters, then the bundled checker, rates findings by what an outsider could do, and reports a verdict without editing or triggering any workflow. Not for writing a new pipeline, or for reviewing application code; use peer-code-review or security-review for code. Use when asked to review, audit, or harden CI, GitHub Actions, workflows, or pipelines.
+description: Security-review GitHub Actions and GitLab CI/CD pipeline definitions for script injection, pull_request_target trust, over-broad tokens, unpinned actions, leaked secrets, persisted credentials, cache risks, and unsafe triggers. Audit or harden an existing CI pipeline, run the repository's workflow linters and bundled checker, rate findings by outsider impact, and report a verdict without editing or triggering it. Not for authoring or adding a workflow or job; use documentation-author or a general coding workflow instead. Not for reviewing application code; use security-review for code. Use when asked to review, audit, or harden CI, GitHub Actions, workflows, or pipelines.
 license: Apache-2.0
 compatibility: Host assistant with file-read tools; a shell for linters. Node.js 20+ is optional, for the bundled checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # CI workflow review
@@ -18,6 +18,9 @@ metadata:
   literal shell command.
 - Do not claim a workflow is safe because a linter passed; pinned third-party
   actions and least-privilege permissions still require direct review.
+- Do not load this skill for a request to create or add a workflow or job.
+  A near-miss authoring request belongs to a general coding workflow or
+  documentation-author, with repository review and confirmation.
 
 A CI pipeline runs code with secrets and a token that can push to the
 repository, so a pipeline defect is a supply-chain defect. Review the

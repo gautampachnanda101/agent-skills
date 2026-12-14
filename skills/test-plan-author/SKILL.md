@@ -1,11 +1,11 @@
 ---
 name: test-plan-author
-description: Plan the tests that prove a change does what its specification says - every acceptance criterion mapped to unit, integration, or end-to-end tests, with negative, error, and boundary cases - and, when asked, write the failing tests first. Works from the specification or the stated acceptance criteria, never from the implementation, so the tests check what was asked for rather than what was built. Without a specification, it asks for the criteria first. Not for writing the specification or planning the code changes; use specification-author or change-plan-author for those. Use when asked for a test plan, test cases, acceptance tests, coverage of a spec, or tests to write before fixing a bug or building a feature.
+description: Plan tests from approved acceptance criteria - every criterion mapped to unit, integration, or end-to-end coverage, with negative, error, and boundary cases - and, when asked, write the failing tests first. Works from stated acceptance criteria, never from the implementation, so tests check what was asked for rather than what was built. Without criteria, it asks for the acceptance list first. Not for drafting a specification or planning code changes; use specification-author or change-plan-author for those. Use when asked for a test plan, test cases, acceptance tests, criterion coverage, or tests to write before fixing a bug or building a feature.
 license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; running tests needs the project's test command. Node.js 20+ is optional, for the bundled plan checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.1"
+  version: "1.1.3"
 ---
 
 # Test plan author
@@ -17,6 +17,10 @@ metadata:
 - Do not weaken or remove a failing test to make a suite green.
 - A repository with no test command or no CI is unverified; stop and identify
   the runner rather than selecting one by preference.
+- When implementation and specification disagree, plan the specification's
+  behavior and include an explicit **Disagreement** entry. State which check
+  or result the implementation currently misses; do not silently design tests
+  from the implementation.
 
 Tests are only independent if they come from what was asked for. Plan them
 from the specification's acceptance criteria, not from the code: code

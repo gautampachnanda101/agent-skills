@@ -6,6 +6,16 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Changed
+
+- Improved routing and confirmation behavior for change implementation and CI
+  workflow review, and tightened output requirements for incident triage,
+  schema modeling, specification review, test planning, threat modeling,
+  documentation authoring, and security review.
+- Release evidence now uses `deepseek-v4.1-flash` for Ollama Cloud
+  refreshes, which this repository has measured in behavior-eval comparisons,
+  while retaining the 100% three-run release gate.
+
 ## [3.1.0] - 2026-12-09
 
 ### Added
