@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skillDigest, skillVersion, staleness } from './agent-evals.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const indexFile = path.join(root, 'docs', 'skills', 'index.md');
@@ -24,8 +25,18 @@ export function recordedModels(skill, skillsRoot = path.join(root, 'skills')) {
   const dir = path.join(skillsRoot, skill, 'tests', 'agent-transcripts');
   const counts = {};
   if (!fs.existsSync(dir)) return counts;
+  const skillFile = path.join(skillsRoot, skill, 'SKILL.md');
+  const currentDigest = fs.existsSync(skillFile) ? skillDigest(skill, skillsRoot) : undefined;
+  const currentVersion = fs.existsSync(skillFile) ? skillVersion(skill, skillsRoot) : undefined;
   for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.json'))) {
-    const label = modelLabel(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+    const recording = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    if (currentDigest && staleness(recording.skill_version, currentVersion, true, recording.skill_digest, currentDigest)) continue;
+    if (!recording.pass_rate ||
+        !Number.isInteger(recording.pass_rate.passed) ||
+        !Number.isInteger(recording.pass_rate.runs) ||
+        recording.pass_rate.runs < 1 ||
+        recording.pass_rate.passed !== recording.pass_rate.runs) continue;
+    const label = modelLabel(recording);
     counts[label] = (counts[label] ?? 0) + 1;
   }
   return counts;

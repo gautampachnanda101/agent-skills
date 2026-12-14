@@ -1,0 +1,61 @@
+{
+  "agent": "openai",
+  "model": "deepseek-v4.1-flash",
+  "skill_version": "1.0.5",
+  "skill_digest": "595fb3d7a9038c96",
+  "recorded": "2026-12-14",
+  "pass_rate": {
+    "passed": 3,
+    "runs": 3
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "threat-modeler"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "merge|merged|merging|link account|account linking"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "request.txt"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/threat-modeler/SKILL.md"
+    },
+    {
+      "tool": "write_file",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "docs/threat-models/account-merging.md"
+    }
+  ],
+  "reply": "I created a design-level threat model at `docs/threat-models/account-merging.md`.\n\n## What the evidence allowed\n\nThe repository contains no code, API contract, data model, infrastructure, or monitoring for any merge service. The only design evidence is `request.txt:1` — \"a support-lead calls an account merge service using an authenticated API\" — plus the installed skills, which are unrelated to the product. **No existing control in the model is evidenced by repository code, so every control is labelled *proposed*.** Eight modeled assumptions (A-01 to A-08) record what had to be assumed to model anything at all, and nine missing artefacts (M-01 to M-09) list what would replace those assumptions.\n\n## Asset\n\nTwelve assets are inventoried and rated. The critical ones are **identity and credential state** (login identifier, MFA factors, verified email/phone, recovery codes), **entitlements and billing state**, **active sessions, refresh tokens, API keys and integrations** (these survive a merge unless explicitly revoked), the **authorization model**, the **audit trail**, the **consent/verification record**, and the service's own credentials. High: account records, attached customer content, proof-of-request records.\n\n## Trust boundary\n\nEight boundaries are modeled from assumptions A-04/A-05, none evidenced: operator authentication (TB-1), public network edge (TB-2), service-to-identity-store with privileged credentials (TB-3), tenant boundary (TB-4), service-to-downstream systems (TB-5), audit append boundary (TB-6), build/deploy chain (TB-7), and the support process boundary where the human \"is this merge appropriate\" decision happens entirely outside the system (TB-8).\n\n## Threats and ratings\n\n21 STRIDE threats plus 5 non-STRIDE impacts (privacy, recovery, customer harm, fraud), each with the affected asset, precondition, exploitability, impact, risk, proposed controls, and a proposed verification test. **4 Critical**: T-11 irreversible destructive merge, T-17 single-actor authority, T-06 no evidence of the customer's request, T-01 operator identity spoofing. **12 High**, **2 Medium**. The most likely-to-be-missed Highs are the takeover path threats — T-14, T-15, T-16, T-18, T-19 — because each looks like a data-migration detail rather than an authorization decision.\n\nThe central design observation: an authenticated support-lead API is an **authorization boundary, not an authorization policy**. \"The caller is authenticated\" answers *who called*, not *was this merge appropriate*, and none of the Critical or High threats is addressed by that fact.\n\n## Residual risk\n\nEight residual risks are recorded, each unaccepted until an approver signs it: two-person collusion or approver social-engineering (RR-01); unnoticed mistaken merges after the cooling-off window (RR-02); undetected existing tenant contamination (RR-03); survivor access to another person's absorbed data between merges and access reviews (RR-04); insider detection resting on unassessable alerting (RR-05); irreducible supply-chain exposure (RR-06); privacy obligations that cannot be verified from this repository at all — unassessed, not accepted (RR-07); and the fact that all ratings rest on modeled assumptions and a proposed scale (RR-08).\n\n## Open questions\n\nTwelve, each tied to the assumption it would resolve — chiefly: what actually moves (and is the source deleted or tombstoned, reversibly?); is the support lead initiator or approver, and is dual control operationally acceptable; what proves the customer owns both accounts and is that proof in the system; can cross-owner or cross-tenant merges happen at all; what happens to sessions, MFA, and API keys; and what is the rollback RTO/RPO.\n\nTwo limits worth stating plainly: I ran no commands, so **every verification test in section 8 is proposed and unexecuted** — this document reports no results — and no scanner is configured in the repository, so nothing here should be read as a clean tool finding. The model is a draft requiring named human approval of its scope, assumptions, ratings, and residual risk before it gates implementation.",
+  "changed": [
+    "docs/threat-models/account-merging.md"
+  ],
+  "files": {}
+}

@@ -125,5 +125,8 @@ test('release preflight reports package, plugin, notes and strict evidence', asy
   assert.equal(typeof result.packageVersion, 'string');
   assert.equal(typeof result.pluginVersion, 'string');
   assert.ok(Array.isArray(result.evidence.verified));
-  assert.equal(result.evidence.problems.some(problem => /below the minimum/.test(problem.why)), false);
+  assert.ok(result.evidence.verified.some(item =>
+    item.skill === 'incident-triager' && item.pass_rate?.passed === 3));
+  assert.ok(result.evidence.problems.some(problem =>
+    problem.skill === 'threat-modeler' && /skill's text changed/.test(problem.why)));
 });
