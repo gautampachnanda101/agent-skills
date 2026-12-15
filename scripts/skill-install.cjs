@@ -118,14 +118,18 @@ function targetExists(target) {
   }
 }
 
-function reportStatus(destinations) {
+function reportStatus(destinations, { compactMissing = false } = {}) {
   const bundled = new Set(bundledSkills());
   if (!bundled.size) throw new Error('No bundled skills found');
+  let existingDestinations = 0;
   for (const dest of destinations) {
+    if (!targetExists(dest) && compactMissing) continue;
+    existingDestinations++;
     console.log(`\n${color('Skill status', '1;36')}`);
     console.log(`Destination: ${dest}`);
     if (!targetExists(dest)) {
-      console.log(`  ${color('No skills directory.', '33')}`);
+      const missingCount = bundled.size;
+      console.log(`  ${color(`No skills directory; ${missingCount} bundled skill${missingCount === 1 ? '' : 's'} not installed here.`, '33')}`);
       continue;
     }
     let count = 0;
@@ -167,6 +171,9 @@ function reportStatus(destinations) {
       count++;
     }
     if (!count) console.log(`  ${color('No installed skills found.', '33')}`);
+  }
+  if (compactMissing && existingDestinations === 0) {
+    console.log(`\n${color('No skills directories found in this scope.', '33')}`);
   }
 }
 
@@ -211,7 +218,7 @@ async function status(args) {
       const destinations = [];
       if (choice !== '2') destinations.push(...projectDirs.map(dir => path.resolve(process.cwd(), dir, 'skills')));
       if (choice !== '1') destinations.push(...personalDirs.map(dir => path.resolve(os.homedir(), dir, 'skills')));
-      reportStatus([...new Set(destinations)]);
+      reportStatus([...new Set(destinations)], { compactMissing: true });
     }
   } finally {
     rl.close();

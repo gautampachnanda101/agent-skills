@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Stop before writing if the format or source contract is unknown.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.4"
 ---
 
 # API contract author
@@ -17,6 +17,10 @@ metadata:
 - Do not convert an existing API without preserving its format and conventions.
 - Separate contract-breaking changes from migration advice; never change the
   implementation or apply the migration as part of authoring.
+- If the approved requirement names authentication or authorization, the
+  contract must include explicit `Authentication` and `Authorization`
+  sections. When it names a status code or error condition, include the exact
+  status and response behavior rather than paraphrasing it.
 
 Author a checkable API contract that implementations and tests can follow.
 
@@ -27,6 +31,14 @@ Author a checkable API contract that implementations and tests can follow.
 3. Do not infer a breaking change. List ambiguity as a question instead.
 
 ## Write
+
+For REST contracts, use this output structure when the requirement provides
+authentication or authorization:
+
+- `Authentication`: state the mechanism and unknowns; do not invent a scheme.
+- `Authorization`: name the role, scope, claim, or policy and deny behavior.
+- `Operations`: method, path, parameters, body, and response status.
+- `Errors`: exact status codes, stable error shape, and retry behavior.
 
 Use the existing format. Include only evidence-backed operations and fields:
 

@@ -245,10 +245,10 @@ claim of behavior proof.
 | [specification-author](skills/specification-author.md) | `Write a spec for the new export feature` | routing + behavior eval + recording |
 | [specification-review](skills/specification-review.md) | `Review this spec and sign off or tell me what is missing` | routing + behavior eval + recording |
 | [test-plan-author](skills/test-plan-author.md) | `Plan the tests for this spec` | routing + behavior eval + recording |
-| [api-contract-author](skills/api-contract-author.md) | `Write the OpenAPI contract for this approved endpoint` | routing + behavior eval |
-| [schema-modeler](skills/schema-modeler.md) | `Model the database schema for account merging` | routing + behavior eval |
-| [threat-modeler](skills/threat-modeler.md) | `Create a design threat model for this architecture` | routing + behavior eval |
-| [incident-triager](skills/incident-triager.md) | `Triage this incident from the supplied logs and alerts` | routing + behavior eval |
-| [accessibility-review](skills/accessibility-review.md) | `Audit this page against WCAG 2.2 AA` | routing + behavior eval |
+| [api-contract-author](skills/api-contract-author.md) | `Write the OpenAPI contract for this approved endpoint` | routing + behavior eval + recording |
+| [schema-modeler](skills/schema-modeler.md) | `Model the database schema for account merging` | routing + behavior eval + recording |
+| [threat-modeler](skills/threat-modeler.md) | `Create a design threat model for this architecture` | routing + behavior eval + recording |
+| [incident-triager](skills/incident-triager.md) | `Triage this incident from the supplied logs and alerts` | routing + behavior eval + recording |
+| [accessibility-review](skills/accessibility-review.md) | `Audit this page against WCAG 2.2 AA` | routing + behavior eval + recording |
 
 <!-- generated:concrete-examples:end -->
