@@ -8,6 +8,7 @@ model=deepseek-v4.1-flash
 runs=3
 parallel=1
 skill=
+failed_from=
 cases=
 list_models=false
 
@@ -23,6 +24,7 @@ Options:
   --runs <n>           Runs per case (default: 3)
   --parallel <n>       Cases to run at the same time (default: 1)
   --skill <name>       Record every case for one skill
+  --failed-from <where> Retry cases that failed in a prior comparison
   --case <skill#eval>  Record one case; repeat for several cases
   --list-models        Print available models and exit
   --help               Show this help
@@ -53,6 +55,12 @@ while [ "$#" -gt 0 ]; do
 			[ "$#" -ge 2 ] || { echo "record-agent-evidence: --skill needs a value" >&2; exit 2; }
 			[ -z "$skill" ] || { echo "record-agent-evidence: --skill may be specified only once" >&2; exit 2; }
 			skill=$2
+			shift 2
+			;;
+		--failed-from)
+			[ "$#" -ge 2 ] || { echo "record-agent-evidence: --failed-from needs a value" >&2; exit 2; }
+			[ -z "$failed_from" ] || { echo "record-agent-evidence: --failed-from may be specified only once" >&2; exit 2; }
+			failed_from=$2
 			shift 2
 			;;
 		--case)
@@ -87,6 +95,9 @@ fi
 args="--model $model --runs $runs --parallel $parallel --record --yes"
 if [ -n "$skill" ]; then
 	args="$args --skill $skill"
+fi
+if [ -n "$failed_from" ]; then
+	args="$args --failed-from $failed_from"
 fi
 
 old_ifs=$IFS

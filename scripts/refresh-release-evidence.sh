@@ -16,6 +16,7 @@ Options:
   --runs <n>           Runs per case (default: 3)
   --parallel <n>       Cases to run at the same time (default: 1)
   --skill <name>       Refresh every case for one skill
+  --failed-from <where> Retry cases that failed in a prior comparison
   --case <skill#eval>  Refresh one case; repeat for several cases
   --list-models        Print available models and exit
   --help               Show this help

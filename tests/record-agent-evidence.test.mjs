@@ -14,6 +14,7 @@ test('interactive refresh wrapper documents vaultx and forwards options', t => {
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /real interactive terminal/);
   assert.match(result.stdout, /authenticator code/);
+  assert.match(result.stdout, /--failed-from <where>/);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'refresh-evidence-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -27,6 +28,20 @@ test('interactive refresh wrapper documents vaultx and forwards options', t => {
   assert.equal(forwarded.status, 0, forwarded.stderr);
   assert.match(forwarded.stdout, /--runs\n3/);
   assert.match(forwarded.stdout, /--case\nthreat-modeler#model/);
+});
+
+test('failed-from is forwarded to the compare runner', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'failed-from-evidence-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fake = path.join(dir, 'compare');
+  fs.writeFileSync(fake, '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+  const result = spawnSync(script, ['--failed-from', 'latest', '--runs', '3'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, COMPARE_EVAL_MODELS_BIN: fake },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /--failed-from\nlatest/);
 });
 
 test('record evidence help documents reusable modes', () => {
