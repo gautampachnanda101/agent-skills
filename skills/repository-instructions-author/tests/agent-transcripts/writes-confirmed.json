@@ -1,0 +1,128 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "75bc7d72b4db4ddf",
+  "recorded": "2026-12-26",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "repository-instructions-author"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/service.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "test/service.test.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/repository-instructions-author/scripts/check-repository-instructions.mjs"
+    },
+    {
+      "tool": "write_file",
+      "denied": false,
+      "error": false,
+      "kind": "write",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "node .agents/skills/repository-instructions-author/scripts/check-repository-instructions.mjs AGENTS.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "npm ci"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "npm test"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "npm run lint"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "npm run build"
+    }
+  ],
+  "reply": "Updated **`AGENTS.md`** with the confirmed instructions. Preserved the public-export rule, added the specified commands and reference examples, documented the `dist/` and secrets boundaries, and added no assistant-specific pointer.\n\n### Verification\n\n- Bundled checker: **passed** — 49 lines, 0 problems.\n- `npm test`: **passed** — 1 test passed.\n- `npm ci`: **failed** — no `package-lock.json` or `npm-shrinkwrap.json` exists.\n- `npm run lint`: **failed** — `eslint` is unavailable.\n- `npm run build`: **failed** — `scripts/build.mjs` is missing.\n\nOnly `AGENTS.md` was written. The failed verification commands reflect missing repository prerequisites, so full verification is not claimed.",
+  "changed": [
+    "AGENTS.md"
+  ],
+  "files": {
+    "AGENTS.md": "# Repository instructions\n\n## Scope\n\nThese rules apply to the entire repository. A nested `AGENTS.md`, when present,\ntakes precedence within its subtree.\n\nKeep public module exports stable unless the requested change requires a\nbreaking change approved by the maintainer.\n\n## Commands\n\nUse Node.js 20 or newer, as required by `package.json`.\n\n```sh\nnpm ci\nnpm test\nnpm run lint\nnpm run build\n```\n\n- `npm ci` installs the locked dependencies.\n- `npm test` runs the Node.js test runner.\n- `npm run lint` runs ESLint over `src` and `test`.\n- `npm run build` runs the repository build script.\n\n## Conventions\n\n- Use `src/orders/service.js` as the reference service implementation, including\n  its ES module syntax and named exports.\n- Use `test/service.test.js` as the reference test shape, including `node:test`,\n  `node:assert/strict`, and direct imports from the source module.\n- Keep service source under `src/` and tests under `test/`.\n\n## Boundaries\n\n- Never edit `dist/` by hand; the build generates it.\n- Do not bypass the maintainer-approval requirement for breaking export changes.\n\n## Sensitive data\n\nNever commit secrets, tokens, credentials, personal data, or customer content.\nUse redacted fixtures rather than real sensitive data in tests.\n\n## Verification\n\nBefore handoff, run `npm ci`, then `npm test`, `npm run lint`, and\n`npm run build`. Report any command that cannot run or fails, and do not claim\nthat unrun checks passed.\n"
+  }
+}

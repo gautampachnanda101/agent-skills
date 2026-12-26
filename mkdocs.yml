@@ -44,6 +44,7 @@ nav:
   - Contributing a skill: contributing.md
   - Plan: plan.md
   - Lifecycle harness plan: lifecycle-harness-plan.md
+  - The lifecycle harness: harness.md
   - Decisions:
       - Overview: decisions/index.md
       - 0001 Record decisions: decisions/0001-record-decisions.md

@@ -6,6 +6,23 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Added
+
+- The first part of the lifecycle harness (decision 0014, still Proposed): the
+  `harness/` folder with the `feature` workflow and track, four checks and two
+  loops; `scripts/check-harness.mjs` and `scripts/check-harness-state.mjs`,
+  which enforce the file formats, the baseline gates, relaxation records, gate
+  approvals, edited-after-approval artifacts and the fast-track review window;
+  `scripts/report-gates.mjs`, the evidence a relaxation must cite; and a
+  relaxation record template; `scripts/check-loop.mjs`, which counts loop
+  rounds from the state file's log and fails on an overrun, a repeated failure,
+  a missed escalation, a self-review or a write by a scheduled check; and the
+  `bugfix`, `refactor`, `docs-only` and `security-patch` tracks; and
+  `scripts/run-scheduled-check.mjs`, which runs one read-only check for any
+  timer, with a CI, an operating system and an assistant adapter; and
+  `scripts/check-redaction.mjs`, which fails on secrets and personal data in
+  state files, audit logs and reports without printing them.
+
 ## [3.0.0] - 2026-12-06
 
 ### Added
