@@ -1,0 +1,57 @@
+# 0014. Cover the whole lifecycle with a harness, loops and more personas
+
+- **Status:** Proposed
+- **Decided:** 2026-12-26
+
+## Context
+
+Facts a newcomer can check:
+
+- The bank has 18 skills and seven role pages (product, architect, developer, QA, security, operations, skill owner). They cover specification, planning, implementation, review, testing, documentation, release notes, CI and infrastructure review, and cataloguing.
+- [The plan](../plan.md) defers multi-agent orchestration until the skills in phases 4 to 6 pass three behaviour runs in three and people use two or more of them together often enough that the handoff is the slowest part. [Decision 0013](0013-enforceable-delivery-workflow.md) rejected an orchestrating agent for the same reason.
+- Several lifecycle jobs are listed as "Not yet" or "Not built" in the plan: API and schema design, a design-level threat model, incident triage and root cause, and anything that acts on production.
+- No skill covers design and accessibility, data and machine learning, reliability targets, delivery planning, compliance evidence, or support triage. No file says which skills run in what order, what scope of work needs which, or where the state of a piece of work is kept.
+- The project owner asked on 2026-12-26 for a harness, loops, the full lifecycle and all personas. This decision records how, and which of the plan's earlier safeguards stay.
+
+## Options considered
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| Keep single skills only | No new work | No way to run the lifecycle, resume work or repeat a check; the personas and loops stay prose |
+| Harness as data and checkers, run by the assistant | Portable; every rule can be enforced outside the model; no second product to release | Resuming and gating depend on the assistant reading and writing a state file; the checkers must catch a skipped gate |
+| A harness engine (a command that holds state and decides the next skill) | Strongest guarantees and a better resume | A second product to build, test and release; a model-free decision of what runs next that this bank has not yet evidence for |
+| Data first, engine only if people hit its limits | Gets the value early and keeps the engine choice open | Two phases of work |
+
+## Decision
+
+Take the fourth option, and build in this order. Every part follows the bank's principles: useful alone, one job with a checkable output, a person approves each result, the writer never grades its own work, and nothing ships without evals.
+
+1. **A harness made of data and checkers.** A `harness/` folder holds:
+   - *workflows*: the stages of a piece of work, each naming the skill it uses, what it consumes and produces, whether a person must approve it, and the checker that must pass;
+   - *tracks*: small files that set how much of a workflow runs (for example `bugfix`, `feature`, `new-product`, `security-patch`, `infrastructure`) and which gates stay on;
+   - *checks*: one file for each checker, naming its command, its severity and when it runs, so a stage cannot pass on the model's word alone;
+   - *state*: a committed file for each piece of work that records the track, the stage, the approvals and a short audit log, so work can stop and resume. A bundled checker fails when a gate was skipped or an approval has no author.
+   Every skill still works alone with no harness.
+2. **Four kinds of loop, each bounded.** A loop has a round limit, a stop condition a script can test, and an escalation to a person. It never acts on production ([decision 0010](0010-production-changes-go-through-reviewed-code.md)).
+   - *Fix until the check passes:* implement, run the checker, fix, repeat. It stops at the limit or when the same failure repeats twice.
+   - *Review and revise:* a separate reviewer skill grades the author's output against the specification, and the author revises. The author never grades.
+   - *Lifecycle:* what operations and support learn becomes a new request that links back to the work it came from.
+   - *Scheduled:* a recurring read-only check (dependencies, compliance evidence, stale documents) run by the assistant's scheduler or by CI. It reports and never writes unless a person approves.
+3. **The rest of the lifecycle, as skills with checkers.** Each new skill is one job with an output a grader can test, and ships reply evals, behaviour evals, fixtures and an owner. The candidates, in the order people are likely to use them, are in [phase 9 of the plan](../plan.md#phase-9-the-lifecycle-harness-loops-and-personas). Jobs that act on production stay out ([decision 0010](0010-production-changes-go-through-reviewed-code.md)).
+4. **Security of the harness.** The harness runs commands, keeps records and reads outside text, so it gets a threat model, an allow-list for check commands, a redaction check on its records, a declared allowance for what each stage may read, write and run, and CODEOWNERS review for any change under `harness/`. Three security skills join the new ones: `threat-model-author`, `privacy-review` and `vulnerability-triage`.
+5. **Each team sets its own ways of working, above a fixed baseline.** A `ways-of-working.md` file records how tracks are chosen, where state lives, who approves each gate and which checks are required. Ten named security gates (threat model, security review, dependencies and supply chain, secrets and personal data, CI and infrastructure review, privacy review, vulnerability triage, production changes through reviewed code, review of the harness itself, and the merge gate) apply to every track, including the fast one, and an accepted risk never covers secrets, production writes or the merge. A fast security patch must be reviewed within a window set by its severity and impact, with a ceiling of five working days. A baseline of software engineering gates (local validation, full CI, tests first, small planned changes, independent review, security stages, no secrets, documentation, changelog and version, and a person merging) cannot be removed by any track or team file. The harness is installed either through `repository-guardrails` or through its own `harness-setup` skill, and the scheduled loop ships as a CI template and as assistant scheduler recipes.
+6. **Seven more role pages:** UX and design, data and machine learning, SRE and platform, engineering manager, technical writer, compliance, and support. Each lists the skills it uses, what they read and write, and what a person in that role approves.
+7. **An engine is a separate decision.** Add one only if the data harness shows a limit that data and checkers cannot fix, and record it as decision 0015.
+
+## Consequences
+
+- Orchestration is no longer deferred. The plan's two revisit criteria are replaced by a smaller promise: the harness adds nothing a single skill depends on, and it is released only with its checkers and evals.
+- The bank grows by fifteen skills and seven role pages. Each needs an owner, a CODEOWNERS line, evals and a changelog entry, so the work is large and runs over several releases.
+- Behaviour recordings for the new skills need paid model runs. Until they exist the skills are listed as unverified.
+- State in a committed file can be edited by hand, so the checker, not the model, decides whether a gate was passed.
+
+The full plan, with file formats, checkers, loop rules, skill contracts, milestones and what the owner must provide, is in [the implementation plan](../lifecycle-harness-plan.md).
+
+## Revisit
+
+Revisit if the state file is skipped or forged in practice, if loops reach their round limit more than they succeed, or if people ask for the harness to decide the next skill for them.

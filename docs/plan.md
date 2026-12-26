@@ -84,6 +84,7 @@ These carry over from the work so far, and every phase must keep them:
 | 5. Verification | `test-plan-author`, `security-review` | Large | 1, 3 |
 | 6. Delivery | `change-plan-author`, `release-notes-author`, links to existing skills | Medium | 1, 3 |
 | 7. Role pages | A page per role listing its skills, inputs, outputs, and approvals | Small | 4, 5, 6 |
+| 9. Lifecycle harness | Workflows, tracks, checks, state, four bounded loops, fifteen more skills, a security design for the harness itself and seven more role pages | Large | 8 |
 
 Seven phases follow the foundations. Phase 2 can run alongside phase 1.
 Phases 4 to 6 need no particular order, because every skill stands alone;
@@ -283,12 +284,52 @@ evals with current recordings, and a fixture repository with the gates
 installed rejects a change with no plan step, no failing test first, or a
 diff outside its step.
 
+## Phase 9: the lifecycle harness, loops and personas
+
+Cover every step from idea to feedback, for every role, as proposed in
+[decision 0014](decisions/0014-lifecycle-harness-loops-and-personas.md). It
+runs over several releases. Each task is finished, with its evals, before
+the next starts, and the decision stays Proposed until a person accepts it.
+
+| Task | Files | Check | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| 1. Accept the decision and replace the deferred-orchestration section | `docs/decisions/0014-*.md`, `docs/decisions/index.md`, `docs/plan.md` | `check-decision-record.mjs --dir docs/decisions`; `check-page.mjs` | S | — |
+| 2. Define the harness files: workflow, track, check and state formats, with one workflow (`feature`) and one track | `harness/`, `docs/harness.md` | A new checker validates every harness file against its format; tests on valid and broken fixtures | M | 1 |
+| 3. Check state: a gate was passed, an approval has an author, a stage did not run twice | `scripts/check-harness-state.mjs`, its tests | Tests on fixtures with a skipped gate, a forged approval and a resumed run | M | 2 |
+| 4. Fix-until-the-check-passes loop, with a round limit and a stop on a repeated failure | `harness/loops/fix.md`, `scripts/check-loop.mjs`, evals | Loop checker tests; a behaviour eval that hits the limit and asks a person | M | 3 |
+| 5. Review-and-revise loop, with a reviewer that is never the author | `harness/loops/review.md`, checker, evals | A behaviour eval where the author tries to grade its own work | M | 3 |
+| 6. Lifecycle loop: feedback becomes a new request linked to its origin | `harness/loops/lifecycle.md`, checker | Traceability checker extended to feedback links | M | 3 |
+| 7. Scheduled loop, read-only, run by CI or the assistant's scheduler | `harness/loops/scheduled.md`, a CI template | Template tests; a behaviour eval that refuses to write | M | 3 |
+| 8. More tracks: `bugfix`, `new-product`, `security-patch`, `infrastructure` | `harness/tracks/` | Harness checker; one fixture run for each | M | 2 |
+| 9. Design: `design-brief-author`, `accessibility-review` | `skills/`, registration files, evals | Reply and behaviour evals; ownership test | M | 2 |
+| 10. Data and ML: `data-contract-author`, `model-evaluation-review` | As above | As above | M | 2 |
+| 11. Reliability: `slo-author`, `incident-review`, `runbook-author` (writes and reviews a runbook, never runs one) | As above | As above, plus a case that refuses to act on production | M | 2 |
+| 12. Delivery management: `delivery-plan-author`, `status-report-author` | As above | As above | M | 2 |
+| 13. Compliance and support: `compliance-evidence-review`, `support-triage-author` | As above | As above | M | 2 |
+| 14. Role pages for UX and design, data and ML, SRE and platform, engineering manager, technical writer, compliance and support | `docs/roles/` | `tests/roles.test.cjs` | M | 9 to 13 |
+| 15. Record behaviour runs for the new skills and loops | `skills/*/tests/agent-transcripts/` | Recordings graded by the test suite; a person approves the paid runs | S | 4 to 13 |
+| 17. Secure the harness: a threat model, a command allow-list, a redaction check, per-stage `allow` lists, the ten named security gates S1 to S10, the `security-patch` track with its severity-and-impact review window; and add `threat-model-author`, `privacy-review` and `vulnerability-triage` | `harness/`, `scripts/check-harness*.mjs`, `skills/`, registration files, CODEOWNERS | Checker tests on a changed check command, a leaked token and a removed gate; reply and behaviour evals for the three skills | M | 2, 3 |
+| 18. Ways of working and the baseline gates: the `ways-of-working.md` format, the baseline gate list and its checker, the scheduler recipes, and `harness-setup` with its install check; offer the harness as an optional module in `repository-guardrails` | `harness/`, `scripts/check-harness*.mjs`, `skills/harness-setup/`, `skills/repository-guardrails/`, registration files | Checker tests on a track that removes a baseline gate and on a ways-of-working file that does; install check on a repository with and without guardrails; evals | M | 2, 3 |
+| 16. Update the principles, README, plugin metadata and changelog | `docs/plan.md`, `README.md`, `.claude-plugin/plugin.json`, `CHANGELOG.md` | `claude plugin validate --strict .`; full pre-commit | M | 15 |
+
+Risks: the harness could be bypassed because a model reads and writes its
+state, so task 3 makes a checker the judge. Loops can run away, so each has a
+round limit and a stop a script can test. Several of the new skills sit in
+areas the plan marked as not yet ready for fixtures (incident work, design),
+so each ships with fixtures before it ships at all. No skill acts on
+production. No engine is built in this phase.
+
+**Done when:** a fixture repository can run the `feature` and `bugfix`
+tracks from request to review, stop and resume, and a skipped gate, a forged
+approval or a loop that passes its limit is rejected by a checker.
+
 ## Deferred: multi-agent orchestration
 
 Running several skills as a chain, with an approval between each step, is
 the process level. It needs integration, approval points, and monitoring,
 and it pays off only once the single skills are reliable and used.
-Revisit it when:
+Phase 9 builds the data and checker part of it. An engine stays deferred, and the
+rest of this section applies to it. Revisit an engine when:
 
 - the skills in phases 4 to 6 pass three behaviour runs in three, and
 - people use two or more of them together often enough that the handoff is
