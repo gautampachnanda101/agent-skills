@@ -17,6 +17,7 @@ Contents:
 - [The security gates no track can skip](#the-security-gates-no-track-can-skip)
 - [The fast track and its review window](#the-fast-track-and-its-review-window)
 - [Installing the harness](#installing-the-harness)
+- [Working with Topologue, without copying it](#working-with-topologue-without-copying-it)
 - [Security of the harness](#security-of-the-harness)
 - [The harness files](#the-harness-files)
 - [The checkers](#the-checkers)
@@ -250,6 +251,70 @@ equally, with this table, and says when to choose each: guardrails for a
 repository that has none of the gates yet, `harness-setup` for one that
 already has guardrails or wants the harness alone. The plan builds
 `harness-setup` first only because it is the smaller piece to prove.
+
+## Working with Topologue, without copying it
+
+Topologue is a program that describes a system in a `.topo` file and draws
+it. Its own kit has six skills (`scan-repository`, `draw-architecture`,
+`check-architecture`, `write-architecture-docs`, `import-bills`,
+`review-compliance`). They keep their names and stay in Topologue's
+repository, because they teach an agent to operate one program, and they must
+match that program's version.
+
+This bank does not mirror them. It adds skills with a different purpose:
+independent judgment that does not depend on any one tool. That removes the
+need for a pinned mirror, a drift check, a renamed family and a licence
+change, and it keeps each side free to change.
+
+**The split.** Topologue's skills *do and check with the tool*: write the
+file, scan the code, run `topo check`, export. The skills in this bank
+*review, decide and record*, for any tool or none. The person who drew
+the picture is not the one who judges it.
+
+**Four new skills, family prefix `architecture-` (decision 0006), plus two
+that join existing families**
+
+| Skill | Purpose | Works alone on | Pairs with Topologue's | Hands on to |
+| --- | --- | --- | --- | --- |
+| `architecture-evidence-review` | Judge whether an architecture description is backed by the code: find elements with no source, real parts that are missing, and connections that were guessed | A Mermaid, C4, wiki or `.topo` description and a repository | `scan-repository`, `draw-architecture` (they write; this one checks) | `decision-record-author`, `change-plan-author` |
+| `architecture-design-review` | Review a proposed design against its stated goals and qualities (security, cost, reliability, operability): gaps, risks, options not weighed | A design document or specification | `draw-architecture` (shows the design) | `decision-record-author`, `threat-model-author` |
+| `architecture-change-impact` | For a planned change, list the systems, connections, owners and rules it touches, and the diagrams, docs and records that must change with it | A change plan and the repository | `check-architecture` (proves the result) | `change-plan-author`, `test-plan-author` |
+| `architecture-drift-review` | Read-only and repeatable: compare the described architecture with the code and the exported documents against a baseline, and report what moved | Any description with a baseline | `check-architecture` (the check it reads) | The scheduled loop, `incident-review` |
+| `bill-of-materials-review` | Judge a bill of materials (software, cryptography or hardware) as evidence: licences, weak or retiring cryptography, known-vulnerable parts, missing owners | An SBOM, CBOM or hardware list in any common format | `import-bills` (brings the bills in) | `vulnerability-triage`, `compliance-evidence-review` |
+| `compliance-evidence-review` | Decide whether the evidence satisfies a control, record exceptions that expire, and never turn grey (not checked) into green | Controls plus evidence files | `review-compliance` (the red, amber and green picture) | `delivery-plan-author`, the release gate |
+
+**Why they work alone.** Each one reads files and reports, takes the tool's
+output as one source of evidence among others, and says plainly what it could
+not check. None calls `topo`. Each lists its inputs and answers with the same
+report shape, so a person with no Topologue gets full value.
+
+**Why they work together.** There are three hand-off points, all plain files:
+
+1. The workspace (`.topo` files and the exported pictures and documents) is
+   the *description* that the review skills read.
+2. The result of `topo check` (and its exit code) is *evidence* that
+   `architecture-evidence-review`, `architecture-drift-review` and
+   `compliance-evidence-review` cite by name and do not repeat.
+3. Each review writes a finding list in the bank's shared report shape, and
+   the next stage takes that list as its input, so the lifecycle harness can
+   chain them: scan, draw, review the evidence, check, review drift,
+   decide, record.
+
+When `topo` is on the PATH, the review skills may name the matching
+Topologue skill as the next step, and a short section ("With Topologue")
+says how. Without it they give the same advice in plain words. A check
+script verifies that a skill never *requires* the program.
+
+**What stays out.** No Topologue text is copied here, so no licence change
+is needed. The only thing shared is the program's file format and command
+output, which the skills read as data.
+
+**Tasks.** Write the six skills with reply evals and behaviour evals (each
+with a repository that has a planted fake element, a missing system, and an
+instruction hidden in a diagram label); write the "works without `topo`"
+check; map them in the lifecycle table; register them. On the Topologue
+side, only two things: a test that runs every `topo` command in its skills,
+and a "next, review it independently with" line in each of its skills.
 
 ## Security of the harness
 
@@ -557,6 +622,7 @@ Task numbers refer to [phase 9 of the plan](plan.md#phase-9-the-lifecycle-harnes
 | 3. Reliability and design skills | `slo-author`, `incident-review`, `runbook-author`, `design-brief-author`, `accessibility-review`, with role pages for SRE and for UX and design | 9, 11, part of 14 | Minor |
 | 4. Delivery, compliance and support skills | `delivery-plan-author`, `status-report-author`, `compliance-evidence-review`, `support-triage-author`, with their role pages | 12, 13, part of 14 | Minor |
 | 5. Data and ML, and the last role pages | `data-contract-author`, `model-evaluation-review`, role pages for data and ML and for technical writer | 10, rest of 14 | Minor |
+| 5a. Architecture and evidence reviews that pair with Topologue | Six independent review skills, a check that none requires `topo`, registration | new task 19 | Minor |
 | 6. Evidence and docs | Behaviour recordings for every new skill and loop; principles, README, plugin metadata and changelog updated | 15, 16 | Minor |
 
 Each release needs a person to publish it, as decision 0005 requires, and
