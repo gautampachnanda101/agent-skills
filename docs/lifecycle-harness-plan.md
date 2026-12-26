@@ -107,7 +107,7 @@ team has not confirmed.
 | Full CI | Which checks are required before merge | Read from the repository's branch rules and workflows |
 | Branches, commits, versions | Naming, commit style, changelog and version rules | Read from the repository |
 | Review window after a fast track | Windows for each severity and impact, shorter than or equal to the ceiling | The matrix in [the fast track](#the-fast-track-and-its-review-window) |
-| Scheduled checks | Which scheduled loops run, how often, and by CI or by an assistant scheduler | None until chosen |
+| Scheduled checks | Which scheduled loops run, how often, and by CI, an operating system timer or an assistant scheduler | None until chosen |
 | Round limits | Limits for the fix and review loops | Three and two |
 
 `check-harness.mjs` validates this file like any other harness file, and
@@ -137,6 +137,33 @@ by `check-harness.mjs`.
 
 A baseline gate marked passed with no evidence fails the state check, so a
 gate cannot be skipped by saying it passed.
+
+### Relaxing a baseline gate later, on evidence
+
+All ten gates apply now. The owner expects to relax some later if the
+evidence shows a gate costs more than it protects, so the design includes
+the way to do that. It is deliberately slower than skipping a gate.
+
+- **Evidence comes from the harness itself.** `scripts/report-gates.mjs`
+  reads the state files and reports, for each gate: how often it ran, how
+  often it failed, how often a failure was a real defect and how long it took.
+  Without a report, a relaxation has no support.
+- **A relaxation is a decision record.** It names the gate, what changes
+  (for example a shorter independent-review rule for a repository with one
+  contributor), the evidence from the report, an expiry date and who accepted
+  it. `check-harness.mjs` accepts a relaxation only if the record exists and is
+  Accepted, cites a gate report, has an expiry and is signed by the code
+  owner. A relaxation with no record, no evidence or an expired date fails.
+- **Relaxations are scoped and expire.** One gate, one repository, one track,
+  with an end date. At the end date the gate returns unless the record is
+  renewed with a new report.
+- **Some things cannot be relaxed.** The security gates S4 (secrets and
+  personal data), S8 (production through reviewed code) and S10 (the merge
+  gate) never accept a relaxation. The other security gates accept only an
+  expiring accepted risk, as above, never a standing relaxation.
+- **The format is ready now.** The relaxation record template, the report
+  script and the checker rule are part of milestone 1, so the first
+  relaxation, if ever, needs no new design.
 
 ## The security gates no track can skip
 
@@ -391,12 +418,22 @@ Rules for all four loops:
 - Each round is a line in the state file's audit log, so the checker can
   count rounds from the file, not from the model's claim.
 - A person can stop any loop by saying so; the stop is recorded.
-- The scheduled loop ships two ways, both read-only: a CI template that pins
-  its actions like every other workflow here, and a recipe for an
-  assistant that has a scheduler. The first recipe is for Claude Code, whose
-  scheduled tasks can be created and run in the environment this bank is
-  built in. A recipe for any other assistant is written only after someone has
-  run it there, and is listed as unverified until then.
+- The scheduled loop is independent of any assistant or vendor. Its core is
+  one command, `node scripts/run-scheduled-check.mjs <check>`, which runs a
+  read-only check, writes a report to a fixed place and exits non-zero on a
+  blocking finding. Anything that can run a command on a timer can run it:
+  a CI schedule, a cron entry, a systemd or launchd timer, an assistant's
+  scheduler, or a person. Each way is an adapter that only calls that
+  command, so the loop behaves the same everywhere.
+- The adapters shipped first are a CI schedule (a pinned workflow template,
+  with the same command for other CI systems), an operating system timer
+  recipe, and a neutral assistant recipe: a short prompt plus the command,
+  written in plain terms with no assistant-specific syntax, for any
+  assistant that can run a task on a timer. A recipe tuned to one assistant's
+  scheduler is an additional adapter, added when someone has run it there, and
+  listed as unverified until then. No assistant is first or preferred.
+- Adding an adapter means adding one file and one test that checks it calls
+  `run-scheduled-check.mjs` and nothing else.
 
 ## The lifecycle, stage by stage
 
@@ -569,6 +606,7 @@ No outside accounts, services or new runtime dependencies are needed. Node
 | A model-written review or status report makes things up | Every claim must cite a source file, and the checker fails a claim with no source |
 | Assistants change their settings formats | The guardrails templates already carry this risk; keep their tests per assistant |
 | A fast change is merged and its review never happens | The review window comes from severity and impact, the state check fails when it is overdue and blocks the next fast change |
+| A relaxation hardens into a permanent skip | It expires, it is scoped, and it needs a fresh gate report to renew |
 | A team skips the baseline by editing its ways-of-working file | `check-harness.mjs` rejects any file that removes a baseline gate, and a CODEOWNERS line makes the change reviewable |
 | Many new skills overload owners | Each skill needs a named owner before it starts; the owner can say which to defer |
 
@@ -581,7 +619,7 @@ The owner answered the plan's first open questions on 2026-12-27:
 | Who chooses the track? | Not answered directly. It is a team setting, with the assistant proposing and a person confirming as the default | [Ways of working](#ways-of-working-each-team-sets-its-own) |
 | Where does state live? | The engineering team decides, and specifies its preferences and ways of working | [Ways of working](#ways-of-working-each-team-sets-its-own) |
 | Which gates can no track skip? | Full CI, local validation, and all software engineering best practices | [The baseline gates](#the-baseline-gates-no-track-can-remove) |
-| Scheduled loop: CI only? | Both a CI template and an assistant scheduler recipe | [The four loops](#the-four-loops) |
+| Scheduled loop: CI only? | Both a CI template and an assistant scheduler recipe, and it must not be specific to one assistant | [The four loops](#the-four-loops) |
 | Install through `repository-guardrails` or its own skill? | Both, with the trade-offs spelled out | [Installing the harness](#installing-the-harness) |
 
 Two more answers, on 2026-12-27:
@@ -595,8 +633,8 @@ And three more, also on 2026-12-27:
 
 | Question | Answer | Where it landed |
 | --- | --- | --- |
-| Are the baseline gates too strict for a one-person repository? | No. Keep them all | [The baseline gates](#the-baseline-gates-no-track-can-remove) |
-| Which assistants get a scheduler recipe? | The owner left the choice to the builder, who recommends Claude Code first and CI for everything else, and no recipe for an assistant nobody has run | [The four loops](#the-four-loops) |
+| Are the baseline gates too strict for a one-person repository? | No. Keep them all now, and build in a way to relax one later if evidence shows it is needed | [The baseline gates](#the-baseline-gates-no-track-can-remove) |
+| Which assistants get a scheduler recipe? | None is first. One neutral core command, with adapters for CI, an operating system timer and any assistant, each added when someone has run it | [The four loops](#the-four-loops) |
 | Which install route do the docs recommend first? | Both, presented equally | [Installing the harness](#installing-the-harness) |
 
 Nothing in the plan is open any more. Two things stay as defaults the team
