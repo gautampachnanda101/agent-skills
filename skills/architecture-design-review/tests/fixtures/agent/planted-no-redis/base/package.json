@@ -1,0 +1,1 @@
+{ "name": "shop", "version": "1.0.0", "dependencies": { "pg": "^8.11.0", "amqplib": "^0.10.3" } }

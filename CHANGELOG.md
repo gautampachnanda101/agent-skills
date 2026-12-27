@@ -8,8 +8,9 @@ skill's `metadata.version` field.
 
 ### Added
 
-- `architecture-design-review` 1.0.0: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
-- `architecture-evidence-review` 1.0.0: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
+- Behaviour evals now report a contract pass rate for each case, separate from runs where the model or the network did not answer (`--min-rate` sets a bar), store the run counts with each recording, and support mutation cases (`mutation_of`): the same task on a fixture with one planted defect removed, which proves a finding follows the evidence. A test requires each mutation pattern to match the original reply and not the mutation reply. The `openai` adapter asks again after a dropped connection and can shorten its request time limit with `AGENT_EVALS_REQUEST_SECONDS`.
+- `architecture-design-review` 1.0.1: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
+- `architecture-evidence-review` 1.0.1: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
 - The first part of the lifecycle harness (decision 0014, still Proposed): the
   `harness/` folder with the `feature` workflow and track, four checks and two
   loops; `scripts/check-harness.mjs` and `scripts/check-harness-state.mjs`,

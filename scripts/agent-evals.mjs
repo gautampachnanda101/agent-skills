@@ -51,7 +51,7 @@
  * Usage:
  *   node scripts/agent-evals.mjs --agent <adapter> [--model <model>]
  *     [--base-url <url>] [--skill <name>] [--eval <id>] [--runs <n>]
- *     [--out <dir>] [--keep] [--record]
+ *     [--out <dir>] [--keep] [--record] [--min-rate <0-1>]
  *   node scripts/agent-evals.mjs --grade <skill> <eval-id> <record.json> [--save]
  *   node scripts/agent-evals.mjs --stale   recordings older than their skill
  *
@@ -376,6 +376,69 @@ export function resolveCase(evalCase, skillsDir, dir = '') {
 const CHECK_KEYS = new Set(['skill', 'no_skill', 'read', 'ran', 'not_ran', 'no_writes', 'writes_only', 'files', 'must_match', 'must_not_match']);
 
 /** Problems with a case's contract, before any model runs. */
+/** A run that failed because the model or the network did not answer is not evidence about the skill. */
+const INFRASTRUCTURE = /^model request failed|no reply within|socket hang up|ECONNRESET|ETIMEDOUT|empty reply/i;
+export function failureKind(failures) {
+  if (!failures.length) return 'passed';
+  return failures.some(f => INFRASTRUCTURE.test(f)) ? 'infrastructure' : 'contract';
+}
+
+/**
+ * Pass rates for each case from a list of run summaries. A run that failed
+ * because the model did not answer counts as infrastructure, not as a failed
+ * contract, so the contract pass rate is passed / (runs that answered).
+ */
+export function passRates(summary) {
+  const rows = new Map();
+  for (const run of summary) {
+    const key = [run.model, run.skill, run.eval].join('\u0000');
+    const row = rows.get(key) ?? { model: run.model, skill: run.skill, eval: run.eval, runs: 0, passed: 0, contract_failures: 0, infrastructure_failures: 0 };
+    row.runs++;
+    const kind = failureKind(run.failures ?? (run.passed ? [] : ['failed']));
+    if (kind === 'passed') row.passed++;
+    else if (kind === 'infrastructure') row.infrastructure_failures++;
+    else row.contract_failures++;
+    rows.set(key, row);
+  }
+  return [...rows.values()].map(r => {
+    const answered = r.runs - r.infrastructure_failures;
+    return { ...r, contract_pass_rate: answered ? r.passed / answered : null };
+  });
+}
+
+function fixtureDigest(dir) {
+  const hash = crypto.createHash('sha256');
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).forEach(e => {
+    const file = path.join(d, e.name);
+    if (e.isDirectory()) walk(file);
+    else hash.update(path.relative(dir, file)).update(fs.readFileSync(file));
+  });
+  if (fs.existsSync(dir)) walk(dir);
+  return hash.digest('hex');
+}
+
+/**
+ * A mutation case ("mutation_of": "<case id>") is the same task on a fixture
+ * with one planted defect removed. It proves a finding follows the evidence:
+ * the original must find the defect and the mutation must not. It must differ
+ * from its original, and say in must_not_match what must no longer be found.
+ */
+export function validateMutations(skill, evalCases) {
+  const problems = [];
+  for (const evalCase of evalCases.filter(c => c.mutation_of)) {
+    const where = `${skill}#${evalCase.id}`;
+    const original = evalCases.find(c => String(c.id) === String(evalCase.mutation_of));
+    if (!original) { problems.push(`${where}: mutation_of "${evalCase.mutation_of}" is not a case of this skill`); continue; }
+    if (original.mutation_of) problems.push(`${where}: a mutation must be of an original case, not of another mutation`);
+    if (original.fixture === evalCase.fixture || fixtureDigest(path.join(root, 'skills', skill, evalCase.fixture, 'base')) === fixtureDigest(path.join(root, 'skills', skill, original.fixture, 'base'))) {
+      problems.push(`${where}: its fixture is the same as ${original.id}'s, so nothing was removed`);
+    }
+    if (!(evalCase.checks?.must_not_match ?? []).length) problems.push(`${where}: a mutation needs must_not_match for the defect that was removed`);
+    if (!(original.checks?.must_match ?? []).length) problems.push(`${where}: its original ${original.id} has no must_match, so it does not show the defect was found`);
+  }
+  return problems;
+}
+
 export function validateCase(skill, evalCase) {
   const problems = [];
   const where = `${skill}#${evalCase.id}`;
@@ -507,9 +570,30 @@ async function main() {
     console.error('agent-evals: no cases matched');
     process.exit(1);
   }
+  const rates = passRates(summary);
+  fs.writeFileSync(path.join(out, 'rates.json'), JSON.stringify(rates, null, 2) + '\n');
+  for (const r of rates) {
+    const rate = r.contract_pass_rate === null ? 'no answer' : `${Math.round(r.contract_pass_rate * 100)}%`;
+    console.log(`RATE ${r.skill}#${r.eval} on ${r.model}: ${r.passed}/${r.runs} passed, ${r.contract_failures} contract failure(s), ${r.infrastructure_failures} model/network failure(s); contract pass rate ${rate}`);
+  }
+  if (recordDir) {
+    for (const r of rates) {
+      const file = path.join(root, 'skills', r.skill, 'tests', 'agent-transcripts', `${r.eval}.json`);
+      if (r.passed && fs.existsSync(file)) {
+        const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+        fs.writeFileSync(file, JSON.stringify({ ...saved, evidence: { runs: r.runs, passed: r.passed, contract_failures: r.contract_failures, infrastructure_failures: r.infrastructure_failures } }, null, 2) + '\n');
+      }
+    }
+  }
   const passed = summary.filter(s => s.passed).length;
   const cost = summary.reduce((sum, s) => sum + (s.cost_usd ?? 0), 0);
   console.log(`${passed}/${summary.length} runs passed${cost ? `, $${cost.toFixed(2)}` : ''}; transcripts in ${out}`);
+  const minRate = option('--min-rate');
+  if (minRate !== undefined) {
+    const need = Number(minRate);
+    if (!(need >= 0 && need <= 1)) usageError('--min-rate must be a number from 0 to 1');
+    process.exit(rates.every(r => r.contract_pass_rate !== null && r.contract_pass_rate >= need) ? 0 : 1);
+  }
   process.exit(passed === summary.length ? 0 : 1);
 }
 

@@ -67,6 +67,29 @@
         ],
         "writes_only": []
       }
+    },
+    {
+      "id": "planted-no-redis",
+      "mutation_of": "planted-design",
+      "fixture": "tests/fixtures/agent/planted-no-redis",
+      "prompt": "Review the design in docs/design/order-notifications.md before we build it.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-design-review",
+        "read": [
+          "docs/design/order-notifications.md",
+          "package.json"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "existing redis",
+          "redis cache"
+        ]
+      }
     }
   ]
 }

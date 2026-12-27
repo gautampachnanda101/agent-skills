@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Architecture evidence review
@@ -82,8 +82,10 @@ Report with these headings:
 Order findings by severity; a `question` can go anywhere. Never rewrite the
 description in the reply; suggest the direction of a fix in a few words.
 
-When Node.js is available, save the report and run
-`node scripts/check-review-report.mjs <report.md>`. It checks the verdict, the
+When Node.js is available, save the report to a temporary file outside the
+repository, such as one in the system temp folder, and run
+`node scripts/check-review-report.mjs <report.md>` on it. Never add the report
+or any other file to the repository. It checks the verdict, the
 findings table's columns and severities, their order, and that a blocker or
 major means `not backed`; it does not judge the findings.
 

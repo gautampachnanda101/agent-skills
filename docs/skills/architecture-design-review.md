@@ -1,6 +1,6 @@
 # architecture-design-review
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-design-review/SKILL.md) · plugin name `agent-skills:architecture-design-review`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-design-review/SKILL.md) · plugin name `agent-skills:architecture-design-review`**
 
 Reviews a proposed design before anyone builds it, the way the people who
 build it, run it, and secure it would have to use it. It checks the design
