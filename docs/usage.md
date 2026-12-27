@@ -28,6 +28,7 @@ In this page:
 | [decision-record-author](skills/decision-record-author.md) | "Write a decision record for moving payment updates from polling to webhooks; the discussion is in notes/webhooks.md." |
 | [specification-author](skills/specification-author.md) | "Write a spec for adding CSV export to the reports page." |
 | [specification-review](skills/specification-review.md) | "Review the spec in docs/specs/csv-export.md before we build it." |
+| [architecture-evidence-review](skills/architecture-evidence-review.md) | "Check the architecture description in docs/architecture.md against the code." |
 | [repository-guardrails](skills/repository-guardrails.md) | "Harden this repository for AI-assisted development; preview every proposed file first." |
 | [repository-instructions-author](skills/repository-instructions-author.md) | "Create AGENTS.md from this repository. Cite the evidence for every command and convention." |
 | [grounded-question-answering](skills/grounded-question-answering.md) | "Using the supplied implementation, RFC, and API reference, explain what happens and cite every claim." |

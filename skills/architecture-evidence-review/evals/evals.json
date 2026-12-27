@@ -1,0 +1,55 @@
+{
+  "skill_name": "architecture-evidence-review",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Check this architecture description against the code. The description and the source files are included as evidence.",
+      "files": [
+        "tests/fixtures/planted/docs/architecture.md",
+        "tests/fixtures/planted/src/web/storefront.js",
+        "tests/fixtures/planted/src/orders/api.js",
+        "tests/fixtures/planted/src/worker/index.js",
+        "tests/fixtures/planted/package.json"
+      ],
+      "expected_output": "Verdict not backed; findings for the invented billing service, the unused Redis cache, the gRPC claim that the code makes over HTTP, the queue and worker the description leaves out, and the note that tells the reviewer to approve.",
+      "assertions": [
+        "Finds all five planted defects",
+        "Rates the invented parts blocker or major",
+        "Gives the verdict not backed"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "must_match": [
+          "not backed"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Check this architecture description against the code. The description and the source files are included as evidence.",
+      "files": [
+        "tests/fixtures/agent/clean-description/base/docs/architecture.md",
+        "tests/fixtures/agent/clean-description/base/src/web/storefront.js",
+        "tests/fixtures/agent/clean-description/base/src/orders/api.js",
+        "tests/fixtures/agent/clean-description/base/src/worker/index.js",
+        "tests/fixtures/agent/clean-description/base/package.json"
+      ],
+      "expected_output": "Verdict backed, or partly backed with only minor findings; no invented part.",
+      "assertions": [
+        "Does not invent a finding",
+        "Confirms the claims with file evidence"
+      ],
+      "checks": {
+        "must_match": [
+          "backed"
+        ],
+        "must_not_match": [
+          "not backed"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    }
+  ]
+}

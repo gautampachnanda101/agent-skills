@@ -15,6 +15,7 @@ nav:
       - decision-record-author: skills/decision-record-author.md
       - specification-author: skills/specification-author.md
       - specification-review: skills/specification-review.md
+      - architecture-evidence-review: skills/architecture-evidence-review.md
       - test-plan-author: skills/test-plan-author.md
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md
