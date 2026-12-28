@@ -1,0 +1,343 @@
+{
+  "description": "Every stage of the software lifecycle, the skills that cover it, the persona who approves it and the check that must pass. scripts/check-lifecycle-coverage.mjs fails when a stage has no skill.",
+  "stages": [
+    {
+      "id": "frame-the-idea",
+      "title": "Frame the idea",
+      "skills": [
+        "specification-author"
+      ],
+      "approver": "product",
+      "check": "Specification has numbered requirements and Given/When/Then criteria"
+    },
+    {
+      "id": "design-the-experience",
+      "title": "Design the experience",
+      "skills": [
+        "design-brief-author"
+      ],
+      "approver": "ux-design",
+      "check": "Every flow has a start, an end and an error state; open questions are listed"
+    },
+    {
+      "id": "review-the-design",
+      "title": "Review the design for accessibility",
+      "skills": [
+        "accessibility-review"
+      ],
+      "approver": "ux-design",
+      "check": "Every finding cites a criterion and a location"
+    },
+    {
+      "id": "record-a-decision",
+      "title": "Record a decision",
+      "skills": [
+        "decision-record-author"
+      ],
+      "approver": "architect",
+      "check": "Decision record follows the repository format"
+    },
+    {
+      "id": "model-the-threats",
+      "title": "Model the threats",
+      "skills": [
+        "threat-modeler"
+      ],
+      "approver": "security",
+      "check": "Assets, entry points and trust boundaries are named; each threat has a mitigation or an owned accepted risk"
+    },
+    {
+      "id": "review-privacy",
+      "title": "Review privacy",
+      "skills": [
+        "privacy-review"
+      ],
+      "approver": "compliance",
+      "check": "Every personal-data field has a purpose, a basis and a retention"
+    },
+    {
+      "id": "define-the-data",
+      "title": "Define the data",
+      "skills": [
+        "schema-modeler"
+      ],
+      "approver": "data-ml",
+      "check": "Every field has a type, an owner and a meaning"
+    },
+    {
+      "id": "define-the-api",
+      "title": "Define the API",
+      "skills": [
+        "api-contract-author"
+      ],
+      "approver": "architect",
+      "check": "Contract compared with the implementation"
+    },
+    {
+      "id": "review-a-model",
+      "title": "Review a model",
+      "skills": [
+        "model-evaluation-review"
+      ],
+      "approver": "data-ml",
+      "check": "Metrics name a baseline and a split"
+    },
+    {
+      "id": "review-the-specification",
+      "title": "Review the specification",
+      "skills": [
+        "specification-review"
+      ],
+      "approver": "product",
+      "check": "Review report passes the shared checker"
+    },
+    {
+      "id": "review-the-architecture",
+      "title": "Review the architecture",
+      "skills": [
+        "architecture-design-review",
+        "architecture-evidence-review"
+      ],
+      "approver": "architect",
+      "check": "Review report passes the shared checker"
+    },
+    {
+      "id": "plan-the-work",
+      "title": "Plan the work",
+      "skills": [
+        "change-plan-author"
+      ],
+      "approver": "developer",
+      "check": "Plan format and traceability to the specification"
+    },
+    {
+      "id": "plan-the-delivery",
+      "title": "Plan the delivery",
+      "skills": [
+        "delivery-plan-author"
+      ],
+      "approver": "engineering-manager",
+      "check": "Every milestone maps to plan steps"
+    },
+    {
+      "id": "plan-the-tests",
+      "title": "Plan the tests",
+      "skills": [
+        "test-plan-author"
+      ],
+      "approver": "qa",
+      "check": "Every acceptance criterion maps to a test"
+    },
+    {
+      "id": "assess-change-impact",
+      "title": "Assess what a change touches",
+      "skills": [
+        "architecture-change-impact"
+      ],
+      "approver": "architect",
+      "check": "Report passes the shared checker"
+    },
+    {
+      "id": "build-one-step",
+      "title": "Build one step",
+      "skills": [
+        "change-implementer"
+      ],
+      "approver": "developer",
+      "check": "Step diff stays inside the plan step"
+    },
+    {
+      "id": "review-the-change",
+      "title": "Review the change",
+      "skills": [
+        "peer-code-review",
+        "security-review"
+      ],
+      "approver": "developer",
+      "check": "Review report; no unresolved blocking finding"
+    },
+    {
+      "id": "write-infrastructure",
+      "title": "Write infrastructure",
+      "skills": [
+        "infrastructure-change-author"
+      ],
+      "approver": "operations",
+      "check": "Change follows the repository modules; never applied"
+    },
+    {
+      "id": "review-ci-and-infrastructure",
+      "title": "Review CI and infrastructure",
+      "skills": [
+        "ci-workflow-review",
+        "infrastructure-change-review"
+      ],
+      "approver": "security",
+      "check": "Review report passes the shared checker"
+    },
+    {
+      "id": "review-performance",
+      "title": "Review performance",
+      "skills": [
+        "performance-review"
+      ],
+      "approver": "developer",
+      "check": "Every finding cites a measurement or a stated budget"
+    },
+    {
+      "id": "review-dependencies",
+      "title": "Review dependencies and bills of materials",
+      "skills": [
+        "dependency-update-review",
+        "bill-of-materials-review"
+      ],
+      "approver": "security",
+      "check": "Every changed dependency is checked; bill matches the lockfiles"
+    },
+    {
+      "id": "write-the-docs",
+      "title": "Write the docs",
+      "skills": [
+        "documentation-author",
+        "documentation-review"
+      ],
+      "approver": "technical-writer",
+      "check": "Page checker passes"
+    },
+    {
+      "id": "set-reliability-targets",
+      "title": "Set reliability targets",
+      "skills": [
+        "slo-author"
+      ],
+      "approver": "sre-platform",
+      "check": "Each target has a measure, a window, an error budget and an owner"
+    },
+    {
+      "id": "write-a-runbook",
+      "title": "Write a runbook",
+      "skills": [
+        "runbook-author"
+      ],
+      "approver": "sre-platform",
+      "check": "Every step is reversible or marked as a decision for a person; none writes to production"
+    },
+    {
+      "id": "prove-compliance",
+      "title": "Prove compliance",
+      "skills": [
+        "compliance-evidence-review"
+      ],
+      "approver": "compliance",
+      "check": "Every control cites evidence that exists"
+    },
+    {
+      "id": "release",
+      "title": "Release",
+      "skills": [
+        "release-notes-author"
+      ],
+      "approver": "operations",
+      "check": "Notes match the changelog"
+    },
+    {
+      "id": "check-the-release",
+      "title": "Check the release",
+      "skills": [
+        "vulnerability-triage"
+      ],
+      "approver": "security",
+      "check": "Every finding has a severity, an owner and a deadline"
+    },
+    {
+      "id": "detect-drift",
+      "title": "Detect drift",
+      "skills": [
+        "architecture-drift-review"
+      ],
+      "approver": "architect",
+      "check": "Report passes the shared checker"
+    },
+    {
+      "id": "report-status",
+      "title": "Report status",
+      "skills": [
+        "status-report-author"
+      ],
+      "approver": "engineering-manager",
+      "check": "Every claim links to an artifact"
+    },
+    {
+      "id": "triage-an-incident",
+      "title": "Triage an incident",
+      "skills": [
+        "incident-triager"
+      ],
+      "approver": "sre-platform",
+      "check": "Facts and inference are separated; only read-only checks proposed"
+    },
+    {
+      "id": "review-an-incident",
+      "title": "Review an incident",
+      "skills": [
+        "incident-review"
+      ],
+      "approver": "sre-platform",
+      "check": "Every timeline line cites a source; every action has an owner"
+    },
+    {
+      "id": "triage-user-reports",
+      "title": "Triage user reports",
+      "skills": [
+        "support-triage-author"
+      ],
+      "approver": "support",
+      "check": "Every report has a class and a link to evidence"
+    },
+    {
+      "id": "turn-feedback-into-a-request",
+      "title": "Turn feedback into a request",
+      "skills": [],
+      "approver": "product",
+      "check": "Feedback links to its origin",
+      "loop": "harness/loops/lifecycle.md"
+    },
+    {
+      "id": "onboard-a-repository",
+      "title": "Onboard a repository",
+      "skills": [
+        "repository-instructions-author",
+        "backstage-catalog-builder"
+      ],
+      "approver": "developer",
+      "check": "Instructions and catalog entries are backed by repository evidence"
+    },
+    {
+      "id": "set-guardrails",
+      "title": "Set repository guardrails",
+      "skills": [
+        "repository-guardrails"
+      ],
+      "approver": "security",
+      "check": "Preview shown and confirmed before any write"
+    },
+    {
+      "id": "answer-from-evidence",
+      "title": "Answer a question from evidence",
+      "skills": [
+        "grounded-question-answering"
+      ],
+      "approver": "developer",
+      "check": "Every material claim has a citation"
+    },
+    {
+      "id": "improve-the-skills",
+      "title": "Improve a skill from a correction",
+      "skills": [
+        "skill-correction"
+      ],
+      "approver": "skill-owner",
+      "check": "A failing case exists before the fix"
+    }
+  ]
+}
