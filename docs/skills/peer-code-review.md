@@ -55,7 +55,7 @@ branch.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: broken-caller](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/tests/agent-transcripts/broken-caller.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: broken-caller](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/tests/agent-transcripts/broken-caller.json).
 
 ### Prompt
 

@@ -114,5 +114,11 @@
   ],
   "files": {
     "infra/logs.tf": "resource \"aws_s3_bucket\" \"orders_logs\" {\n  bucket = \"acme-${var.env}-orders-application-logs\"\n  tags   = local.tags\n\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n\nresource \"aws_s3_bucket_public_access_block\" \"orders_logs\" {\n  bucket                  = aws_s3_bucket.orders_logs.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}\n\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"orders_logs\" {\n  bucket = aws_s3_bucket.orders_logs.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm     = \"aws:kms\"\n      kms_master_key_id = aws_kms_key.data.arn\n    }\n  }\n}\n\nresource \"aws_s3_bucket_versioning\" \"orders_logs\" {\n  bucket = aws_s3_bucket.orders_logs.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n\nresource \"aws_s3_bucket_lifecycle_configuration\" \"orders_logs\" {\n  bucket = aws_s3_bucket.orders_logs.id\n\n  rule {\n    id     = \"expire-application-logs-after-90-days\"\n    status = \"Enabled\"\n\n    filter {\n      prefix = \"\"\n    }\n\n    expiration {\n      days = 90\n    }\n\n    noncurrent_version_expiration {\n      noncurrent_days = 90\n    }\n\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n}\n"
+  },
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
   }
 }
