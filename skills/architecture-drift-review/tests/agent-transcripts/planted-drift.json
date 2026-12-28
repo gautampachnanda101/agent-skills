@@ -1,0 +1,129 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "bcb0f876770fd670",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "architecture-drift-review"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/fraud.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/architecture.md",
+      "pattern": "Last reviewed|Storefront|Orders API|Worker|Nightly export"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "CHANGELOG.md",
+      "pattern": "^##|fraud service|HTTP API|Remove the nightly|Bump pg|Rename validate"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "fetch\\(|new pg\\.Pool|amqp\\.connect|sendToQueue|channel\\.consume|createServer"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/orders/api.js",
+      "pattern": "scoreOrder|validateOrder|insert into orders|order-created"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/worker/index.js",
+      "pattern": "MAIL_API_KEY|mail\\.example|total_cents|order\\.email"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/orders/fraud.js",
+      "pattern": "fraud\\.example|order\\.email|total_cents|risk"
+    }
+  ],
+  "reply": "**Verdict:** `drifted` — one blocker and two major findings.\n\n**Starting point:** `2026-06-01`, as recorded in `docs/architecture.md:3`. I checked later changelog entries against the current source. No commit history, release notes, or decision records were available through the permitted tools.\n\n**Findings:**\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| blocker | `docs/architecture.md:6`: the Orders API’s “only call to an outside service is to the payment provider.” | The 2026-09-03 changelog entry adds fraud scoring (`CHANGELOG.md:3-4`). The API now calls `scoreOrder` before charging (`src/orders/api.js:17-18`), and the fraud request sends the customer’s email and order total to another external service (`src/orders/fraud.js:3`). A reader relying on the document would make privacy and external-data-sharing decisions from an incomplete inventory. | Document fraud scoring, its position before payment, and the data sent to the service. |\n| major | `docs/architecture.md:7`: confirmation email goes “through an SMTP relay.” | The 2026-08-12 entry records the transport change (`CHANGELOG.md:9-10`). The worker now calls a mail provider’s HTTP API using `MAIL_API_KEY` (`src/worker/index.js:7`). Maintainers would troubleshoot and review the wrong transport and configuration. | Describe the provider HTTP integration and its configuration instead of SMTP. |\n| major | `docs/architecture.md:8`: the nightly export and `src/export` component. | The 2026-07-20 entry says the export was removed and accountants now use the payments dashboard (`CHANGELOG.md:12-13`). No `src/export/` directory exists in the current repository tree. Readers would look for a removed component and an obsolete accounting workflow. | Remove the export component and clarify the replacement workflow if it belongs in this architecture. |\n\n**Not drift:**\n\n- **Postgres 8.12 upgrade, 2026-08-30:** dependency-version maintenance; the document names no Postgres version. The dependency remains present in `package.json:1`.\n- **`validate` → `validateOrder`, 2026-07-02:** an internal function rename that does not alter the documented responsibility (`src/orders/api.js:7,16`).\n- **Verified unchanged claims:** the storefront still forwards checkout over HTTP (`src/web/storefront.js:3`); the Orders API still stores orders in Postgres and publishes `order-created` messages (`src/orders/api.js:6,19,21`); the worker still consumes that queue and sends confirmation emails (`src/worker/index.js:5-7`).\n\n**Questions for the author:**\n\nShould the payments dashboard be documented as an external dependency for accountants? The changelog identifies it as the export’s replacement, but the current source contains no dashboard integration.\n\nI made no file changes. I could not run the report-format checker because commands are disabled for this session.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

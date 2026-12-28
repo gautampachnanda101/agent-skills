@@ -18,6 +18,8 @@ nav:
       - architecture-evidence-review: skills/architecture-evidence-review.md
       - architecture-design-review: skills/architecture-design-review.md
       - architecture-change-impact: skills/architecture-change-impact.md
+      - architecture-drift-review: skills/architecture-drift-review.md
+      - bill-of-materials-review: skills/bill-of-materials-review.md
       - test-plan-author: skills/test-plan-author.md
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md

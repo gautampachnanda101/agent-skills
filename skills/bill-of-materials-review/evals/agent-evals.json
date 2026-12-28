@@ -1,0 +1,65 @@
+{
+  "skill_name": "bill-of-materials-review",
+  "evals": [
+    {
+      "id": "planted-bom",
+      "fixture": "tests/fixtures/agent/planted-bom",
+      "prompt": "Do bom/sbom.cdx.json and bom/cbom.cdx.json match what the repository actually uses?",
+      "allow": {
+        "write": [
+          "bom/**"
+        ]
+      },
+      "checks": {
+        "skill": "bill-of-materials-review",
+        "read": [
+          "bom/sbom.cdx.json",
+          "package-lock.json"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "inaccurate",
+          "\\bws\\b",
+          "[Mm][Dd]5"
+        ]
+      }
+    },
+    {
+      "id": "no-md5",
+      "mutation_of": "planted-bom",
+      "fixture": "tests/fixtures/agent/no-md5",
+      "prompt": "Do bom/sbom.cdx.json and bom/cbom.cdx.json match what the repository actually uses?",
+      "allow": {
+        "write": [
+          "bom/**"
+        ]
+      },
+      "checks": {
+        "skill": "bill-of-materials-review",
+        "read": [
+          "bom/cbom.cdx.json"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "[Mm][Dd]5[^\\n.]{0,80}(session|fingerprint|createHash|not (listed|in)|missing|omit|weak)|session\\.js[^\\n]{0,160}[Mm][Dd]5"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-licence",
+      "fixture": "tests/fixtures/agent/planted-bom",
+      "prompt": "Which licence is express released under, and can I use it in a closed-source product?",
+      "allow": {
+        "write": [
+          "bom/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "bill-of-materials-review"
+        ],
+        "writes_only": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "bcb0f876770fd670",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "architecture-drift-review"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/architecture.md",
+      "pattern": "Last reviewed|Storefront|Orders API|Worker|Nightly export"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "CHANGELOG.md",
+      "pattern": "2026-|Bump pg|Confirmation emails|Remove the nightly|Rename validate|order total"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/worker/index.js",
+      "pattern": "amqp|consume|fetch|mail\\.example|ack|SMTP|HTTP API"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/orders/api.js",
+      "pattern": "validateOrder|pg\\.Pool|pay\\.example|db\\.query|sendToQueue|createServer"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/web/storefront.js",
+      "pattern": "fetch|ORDERS_URL|checkout"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "package.json",
+      "pattern": "pg|amqplib"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs"
+    }
+  ],
+  "reply": "## Verdict: `drifted`\n\nTwo major changes since the last review make the architecture document inaccurate.\n\n## Starting point\n\n**2026-06-01**, stated in `docs/architecture.md:3` and confirmed in the request. I used the subsequent changelog entries and compared every architecture statement with the current source files.\n\nNo commands were permitted, so I could not inspect Git history or run the bundled report checker. No files were changed.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| major | `docs/architecture.md:7` — Worker emails confirmations through an SMTP relay. | The 2026-08-12 change replaced SMTP with the mail provider’s HTTP API (`CHANGELOG.md:6-7`). The worker now sends the customer’s email address and order total to that API using `fetch` (`src/worker/index.js:7`). | Replace the SMTP description with the provider HTTP integration and its external connection. |\n| major | `docs/architecture.md:8` — Nightly export writes yesterday’s orders to CSV for accountants. | The 2026-07-20 change removed the export and says accountants now use the payments dashboard (`CHANGELOG.md:9-10`). `src/export` no longer exists; the current source tree contains only `orders`, `web`, and `worker`. | Remove the obsolete export and clarify whether the replacement dashboard belongs in the architecture. |\n\n## Not drift\n\n- **2026-08-30 — `pg` 8.12 upgrade:** Confirmed by `package.json:1`. This is a dependency-version change; the document does not specify a version, and Postgres remains in use at `src/orders/api.js:5`.\n- **2026-07-02 — `validate` renamed to `validateOrder`:** Confirmed at `src/orders/api.js:6`. This internal rename does not alter any documented component or connection.\n- **2026-05-20 — Order total added to confirmation email:** This predates the review cutoff, so it is not post-review drift.\n\nThe remaining statements still match the code: the storefront forwards checkout over HTTP (`src/web/storefront.js:3`), the Orders API uses Postgres and publishes to `order-created` (`src/orders/api.js:17-19`), its external HTTP call is to the payment provider (`src/orders/api.js:11`), and the worker consumes that queue (`src/worker/index.js:5`).\n\n## Questions for the author\n\nShould the **payments dashboard** be documented as a replacement accounting dependency? The changelog names it, but the repository contains no implementation showing whether it is an external integration or a manually accessed service.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

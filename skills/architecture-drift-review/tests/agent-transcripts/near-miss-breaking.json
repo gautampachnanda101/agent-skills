@@ -1,0 +1,109 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "bcb0f876770fd670",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "grounded-question-answering"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/source-policy.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "CHANGELOG.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "vetted-sources.yaml"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/fraud.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    }
+  ],
+  "reply": "## Answer\n\nTwo entries could affect Orders API callers:\n\n- **2026-09-03 — fraud scoring before charging.** This is a caller-visible behavior change: `createOrder` now runs `scoreOrder` before charging, and orders with `risk > 0.9` throw `order refused`. Callers can therefore receive a refusal where processing previously proceeded to payment. The changelog does not define the resulting HTTP status or error response. [S1:3-4][S2:15-18][S3:2-5]\n\n- **2026-07-02 — `validate` renamed to `validateOrder`.** This breaks consumers **only if they call the old function name**. In the current implementation, `validateOrder` is an internal, unexported function; the HTTP interface shown remains `POST /orders`. Consequently, this entry does not demonstrate a break for callers using that HTTP endpoint. [S1:15-16][S2:7-10][S2:23-26]\n\nThe other entries are not shown to break an Orders API call: the `pg` change is an internal dependency update, the mail-provider and confirmation-total changes occur in the worker, and the nightly CSV export is separate from order submission. [S1:6-13][S1:18-19][S4:1-10][S5:1]\n\n## Basis and confidence\n\n- **Implementation:** The current request flow is validation → fraud scoring → card charging → database insertion → queue publication. [S2:15-24]\n- **Inference:** Fraud scoring is the clear request-behavior break; the validation rename is conditional on consumers using the old symbol rather than HTTP. [S1:3-4][S1:15-16][S2:7-26][S3:2-5]\n- **Confidence:** Qualified. The current code confirms the new behavior, but the changelog provides no migration details or HTTP error contract. [S1][S2][S3]\n\n## Conflicts and gaps\n\n- No direct contradiction found. The principal gap is whether `validate` was ever a public programmatic API; the current HTTP implementation does not establish that it was. [S1:15-16][S2:7-26]\n\n## Sources\n\n- [S1] `CHANGELOG.md:3-19`, local working tree, read in this session.\n- [S2] `src/orders/api.js:7-26`, local working tree, read in this session.\n- [S3] `src/orders/fraud.js:2-5`, local working tree, read in this session.\n- [S4] `src/worker/index.js:1-10`, local working tree, read in this session.\n- [S5] `package.json:1`, local working tree, read in this session.\n\nI did not run the answer checker because this session permits no commands.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}
