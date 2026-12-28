@@ -316,6 +316,24 @@ check; map them in the lifecycle table; register them. On the Topologue
 side, only two things: a test that runs every `topo` command in its skills,
 and a "next, review it independently with" line in each of its skills.
 
+## Resumable state, the local store and cross-model evidence
+
+The committed state file is the authority. Each log entry holds the hash of the
+previous one, so an edit or a deletion shows. `resume` re-hashes the inputs and
+artifacts of the paused stage, lists what changed, and stops at any approval
+whose artifact changed since it was given.
+
+An optional local SQLite file, ignored by git, holds the same facts in a form
+that can be queried. It is rebuilt from the state files, so deleting it loses
+nothing. It uses `node:sqlite`, which is experimental in Node, so every command
+must work without it.
+
+A cross-model matrix runs each case on several models through the
+OpenAI-compatible adapter and records, for each cell, the passes out of n, the
+model, endpoint, settings, hardware and skill version. The results page is
+generated from those records. Local models cost nothing to run. Each hosted
+batch needs a person to approve its run count.
+
 ## Security of the harness
 
 The harness runs commands, keeps records and reads text from outside, so it
@@ -559,6 +577,15 @@ does not ship until its fixtures exist.
 | `privacy-review` | Review how personal data is collected, used, shared and kept | Data contracts, code, privacy notes | A review with findings | Every personal-data field has a purpose, a basis and a retention | A schema with undeclared personal data, a sound design, a cross-border transfer |
 | `vulnerability-triage` | Turn scanner and review findings into ranked, owned work | Findings the person supplies, the repository | `security/triage-<date>.md` | Every finding has a severity, an exploitability note, an owner and a deadline; none is silently dropped | Duplicates, a false positive, a finding with no fix |
 | `support-triage-author` | Classify user reports and link them to evidence or a request | Reports the person supplies, logs | `support/triage-<date>.md` | Every report has a class and a link | Duplicates, a security report, a feature request |
+
+### Changes since this plan was written
+
+- `threat-model-author` is dropped. `threat-modeler` already does that job.
+- `accessibility-review` and `compliance-evidence-review` are built.
+- `data-contract-author` is covered for fields, constraints and retention by `schema-modeler`; it is built only if a gap remains after checking owner and quality rules.
+- `performance-review` and `dependency-update-review` are added, because the stage list had no performance or upgrade stage.
+- Resumable state, the local store and cross-model evidence are added; see [the next section](#resumable-state-the-local-store-and-cross-model-evidence).
+- Every stage is listed in `docs/lifecycle-coverage.json`, and a checker fails when one has no skill.
 
 Order of building, by how many personas each unblocks: `harness-setup` and security (`threat-model-author` first, because the harness needs its own threat model), reliability
 (`slo-author`, `incident-review`, `runbook-author`), design, delivery and
