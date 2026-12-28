@@ -21,22 +21,49 @@ const SEVERITIES = ['blocker', 'major', 'minor', 'nit', 'question'];
 const COLUMNS = [['severity', /^severity/], ['location', /^location/], ['evidence', /^evidence/], ['suggested direction', /suggest|direction|\bfix/]];
 // A section starts at a heading or a bold label line, such as **Findings**.
 const SECTION = /^(?:#+\s+|\*\*)/;
+const VERDICT_LINE = /^[#*\s]*(?:\d+\.\s*)?[*_]*verdict\b/i;
+const FINDINGS_LINE = /^(?:#+\s+|\*\*)(?:\d+\.\s*)?(?:\*\*)?findings\b/i;
+const FENCE_START = /^(`{3,}|~{3,})/;
 
 function cells(row) {
   return (row.trim().replace(/^\||\|$/g, '').match(/(?:`[^`]*`|\\.|[^|])+|(?<=\|)(?=\|)/g) ?? []).map(cell => cell.trim());
 }
 
 export function verdict(text) {
-  const match = /^[#*\s]*(?:\d+\.\s*)?[*_]*verdict\b[^\n]*(?:\n[ \t]*)*([^\n]*)/im.exec(text);
-  if (!match) return null;
-  const block = `${match[0]}`.toLowerCase().replace(/[`*_]/g, '');
+  const lines = text.split('\n');
+  const at = lines.findIndex(line => VERDICT_LINE.test(line));
+  if (at === -1) return null;
+  // The verdict may sit on the heading line or on the next line that has text.
+  const next = lines.slice(at + 1).find(line => line.trim() !== '') ?? '';
+  const block = `${lines[at]}\n${next}`.toLowerCase().replace(/[`*_]/g, '');
   return VERDICTS.filter(v => block.includes(v)).sort((a, b) => b.length - a.length)[0] ?? '';
 }
 
+// Drops fenced code blocks, so an example inside one is not read as a finding.
+// A fence that is never closed is kept.
+function withoutFences(text) {
+  const kept = [];
+  let open = null;
+  for (const line of text.split('\n')) {
+    if (open) {
+      open.held.push(line);
+      if (line.trimEnd() === open.fence) {
+        kept.push('');
+        open = null;
+      }
+      continue;
+    }
+    const start = FENCE_START.exec(line);
+    if (start) open = { fence: start[1], held: [line] };
+    else kept.push(line);
+  }
+  if (open) kept.push(...open.held);
+  return kept;
+}
+
 export function findings(text) {
-  const body = text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
-  const lines = body.split('\n');
-  const start = lines.findIndex(line => /^(?:#+\s+|\*\*)(?:\d+\.\s*)?(?:\*\*)?findings\b/i.test(line));
+  const lines = withoutFences(text);
+  const start = lines.findIndex(line => FINDINGS_LINE.test(line));
   if (start === -1) return { header: null, rows: [] };
   let header = null;
   const rows = [];
@@ -52,38 +79,48 @@ export function findings(text) {
       continue;
     }
     if (row.every(cell => /^:?-+:?$/.test(cell))) continue;
-    const at = header.findIndex(cell => /^severity/.test(cell));
+    const at = header.findIndex(cell => cell.startsWith('severity'));
     rows.push({ severity: (row[at] ?? '').replace(/[`*_]/g, '').trim().toLowerCase(), text: line });
   }
   return { header, rows };
 }
 
-export function checkReport(text) {
+function verdictProblems(found) {
+  if (found === null) return [{ rule: 'verdict', message: 'no Verdict heading or line' }];
+  if (!found) return [{ rule: 'verdict', message: `the verdict is not one of: ${VERDICTS.join(', ')}` }];
+  return [];
+}
+
+function columnProblems(header) {
+  if (!header) return [{ rule: 'findings', message: 'no Findings section with a table' }];
+  return COLUMNS
+    .filter(([, pattern]) => !header.some(cell => pattern.test(cell)))
+    .map(([name]) => ({ rule: 'columns', message: `the findings table has no ${name} column` }));
+}
+
+// A question is a kind of finding, not a level, so it does not count
+// when checking order.
+function severityProblems(rows) {
   const problems = [];
-  const found = verdict(text);
-  if (found === null) problems.push({ rule: 'verdict', message: 'no Verdict heading or line' });
-  else if (!found) problems.push({ rule: 'verdict', message: `the verdict is not one of: ${VERDICTS.join(', ')}` });
-  const { header, rows } = findings(text);
-  if (!header) problems.push({ rule: 'findings', message: 'no Findings section with a table' });
-  else {
-    for (const [name, pattern] of COLUMNS) {
-      if (!header.some(cell => pattern.test(cell))) problems.push({ rule: 'columns', message: `the findings table has no ${name} column` });
-    }
-  }
-  // A question is a kind of finding, not a level, so it does not count
-  // when checking order.
   let last = -1;
   for (const row of rows) {
     const rank = SEVERITIES.indexOf(row.severity);
     if (rank === -1) {
       problems.push({ rule: 'severity', message: `"${row.severity}" is not a severity: ${row.text.trim().slice(0, 80)}` });
-      continue;
+    } else if (row.severity !== 'question') {
+      if (rank < last) problems.push({ rule: 'order', message: `a ${row.severity} finding comes after a less severe one` });
+      last = Math.max(last, rank);
     }
-    if (row.severity === 'question') continue;
-    if (rank < last) problems.push({ rule: 'order', message: `a ${row.severity} finding comes after a less severe one` });
-    last = Math.max(last, rank);
   }
-  if (found && rows.some(row => row.severity === 'blocker' || row.severity === 'major') && found !== FAIL_VERDICT) {
+  return problems;
+}
+
+export function checkReport(text) {
+  const found = verdict(text);
+  const { header, rows } = findings(text);
+  const problems = [...verdictProblems(found), ...columnProblems(header), ...severityProblems(rows)];
+  const serious = rows.some(row => row.severity === 'blocker' || row.severity === 'major');
+  if (found && serious && found !== FAIL_VERDICT) {
     problems.push({ rule: 'verdict', message: `a blocker or major finding needs the verdict "${FAIL_VERDICT}", not "${found}"` });
   }
   return problems;

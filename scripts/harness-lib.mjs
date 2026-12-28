@@ -110,7 +110,7 @@ export function parseFrontMatter(text) {
   match[1].split(/\r?\n/).forEach((raw, n) => {
     if (raw.trim() === '' || raw.trim().startsWith('#')) return;
     if (raw.startsWith('\t') || /^ *\t/.test(raw)) throw new FormatError(`line ${n + 2}: tabs are not allowed for indentation`);
-    lines.push({ number: n + 2, indent: raw.match(/^ */)[0].length, text: raw.trim() });
+    lines.push({ number: n + 2, indent: /^ */.exec(raw)[0].length, text: raw.trim() });
   });
   if (lines.length === 0) throw new FormatError('front matter is empty');
   const [data, end] = block(lines, 0, lines[0].indent);
@@ -136,7 +136,7 @@ export function listMarkdown(dir) {
 
 /** The date `days` working days after `start`, skipping Saturdays and Sundays. */
 export function addWorkingDays(start, days) {
-  const d = new Date(start.getTime());
+  const d = new Date(start);
   let left = days;
   while (left > 0) {
     d.setUTCDate(d.getUTCDate() + 1);

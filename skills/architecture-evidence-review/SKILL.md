@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Architecture evidence review

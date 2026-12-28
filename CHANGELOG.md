@@ -8,13 +8,13 @@ skill's `metadata.version` field.
 
 ### Added
 
-- `architecture-change-impact` 1.0.0: finds what a planned change touches that its request or plan does not name, such as schema, owners, connections, rules, tests and documents, in the shared findings table.
-- `architecture-drift-review` 1.0.0: finds where an architecture description has gone stale since it was last reviewed, using the changelog and the code, in the shared findings table.
-- `bill-of-materials-review` 1.0.0: checks a software or cryptographic bill of materials against the lockfiles and the code, in the shared findings table.
-- `compliance-evidence-review` 1.0.0: checks whether the claims in a compliance document are supported by evidence in the repository, in the shared findings table. It tests evidence, not law.
+- `architecture-change-impact` 1.0.1: finds what a planned change touches that its request or plan does not name, such as schema, owners, connections, rules, tests and documents, in the shared findings table.
+- `architecture-drift-review` 1.0.1: finds where an architecture description has gone stale since it was last reviewed, using the changelog and the code, in the shared findings table.
+- `bill-of-materials-review` 1.0.1: checks a software or cryptographic bill of materials against the lockfiles and the code, in the shared findings table.
+- `compliance-evidence-review` 1.0.1: checks whether the claims in a compliance document are supported by evidence in the repository, in the shared findings table. It tests evidence, not law.
 - Behaviour evals now report a contract pass rate for each case, separate from runs where the model or the network did not answer (`--min-rate` sets a bar), store the run counts with each recording, and support mutation cases (`mutation_of`): the same task on a fixture with one planted defect removed, which proves a finding follows the evidence. A test requires each mutation pattern to match the original reply and not the mutation reply. The `openai` adapter asks again after a dropped connection and can shorten its request time limit with `AGENT_EVALS_REQUEST_SECONDS`.
-- `architecture-design-review` 1.0.1: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
-- `architecture-evidence-review` 1.0.1: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
+- `architecture-design-review` 1.0.2: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
+- `architecture-evidence-review` 1.0.2: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
 - The first part of the lifecycle harness (decision 0014, still Proposed): the
   `harness/` folder with the `feature` workflow and track, four checks and two
   loops; `scripts/check-harness.mjs` and `scripts/check-harness-state.mjs`,
@@ -29,6 +29,10 @@ skill's `metadata.version` field.
   timer, with a CI, an operating system and an assistant adapter; and
   `scripts/check-redaction.mjs`, which fails on secrets and personal data in
   state files, audit logs and reports without printing them.
+
+### Changed
+
+- The report checker in each review skill is built from smaller functions and no longer uses two regular expressions that could run slowly on long input. It gives the same results on the 56 recorded and edge-case reports it was compared on. A test keeps the six copies in step.
 
 ## [3.0.0] - 2026-12-06
 

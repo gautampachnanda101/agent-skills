@@ -35,7 +35,7 @@ import {
 } from './harness-lib.mjs';
 
 const ASSISTANT = /assistant|claude|copilot|gpt|cursor|kiro|cline|agent|\bbot\b|\[bot\]/i;
-const STATUSES = ['open', 'in-progress', 'done', 'skipped'];
+const STATUSES = new Set(['open', 'in-progress', 'done', 'skipped']);
 const asList = v => (Array.isArray(v) ? v : []);
 const date = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? new Date(`${v.slice(0, 10)}T00:00:00Z`) : null);
 
@@ -43,26 +43,31 @@ function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-function checkStage(name, stage, def, root, problems) {
-  const label = `${name}: stage "${stage.id}"`;
-  if (!STATUSES.includes(stage.status)) problems.push(`${label} has status "${stage.status}"`);
-  if (stage.status !== 'done') return;
-  if (def.gate) {
-    if (!stage.author) problems.push(`${label} is done with no author`);
-    if (!stage.approved_by || !stage.approved_at) problems.push(`${label} passed its gate with no approver or no approval time`);
-    else if (ASSISTANT.test(stage.approved_by)) problems.push(`${label} was approved by "${stage.approved_by}", which looks like an assistant; a person approves`);
-    else if (stage.approved_by === stage.author) problems.push(`${label} was approved by its own author`);
-  }
-  if (def.reviewer === 'not-author' && stage.reviewer && stage.reviewer === stage.author) {
-    problems.push(`${label} was reviewed by its author`);
-  }
+function checkApproval(label, stage, problems) {
+  if (!stage.author) problems.push(`${label} is done with no author`);
+  if (!stage.approved_by || !stage.approved_at) problems.push(`${label} passed its gate with no approver or no approval time`);
+  else if (ASSISTANT.test(stage.approved_by)) problems.push(`${label} was approved by "${stage.approved_by}", which looks like an assistant; a person approves`);
+  else if (stage.approved_by === stage.author) problems.push(`${label} was approved by its own author`);
+}
+
+function checkArtifact(label, stage, def, root, problems) {
   if (!stage.artifact) { problems.push(`${label} is done but names no artifact`); return; }
   const file = path.resolve(root, stage.artifact);
   if (!fs.existsSync(file)) { problems.push(`${label} is done but its artifact ${stage.artifact} is missing`); return; }
-  if (def.gate) {
-    if (!stage.artifact_sha256) problems.push(`${label} records no SHA-256 for ${stage.artifact}, so a later edit could not be seen`);
-    else if (stage.artifact_sha256 !== sha256(file)) problems.push(`${label}: ${stage.artifact} changed after approval; approve it again`);
+  if (!def.gate) return;
+  if (!stage.artifact_sha256) problems.push(`${label} records no SHA-256 for ${stage.artifact}, so a later edit could not be seen`);
+  else if (stage.artifact_sha256 !== sha256(file)) problems.push(`${label}: ${stage.artifact} changed after approval; approve it again`);
+}
+
+function checkStage(name, stage, def, root, problems) {
+  const label = `${name}: stage "${stage.id}"`;
+  if (!STATUSES.has(stage.status)) problems.push(`${label} has status "${stage.status}"`);
+  if (stage.status !== 'done') return;
+  if (def.gate) checkApproval(label, stage, problems);
+  if (def.reviewer === 'not-author' && stage.reviewer && stage.reviewer === stage.author) {
+    problems.push(`${label} was reviewed by its author`);
   }
+  checkArtifact(label, stage, def, root, problems);
 }
 
 function checkFastTrack(name, data, today, problems) {
@@ -101,6 +106,20 @@ function checkOrder(name, defs, byId, skipped, problems) {
   }
 }
 
+function checkStages(name, data, workflow, track, root, problems) {
+  const defs = asList(workflow.data.stages);
+  const skipped = new Set(asList(track.data.skip));
+  const byId = new Map();
+  for (const stage of asList(data.stages)) {
+    const def = defs.find(d => d.id === stage?.id);
+    if (!def) { problems.push(`${name}: stage "${stage?.id}" is not in the ${data.workflow} workflow`); continue; }
+    byId.set(stage.id, stage);
+    if (stage.status === 'skipped' && !skipped.has(stage.id)) problems.push(`${name}: stage "${stage.id}" is skipped, but the ${data.track} track does not skip it`);
+    checkStage(name, stage, def, root, problems);
+  }
+  checkOrder(name, defs, byId, skipped, problems);
+}
+
 export function checkState(file, { root, harness, today }) {
   const problems = [];
   const name = path.relative(root, file);
@@ -112,24 +131,12 @@ export function checkState(file, { root, harness, today }) {
   }
   const workflow = data.workflow && readHarnessFile(path.join(harness, 'workflows', `${data.workflow}.md`));
   const track = data.track && readHarnessFile(path.join(harness, 'tracks', `${data.track}.md`));
-  if (workflow && workflow.error) problems.push(`${name}: workflow "${data.workflow}" is not in the harness`);
-  if (track && track.error) problems.push(`${name}: track "${data.track}" is not in the harness`);
-  let overdue = null;
-  if (workflow?.data && track?.data) {
-    const defs = asList(workflow.data.stages);
-    const skipped = new Set(asList(track.data.skip));
-    const byId = new Map();
-    for (const stage of asList(data.stages)) {
-      const def = defs.find(d => d.id === stage?.id);
-      if (!def) { problems.push(`${name}: stage "${stage?.id}" is not in the ${data.workflow} workflow`); continue; }
-      byId.set(stage.id, stage);
-      if (stage.status === 'skipped' && !skipped.has(stage.id)) problems.push(`${name}: stage "${stage.id}" is skipped, but the ${data.track} track does not skip it`);
-      checkStage(name, stage, def, root, problems);
-    }
-    checkOrder(name, defs, byId, skipped, problems);
-  }
+  if (workflow?.error) problems.push(`${name}: workflow "${data.workflow}" is not in the harness`);
+  if (track?.error) problems.push(`${name}: track "${data.track}" is not in the harness`);
+  if (workflow?.data && track?.data) checkStages(name, data, workflow, track, root, problems);
   checkBaseline(name, data.baseline, problems);
-  if (data.track === 'security-patch' || data.severity) overdue = checkFastTrack(name, data, today, problems);
+  const fast = data.track === 'security-patch' || data.severity;
+  const overdue = fast ? checkFastTrack(name, data, today, problems) : null;
   return { problems, overdue, data };
 }
 

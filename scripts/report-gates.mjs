@@ -18,6 +18,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BASELINE_GATES, readHarnessFile } from './harness-lib.mjs';
 
+function addEntry(row, entry) {
+  row.runs++;
+  if (entry.status === 'failed') {
+    row.failures++;
+    if (entry.defect === true) row.defects++;
+  }
+  if (Number.isInteger(entry.minutes)) row.minutes += entry.minutes;
+}
+
 export function report(files) {
   const rows = new Map(BASELINE_GATES.map(g => [g, { gate: g, runs: 0, failures: 0, defects: 0, minutes: 0 }]));
   const problems = [];
@@ -27,12 +36,7 @@ export function report(files) {
     for (const entry of Array.isArray(read.data.baseline) ? read.data.baseline : []) {
       const row = rows.get(entry?.gate);
       if (!row) { problems.push(`${path.basename(file)}: unknown baseline gate "${entry?.gate}"`); continue; }
-      row.runs++;
-      if (entry.status === 'failed') {
-        row.failures++;
-        if (entry.defect === true) row.defects++;
-      }
-      if (Number.isInteger(entry.minutes)) row.minutes += entry.minutes;
+      addEntry(row, entry);
     }
   }
   const sorted = [...rows.values()].sort((a, b) => a.gate.localeCompare(b.gate));

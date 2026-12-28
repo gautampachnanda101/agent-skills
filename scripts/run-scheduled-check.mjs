@@ -32,6 +32,25 @@ import { readHarnessFile } from './harness-lib.mjs';
 
 const MAX_OUTPUT = 4000;
 
+function substitute(command, values) {
+  const missing = [];
+  const resolved = String(command).replace(/\{([a-z][a-z0-9-]*)\}/g, (_, name) => {
+    if (!(name in values)) { missing.push(name); return ''; }
+    return values[name];
+  });
+  return { resolved, missing };
+}
+
+function unsafeValue(values, root) {
+  const bad = ([, value]) => /\s/.test(value) || value.startsWith('-') || path.relative(root, path.resolve(root, value)).startsWith('..');
+  return Object.entries(values).find(bad)?.[0] ?? null;
+}
+
+function outcome(status, blocking) {
+  if (status === 0) return 'no finding';
+  return blocking ? 'blocking finding' : 'finding (warning)';
+}
+
 export function run({ check, root = process.cwd(), values = {} }) {
   const file = path.join(root, 'harness', 'checks', `${check}.md`);
   if (!/^[a-z][a-z0-9-]*$/.test(check)) return { code: 2, message: `"${check}" is not a check name` };
@@ -39,18 +58,10 @@ export function run({ check, root = process.cwd(), values = {} }) {
   if (read.error) return { code: 2, message: `check "${check}": ${read.error}` };
   const { command, severity, timeout_seconds: timeout, runs } = read.data;
   if (!Array.isArray(runs) || !runs.includes('scheduled')) return { code: 2, message: `check "${check}" is not marked to run on a schedule` };
-  let resolved = String(command);
-  const missing = [];
-  resolved = resolved.replace(/\{([a-z][a-z0-9-]*)\}/g, (_, name) => {
-    if (!(name in values)) { missing.push(name); return ''; }
-    return values[name];
-  });
+  const { resolved, missing } = substitute(command, values);
   if (missing.length > 0) return { code: 2, message: `check "${check}" needs --set ${missing.join(', --set ')}` };
-  for (const [name, value] of Object.entries(values)) {
-    if (/\s/.test(value) || value.startsWith('-') || path.relative(root, path.resolve(root, value)).startsWith('..')) {
-      return { code: 2, message: `value for ${name} must not contain spaces, start with "-" or leave the repository` };
-    }
-  }
+  const unsafe = unsafeValue(values, root);
+  if (unsafe !== null) return { code: 2, message: `value for ${unsafe} must not contain spaces, start with "-" or leave the repository` };
   const problem = commandProblem(resolved, root);
   if (problem) return { code: 2, message: `check "${check}" command ${problem}` };
   const [, ...args] = resolved.trim().split(/\s+/);
@@ -59,7 +70,7 @@ export function run({ check, root = process.cwd(), values = {} }) {
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().slice(0, MAX_OUTPUT);
   const blocking = result.status !== 0 && severity === 'error';
   const report = [`# Scheduled check: ${check}`, '', `- Exit code: ${result.status}`, `- Severity: ${severity}`,
-    `- Result: ${result.status === 0 ? 'no finding' : blocking ? 'blocking finding' : 'finding (warning)'}`, '', '```text', output, '```', ''].join('\n');
+    `- Result: ${outcome(result.status, blocking)}`, '', '```text', output, '```', ''].join('\n');
   const dir = path.join(root, 'harness', 'reports');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${check}.md`), report);

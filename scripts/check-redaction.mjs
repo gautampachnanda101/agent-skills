@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const RULES = [
   ['a private key block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['a cloud access key', /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
-  ['a GitHub token', /\b(ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{20,}\b/],
+  ['a GitHub token', /\b(ghp|gho|ghu|ghs|ghr|github_pat)_\w{20,}\b/],
   ['a Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
   ['an npm token', /\bnpm_[A-Za-z0-9]{30,}\b/],
   ['a JSON web token', /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/],

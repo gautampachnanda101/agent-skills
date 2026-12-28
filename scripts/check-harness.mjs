@@ -64,24 +64,39 @@ export function commandProblem(command, root) {
   return null;
 }
 
+function checkOneCheck(f, problems, root) {
+  required(problems, f.name, f.data, ['name', 'command', 'severity']);
+  if (f.data.severity && !['error', 'warning'].includes(f.data.severity)) problems.push(`${f.name}: severity must be error or warning`);
+  for (const run of asList(f.data.runs)) {
+    if (!RUNS.includes(run)) problems.push(`${f.name}: unknown run time "${run}" (use ${RUNS.join(', ')})`);
+  }
+  const timeout = f.data.timeout_seconds;
+  if (timeout !== undefined && !(Number.isInteger(timeout) && timeout > 0)) {
+    problems.push(`${f.name}: timeout_seconds must be a positive whole number`);
+  }
+  const why = typeof f.data.command === 'string' ? commandProblem(f.data.command, root) : null;
+  if (why) problems.push(`${f.name}: command ${why}`);
+}
+
 function checkChecks(files, problems, root) {
   const names = new Set();
   for (const f of files) {
     names.add(f.stem);
-    required(problems, f.name, f.data, ['name', 'command', 'severity']);
-    if (f.data.severity && !['error', 'warning'].includes(f.data.severity)) problems.push(`${f.name}: severity must be error or warning`);
-    for (const run of asList(f.data.runs)) {
-      if (!RUNS.includes(run)) problems.push(`${f.name}: unknown run time "${run}" (use ${RUNS.join(', ')})`);
-    }
-    if (f.data.timeout_seconds !== undefined && !(Number.isInteger(f.data.timeout_seconds) && f.data.timeout_seconds > 0)) {
-      problems.push(`${f.name}: timeout_seconds must be a positive whole number`);
-    }
-    if (typeof f.data.command === 'string') {
-      const why = commandProblem(f.data.command, root);
-      if (why) problems.push(`${f.name}: command ${why}`);
-    }
+    checkOneCheck(f, problems, root);
   }
   return names;
+}
+
+function checkStage(f, stage, id, checkNames, problems) {
+  if (!stage.skill && !stage.gate) problems.push(`${f.name}: stage "${id}" has no skill, so it is a manual step and needs a gate`);
+  if (stage.gate && stage.gate !== 'approve') problems.push(`${f.name}: stage "${id}" gate must be "approve"`);
+  if (stage.reviewer && stage.reviewer !== 'not-author') problems.push(`${f.name}: stage "${id}" reviewer must be "not-author"`);
+  for (const c of asList(stage.checks)) {
+    if (!checkNames.has(c)) problems.push(`${f.name}: stage "${id}" names check "${c}", which has no file in checks/`);
+  }
+  for (const gate of asList(stage.baseline)) {
+    if (!BASELINE_GATES.includes(gate)) problems.push(`${f.name}: stage "${id}" names unknown baseline gate "${gate}"`);
+  }
 }
 
 function checkWorkflow(f, checkNames, problems) {
@@ -94,20 +109,12 @@ function checkWorkflow(f, checkNames, problems) {
     if (typeof id !== 'string' || !ID.test(id)) { problems.push(`${f.name}: a stage needs a lower-case id`); continue; }
     if (seen.has(id)) problems.push(`${f.name}: stage "${id}" appears twice`);
     seen.add(id);
-    if (!stage.skill && !stage.gate) problems.push(`${f.name}: stage "${id}" has no skill, so it is a manual step and needs a gate`);
-    if (stage.gate && stage.gate !== 'approve') problems.push(`${f.name}: stage "${id}" gate must be "approve"`);
-    if (stage.reviewer && stage.reviewer !== 'not-author') problems.push(`${f.name}: stage "${id}" reviewer must be "not-author"`);
-    for (const c of asList(stage.checks)) {
-      if (!checkNames.has(c)) problems.push(`${f.name}: stage "${id}" names check "${c}", which has no file in checks/`);
-    }
-    for (const gate of asList(stage.baseline)) {
-      if (!BASELINE_GATES.includes(gate)) problems.push(`${f.name}: stage "${id}" names unknown baseline gate "${gate}"`);
-    }
+    checkStage(f, stage, id, checkNames, problems);
   }
 }
 
 function recordField(text, label) {
-  const m = new RegExp(`\\*\\*${label}:\\*\\*\\s*(.+)`, 'i').exec(text);
+  const m = new RegExp(String.raw`\*\*${label}:\*\*\s*(.+)`, 'i').exec(text);
   return m ? m[1].trim() : null;
 }
 
@@ -130,16 +137,16 @@ function relaxationProblem(relax, trackName, root, today) {
   return null;
 }
 
-function checkTrack(f, workflows, problems, root, today) {
-  required(problems, f.name, f.data, ['name', 'description', 'workflow']);
-  const workflow = workflows.find(w => w.stem === f.data.workflow);
-  if (f.data.workflow && !workflow) { problems.push(`${f.name}: workflow "${f.data.workflow}" has no file in workflows/`); return; }
-  const stages = new Map(asList(workflow?.data.stages).map(s => [s?.id, s]));
+function relaxedGates(f, root, today, problems) {
   const relaxed = new Set();
   for (const relax of asList(f.data.relax)) {
     const why = relaxationProblem(relax, f.data.name, root, today);
     if (why) problems.push(`${f.name}: ${why}`); else relaxed.add(relax.gate);
   }
+  return relaxed;
+}
+
+function checkSkips(f, stages, relaxed, problems) {
   for (const id of asList(f.data.skip)) {
     const stage = stages.get(id);
     if (!stage) { problems.push(`${f.name}: skips "${id}", which is not a stage of ${f.data.workflow}`); continue; }
@@ -147,6 +154,14 @@ function checkTrack(f, workflows, problems, root, today) {
       if (!relaxed.has(gate)) problems.push(`${f.name}: skips "${id}", which carries the baseline gate "${gate}"`);
     }
   }
+}
+
+function checkTrack(f, workflows, problems, root, today) {
+  required(problems, f.name, f.data, ['name', 'description', 'workflow']);
+  const workflow = workflows.find(w => w.stem === f.data.workflow);
+  if (f.data.workflow && !workflow) { problems.push(`${f.name}: workflow "${f.data.workflow}" has no file in workflows/`); return; }
+  const stages = new Map(asList(workflow?.data.stages).map(s => [s?.id, s]));
+  checkSkips(f, stages, relaxedGates(f, root, today, problems), problems);
   for (const id of asList(f.data.require)) {
     if (!stages.has(id)) problems.push(`${f.name}: requires "${id}", which is not a stage of ${f.data.workflow}`);
   }

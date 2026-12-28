@@ -1,6 +1,6 @@
 # architecture-drift-review
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/SKILL.md) · plugin name `agent-skills:architecture-drift-review`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/SKILL.md) · plugin name `agent-skills:architecture-drift-review`**
 
 Finds where an architecture description has gone stale since it was last
 reviewed. It starts from the review date the description states, reads what

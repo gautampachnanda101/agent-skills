@@ -35,7 +35,7 @@ import { LOOPS, readHarnessFile } from './harness-lib.mjs';
 
 const ASSISTANT = /assistant|claude|copilot|gpt|cursor|kiro|cline|agent|\bbot\b|\[bot\]/i;
 const asList = v => (Array.isArray(v) ? v : []);
-const TERMINAL = ['escalated', 'stopped'];
+const TERMINAL = new Set(['escalated', 'stopped']);
 
 function limitFor(loop, track, harness) {
   const fromTrack = track?.data?.loops?.[loop]?.rounds;
@@ -44,58 +44,83 @@ function limitFor(loop, track, harness) {
   return Number.isInteger(file.data?.rounds) ? file.data.rounds : null;
 }
 
-function checkGroup(name, key, entries, limit, problems) {
-  const label = `${name}: ${key}`;
-  const rounds = entries.filter(e => !TERMINAL.includes(e.result));
-  const loop = entries[0].loop;
-  if (loop !== 'lifecycle') rounds.forEach((e, i) => {
-    if (e.round !== i + 1) problems.push(`${label}: round ${e.round} is out of order (expected ${i + 1})`);
+function checkOrderAndLimit(g) {
+  if (g.loop !== 'lifecycle') {
+    g.rounds.forEach((e, i) => {
+      if (e.round !== i + 1) g.problems.push(`${g.label}: round ${e.round} is out of order (expected ${i + 1})`);
+    });
+  }
+  if (g.limit !== null && g.rounds.length > g.limit) g.problems.push(`${g.label}: ${g.rounds.length} rounds ran, past the limit of ${g.limit}`);
+}
+
+function checkStop(g) {
+  if (g.stop < 0) return;
+  const by = g.entries[g.stop].by;
+  if (!by) g.problems.push(`${g.label}: a stop names no person`);
+  else if (ASSISTANT.test(by)) g.problems.push(`${g.label}: stopped by "${by}", which looks like an assistant; a person stops a loop`);
+  if (g.stop < g.entries.length - 1) g.problems.push(`${g.label}: the loop kept going after it was stopped`);
+}
+
+function checkFix(g) {
+  g.rounds.forEach((e, i) => {
+    const prev = g.rounds[i - 1];
+    const repeated = i > 0 && e.result === 'failed' && prev.result === 'failed' && e.failure && e.failure === prev.failure;
+    if (repeated && g.entries[g.entries.indexOf(e) + 1]?.result !== 'escalated') {
+      g.problems.push(`${g.label}: the same failure came twice in a row (round ${prev.round} and ${e.round}) and the loop did not escalate`);
+    }
   });
-  if (limit !== null && rounds.length > limit) problems.push(`${label}: ${rounds.length} rounds ran, past the limit of ${limit}`);
-  const stop = entries.findIndex(e => e.result === 'stopped');
-  if (stop >= 0) {
-    const by = entries[stop].by;
-    if (!by) problems.push(`${label}: a stop names no person`);
-    else if (ASSISTANT.test(by)) problems.push(`${label}: stopped by "${by}", which looks like an assistant; a person stops a loop`);
-    if (stop < entries.length - 1) problems.push(`${label}: the loop kept going after it was stopped`);
+}
+
+function checkReview(g) {
+  for (const e of g.rounds) {
+    if (e.reviewer && e.reviewer === e.author) g.problems.push(`${g.label}: round ${e.round} was reviewed by its author`);
   }
-  const escalatedAt = entries.findIndex(e => e.result === 'escalated');
-  if (loop === 'fix') {
-    rounds.forEach((e, i) => {
-      const prev = rounds[i - 1];
-      if (i > 0 && e.result === 'failed' && prev.result === 'failed' && e.failure && e.failure === prev.failure) {
-        const next = entries.indexOf(e) + 1;
-        const escalated = entries[next]?.result === 'escalated';
-        if (!escalated) problems.push(`${label}: the same failure came twice in a row (round ${prev.round} and ${e.round}) and the loop did not escalate`);
-      }
-    });
+  const disputed = {};
+  for (const e of g.rounds) {
+    if (e.result === 'disagreed' && e.finding) disputed[e.finding] = (disputed[e.finding] ?? 0) + 1;
   }
-  if (loop === 'review') {
-    for (const e of rounds) {
-      if (e.reviewer && e.reviewer === e.author) problems.push(`${label}: round ${e.round} was reviewed by its author`);
-    }
-    const disputed = {};
-    rounds.forEach(e => {
-      if (e.result === 'disagreed' && e.finding) disputed[e.finding] = (disputed[e.finding] ?? 0) + 1;
-    });
-    for (const [finding, count] of Object.entries(disputed)) {
-      if (count >= 2 && escalatedAt < 0) problems.push(`${label}: finding ${finding} was disputed ${count} times and the loop did not escalate`);
-    }
+  for (const [finding, count] of Object.entries(disputed)) {
+    if (count >= 2 && g.escalatedAt < 0) g.problems.push(`${g.label}: finding ${finding} was disputed ${count} times and the loop did not escalate`);
   }
-  if (loop === 'fix' || loop === 'review') {
-    const done = loop === 'fix' ? 'passed' : 'accepted';
-    const last = rounds[rounds.length - 1];
-    if (limit !== null && rounds.length === limit && last.result !== done && escalatedAt < 0 && stop < 0) {
-      problems.push(`${label}: the limit of ${limit} rounds was reached without a result and the loop did not escalate`);
-    }
+}
+
+function checkLimitReached(g) {
+  const done = g.loop === 'fix' ? 'passed' : 'accepted';
+  const last = g.rounds[g.rounds.length - 1];
+  if (g.limit !== null && g.rounds.length === g.limit && last.result !== done && g.escalatedAt < 0 && g.stop < 0) {
+    g.problems.push(`${g.label}: the limit of ${g.limit} rounds was reached without a result and the loop did not escalate`);
   }
-  if (loop === 'lifecycle') {
-    for (const e of entries) if (!e.origin) problems.push(`${label}: a feedback entry has no "origin" link to the work it came from`);
+}
+
+function checkLifecycle(g) {
+  for (const e of g.entries) if (!e.origin) g.problems.push(`${g.label}: a feedback entry has no "origin" link to the work it came from`);
+}
+
+function checkScheduled(g) {
+  if (g.rounds.length > 1) g.problems.push(`${g.label}: a scheduled check runs once per run, not ${g.rounds.length} times`);
+  for (const e of g.rounds) {
+    if (asList(e.wrote).length > 0) g.problems.push(`${g.label}: a scheduled check is read-only but wrote ${asList(e.wrote).join(', ')}`);
   }
-  if (loop === 'scheduled') {
-    if (rounds.length > 1) problems.push(`${label}: a scheduled check runs once per run, not ${rounds.length} times`);
-    for (const e of rounds) if (asList(e.wrote).length > 0) problems.push(`${label}: a scheduled check is read-only but wrote ${asList(e.wrote).join(', ')}`);
-  }
+}
+
+function checkGroup(name, key, entries, limit, problems) {
+  const g = {
+    label: `${name}: ${key}`,
+    entries,
+    rounds: entries.filter(e => !TERMINAL.has(e.result)),
+    loop: entries[0].loop,
+    limit,
+    stop: entries.findIndex(e => e.result === 'stopped'),
+    escalatedAt: entries.findIndex(e => e.result === 'escalated'),
+    problems,
+  };
+  checkOrderAndLimit(g);
+  checkStop(g);
+  if (g.loop === 'fix') checkFix(g);
+  if (g.loop === 'review') checkReview(g);
+  if (g.loop === 'fix' || g.loop === 'review') checkLimitReached(g);
+  if (g.loop === 'lifecycle') checkLifecycle(g);
+  if (g.loop === 'scheduled') checkScheduled(g);
 }
 
 export function checkLog(file, { root, harness }) {

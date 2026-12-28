@@ -1,6 +1,6 @@
 # compliance-evidence-review
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/SKILL.md) · plugin name `agent-skills:compliance-evidence-review`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/SKILL.md) · plugin name `agent-skills:compliance-evidence-review`**
 
 Checks whether the claims in a compliance document are supported by evidence
 in the repository. The document can be a controls table, a statement of
