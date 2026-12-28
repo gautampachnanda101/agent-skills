@@ -25,11 +25,10 @@ is still Proposed, and only the owner accepts it.
 
 ## In progress
 
-1. Branch `chore/re-record-stale-behaviour-evals`: re-recording the 71
-   behaviour recordings that were already stale on main, one run per case,
-   skill by skill. It also holds the new page `docs/model-behaviour.md`, the
-   README section on the harness, and doc fixes. It is a work in progress
-   snapshot. See "Resume the re-recording" below.
+1. Re-recording of stale behaviour evals: pull request 28 is merged. 55 cases were
+   recorded. 16 recordings are still stale: 15 cases failed on a fresh run and
+   were not recorded, and the `threat-modeler` case did not run. See "Resume the
+   re-recording" below.
 2. Branch `feat/milestone-a-harness-security`: starts milestone A. So far it
    has this file, the edits to decision 0015 and the plan page, and the
    lifecycle coverage list (`docs/lifecycle-coverage.json`) with its checker
@@ -110,21 +109,24 @@ Any OpenAI-compatible endpoint works, including a local model.
 2. Run the free suite: `node scripts/pre-commit-tests.cjs`.
 3. Announce the run count to the owner, check the endpoint with one health
    request, then run each skill. Only passing runs are recorded.
-4. Five cases failed on a fresh run before the job was interrupted:
-   `change-implementer#confirm-first`, `change-plan-author#plans-from-spec`,
-   `ci-workflow-review#no-workflows`, `decision-record-author#writes-confirmed`
-   and `documentation-author#rule-choice`. The skills were not changed by this
-   work. The cause is unknown. Read the saved transcripts before running them
-   again. Do not assume the cause.
-
-### State of the snapshot
-
-The snapshot commit `fe152de` on `chore/re-record-stale-behaviour-evals` holds the
-recordings made up to that moment. The job was still running on the original
-machine after it: later passing runs exist as files only there until the owner
-or an assistant there commits them. The remote branch has the snapshot only. If
-those files are lost, run `node scripts/agent-evals.mjs --stale` and record the
-rest. The job log showed 25 passing and 8 failing runs when this note was written.
+4. The 15 cases that failed on a fresh run, not recorded:
+   - Dropped connections ("socket hang up"; cause unknown): `change-plan-author#plans-from-spec`,
+     `specification-review#near-miss-test-plan`. Rerun these first.
+   - The reply did not match what the case requires (cause not yet known; it may
+     be a real regression, model variation or a case that is too strict):
+     `change-implementer#confirm-first`, `ci-workflow-review#no-workflows`,
+     `decision-record-author#writes-confirmed`, `documentation-author#rule-choice`,
+     `documentation-review#rule-limit-host-gate`, `grounded-question-answering#vetted-config`,
+     `infrastructure-change-author#rule-limit`, `repository-guardrails#install-confirmed`,
+     `skill-correction#vague-correction`, `specification-author#writes-confirmed`,
+     `specification-review#clean-spec`, `test-plan-author#plans-from-spec`,
+     `test-plan-author#no-spec`.
+   - `threat-modeler` (1 case) did not run; the job stopped before it, cause unknown.
+   Grade a saved run offline with `node scripts/agent-evals.mjs --grade <skill> <case> <file>`
+   before deciding. Do not assume the cause.
+   The saved failed runs from the first pass were kept only on the machine that
+   ran them and are not in the repository. To look at one, rerun that single case
+   after the owner approves the count.
 
 ## Open questions for the owner
 
