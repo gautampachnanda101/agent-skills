@@ -148,7 +148,7 @@ test('packed npm CLI supports the documented install, update and validation jour
       assert.match(result.stdout, /Enter a number from 1 to 4/);
       const plainOutput = result.stdout.replace(/\x1b\[[0-9;]*m/g, '');
       assert.match(plainOutput, /backstage-catalog-builder: \d+\.\d+\.\d+ \(bundled \d+\.\d+\.\d+, up to date\)/);
-      assert.match(result.stdout, /No skills directory/);
+      assert.doesNotMatch(result.stdout, /\.github\/skills[\s\S]*No skills directory/);
       const custom = wizard(['4', dest], cwd, 'status');
       assert.equal(custom.status, 0, custom.stderr);
       assert.match(custom.stdout, /backstage-catalog-builder: \d+\.\d+\.\d+/);

@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with read-only repository and log access.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Incident triager

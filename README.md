@@ -141,6 +141,16 @@ The conventions, checks, and release process are in
 [Contributing a skill](https://gautampachnanda101.github.io/agent-skills/contributing/).
 Start from [`template/SKILL.md`](./template/SKILL.md), then run
 `make skill-spec` to validate the skill format.
+
+Refresh stale or missing behavior recordings from a real terminal with:
+
+```sh
+scripts/refresh-release-evidence.sh
+```
+
+The wrapper uses `vaultx` and prompts for the Ollama authenticator code. Use
+`--skill`, `--case`, `--runs`, or `--parallel` to narrow or adjust a run.
+
 The published package also exposes
 `npx --package=@gpachnanda/agent-skills agent-skills-check`; for
 repository-local validation, `make skill-spec` is the default.

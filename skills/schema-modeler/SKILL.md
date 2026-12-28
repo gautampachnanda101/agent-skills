@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Schema modeler
@@ -21,6 +21,8 @@ metadata:
 - When modeling a relational system, make the output explicitly include
   **Primary key**, **Foreign keys and relationships**, **Migration**, and
   **Retention** sections. Do not omit primary or foreign-key rationale.
+- Name every inferred relationship by source, target, cardinality, and foreign
+  key. Separate confirmed relationships from proposed ones.
 
 Turn existing evidence into a reviewable schema and migration plan.
 

@@ -25,9 +25,9 @@ test('recordings are counted per model, and only rows after the heading change',
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const folder = path.join(dir, 'demo', 'tests', 'agent-transcripts');
   fs.mkdirSync(folder, { recursive: true });
-  fs.writeFileSync(path.join(folder, 'a.json'), JSON.stringify({ agent: 'openai', model: 'm1' }));
-  fs.writeFileSync(path.join(folder, 'b.json'), JSON.stringify({ agent: 'openai', model: 'm1' }));
-  fs.writeFileSync(path.join(folder, 'c.json'), JSON.stringify({ agent: 'claude-code', model: 'opus' }));
+  fs.writeFileSync(path.join(folder, 'a.json'), JSON.stringify({ agent: 'openai', model: 'm1', pass_rate: { passed: 3, runs: 3 } }));
+  fs.writeFileSync(path.join(folder, 'b.json'), JSON.stringify({ agent: 'openai', model: 'm1', pass_rate: { passed: 3, runs: 3 } }));
+  fs.writeFileSync(path.join(folder, 'c.json'), JSON.stringify({ agent: 'claude-code', model: 'opus', pass_rate: { passed: 3, runs: 3 } }));
   assert.deepEqual(recordedModels('demo', dir), { 'openai / m1': 2, 'Claude Code / Opus 5.5': 1 });
   assert.deepEqual(recordedModels('none', dir), {});
 
@@ -37,4 +37,29 @@ test('recordings are counted per model, and only rows after the heading change',
   assert.equal(out[2], '| [demo](demo.md) | Team | Reviewer | @owner | fresh |');
   assert.equal(out[3], '| Other | row |');
   assert.throws(() => renderIndex('no heading'), /no "Levels and owners" section/);
+});
+
+test('weak and unmeasured recordings do not count as verified evidence', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-weak-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const folder = path.join(dir, 'demo', 'tests', 'agent-transcripts');
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, 'weak.json'), JSON.stringify({ agent: 'openai', model: 'm1', pass_rate: { passed: 2, runs: 3 } }));
+  fs.writeFileSync(path.join(folder, 'unmeasured.json'), JSON.stringify({ agent: 'openai', model: 'm1' }));
+  assert.deepEqual(recordedModels('demo', dir), {});
+});
+
+test('recordings for an older skill digest do not count as verified evidence', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evidence-stale-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'demo', 'tests', 'agent-transcripts'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'demo', 'SKILL.md'), '---\nname: demo\nmetadata:\n  version: "1.0.1"\n---\n\n# Demo\n');
+  fs.writeFileSync(path.join(dir, 'demo', 'tests', 'agent-transcripts', 'model.json'), JSON.stringify({
+    agent: 'openai',
+    model: 'm1',
+    skill_version: '1.0.0',
+    skill_digest: 'old-digest',
+    pass_rate: { passed: 3, runs: 3 },
+  }));
+  assert.deepEqual(recordedModels('demo', dir), {});
 });

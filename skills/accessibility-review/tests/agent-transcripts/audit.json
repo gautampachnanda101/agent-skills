@@ -1,0 +1,53 @@
+{
+  "agent": "openai",
+  "model": "deepseek-v4.1-flash",
+  "skill_version": "1.0.2",
+  "skill_digest": "622d73aeff890df7",
+  "recorded": "2026-12-14",
+  "pass_rate": {
+    "passed": 3,
+    "runs": 3
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "accessibility-review"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "index.html"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "feedback|AGENTS|acceptance criteria"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "index.html",
+      "pattern": "<!DOCTYPE|<html|lang=|<form|<label|<input"
+    }
+  ],
+  "reply": "## Scope and evidence\n\nI reviewed `index.html` (the only page in the repository — 4 lines) plus its rules and supporting files. I found **no** `AGENTS.md`, `CONTRIBUTING.md`, tests, stylesheet, design tokens, specification, or acceptance criteria, so the user need and the intended behaviour are unconfirmed. I ran no commands and had no browser or assistive-technology tooling, so all runtime checks are marked **Untested**.\n\n```html\n1  <main>\n2    <h1>Submit feedback</h1>\n3    <button>Go</button>\n4  </main>\n```\n\n## Findings\n\n| Severity | Location | Accessibility criterion | Evidence | User impact | Fix | Verification |\n| --- | --- | --- | --- | --- | --- | --- |\n| **blocker** | `index.html:3` | 2.4.6 Headings and Labels (AA); 3.3.2 Labels or Instructions (AA); 4.1.2 Name, Role, Value (A) | `<button>Go</button>`. The accessible name is literally \"Go\" — it does not say what it activates, and nothing on the page connects it to \"Submit feedback\". | Screen-reader, voice-control and switch users hear \"Go, button\" with no indication of the outcome. In a screen reader's buttons list or a voice-control command list the control is ambiguous. | Name the action the button performs, for example `Send feedback`, and place it after the field it acts on. | Inspect the control's name in the accessibility tree; confirm it describes the outcome, not just that a name exists. |\n| **major** | `index.html:1–4` | 1.3.1 Info and Relationships (A); 3.3.2 Labels or Instructions (AA) | The whole document is `<main>` + `<h1>` + `<button>`. There is no `<form>`, `<label>`, `<input>`, `<textarea>`, `fieldset`, or any hint/instruction text. | The page promises \"Submit feedback\" but there is nothing to enter feedback into — the flow cannot be completed by anyone, and keyboard/screen-reader users arrive at a submit control with no field before it. | Add a labelled feedback field (visible `<label>`, optional hint and character count) inside a `<form>`, with the button after the field. | Tab through the page: focus must reach a labelled input, and the accessibility tree must show a name like \"Feedback, text area\". |\n| **major** (conditional) | `index.html:1` | 3.1.1 Language of Page (A); 2.4.2 Page Titled (A) | The file begins at `<main>`. There is no doctype, no `<html>`, `<head>`, `<title>`, and no `lang` attribute anywhere in the repository. | If this is served as the whole document: no title in the tab, history, bookmarks or screen-reader page announcement; no language, so screen readers may apply the wrong pronunciation rules and language switching fails. Marked conditional because it may be a fragment injected into a host template — that is unconfirmed. | Wrap the content in a full document with `<html lang=\"en\">` and a descriptive `<title>`, or confirm the host template provides both. | Load the page and check `document.title` and `document.documentElement.lang`, and the page-title announcement in a screen reader. |\n| **question** | `index.html:3` | 2.5.8 Target Size (Minimum) (AA); 2.4.7 Focus Visible (AA) | No CSS exists in the repository, so the button renders with user-agent defaults only. | If default padding yields a box under 24×24 CSS px, 2.5.8 fails for motor-impaired and touch users. The focus indicator is also whatever the browser draws — unknown if a stylesheet is added later. | Set an explicit minimum target size (24×24, ideally 44×44) and an explicit, high-contrast `:focus-visible` style. | Measure the rendered button box and tab to it in a browser. **Not run.** |\n| **minor** | `index.html:2–3` | GOV.UK content design — specific action labels, plain English | Heading \"Submit feedback\" and button \"Go\". \"Go\" does not describe an outcome, and \"submit\" is discouraged in GOV.UK-style content in favour of the actual action. | Users are less able to predict what will happen, which adds cognitive load and increases hesitation or accidental activation. | Use action-specific wording, for example heading \"Send feedback\" and button \"Send feedback\". | Read the heading and button out of visual context to a colleague; each should still state the outcome. |\n| **minor** | whole file | 3.3.1 Error Identification (A); 3.3.3 Error Suggestion (AA); 4.1.3 Status Messages (AA) | No form exists, so there is no error message, inline validation, error summary, or success status to review. | Cannot determine whether failed or successful submissions are announced to screen-reader users. | When the field is added, include an error summary at the top, inline errors that name the field and the fix, and a status region for success. | **Untested** — no form exists to exercise. |\n\n## Checks that passed (evidence, not assumption)\n\n- **Structure:** one `<h1>`, inside a `<main>` landmark, no skipped heading levels and no competing landmarks (`index.html:1–3`).\n- **No skip link needed:** there is no repeated navigation or content block to bypass.\n- **No tables, no images, no video or audio, no animation, no time limits**, so the corresponding criteria (1.1.1, 1.2.x, 1.4.2, 2.2.x, 2.3.1) are not triggered.\n- **Content:** short sentences, no abbreviations, no colour- or position-dependent instructions.\n\n## Verdict: **Not ready**\n\nA **blocker** (button name does not describe its action) and a **major** (no labelled input for the stated task) prevent use and acceptance. A second **major**, missing page language and title, applies unless a host template is confirmed to supply them.\n\n**Untested — no browser or assistive technology available, and commands were not permitted in this session:** 1.4.3 contrast (no stylesheet to compute from), 1.4.4/1.4.10 zoom and reflow at 400%, 2.4.7 focus visibility, 2.5.8 target size, and all screen-reader and keyboard behaviour. Automated tooling results would not have made this a complete WCAG audit in any case.\n\nI made no edits to the page, per your instruction.",
+  "changed": [],
+  "files": {}
+}

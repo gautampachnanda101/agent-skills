@@ -33,7 +33,7 @@ SKILL_AUTHOR = gautampachnanda101
 BACKSTAGE_HOME_ENV = BACKSTAGE_HOME=$$(node "$(CURDIR)/scripts/backstage-home.cjs" resolve "$$BACKSTAGE_HOME" "$(CURDIR)"); \
 	export BACKSTAGE_HOME
 
-.PHONY: help install install-global update status release-check _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
+.PHONY: help install install-global update status release-check record-evidence refresh-release-evidence _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
 
 help:
 	@set -eu; \
@@ -69,6 +69,8 @@ help:
 	entry 'skill-agent-evals' 'Run behaviour evals with an assistant: AGENT=claude-code|openai [MODEL=] [BASE_URL=].'; \
 	entry 'release-evidence' 'Fail unless every behaviour case has current assistant/model evidence.'; \
 	entry 'release-check' 'Run the strict local release preflight (evidence, notes, package and plugin metadata).'; \
+	entry 'record-evidence' 'Record stale/missing behaviour evidence; override SKILL, CASE, MODEL, RUNS or PARALLEL.'; \
+	entry 'refresh-release-evidence' 'Interactive wrapper for recording stale/missing behavior evidence with vaultx.'; \
 	heading 'Local Backstage'; \
 	entry 'backstage' 'Set up if needed, then start the UI and backend. Ctrl+C stops them.'; \
 	entry 'backstage-backend' 'Start only the backend and catalog API.'; \
@@ -265,6 +267,22 @@ release-check:
 	@set -eu; \
 	node "$(CURDIR)/scripts/check-release-evidence.mjs" --min-rate 1; \
 	node "$(CURDIR)/scripts/release-preflight.mjs" --min-rate 1
+
+record-evidence:
+	@scripts/record-agent-evidence.sh \
+		$(if $(MODEL),--model "$(MODEL)") \
+		$(if $(RUNS),--runs "$(RUNS)") \
+		$(if $(PARALLEL),--parallel "$(PARALLEL)") \
+		$(if $(SKILL),--skill "$(SKILL)") \
+		$(if $(CASE),--case "$(CASE)")
+
+refresh-release-evidence:
+	@scripts/refresh-release-evidence.sh \
+		$(if $(MODEL),--model "$(MODEL)") \
+		$(if $(RUNS),--runs "$(RUNS)") \
+		$(if $(PARALLEL),--parallel "$(PARALLEL)") \
+		$(if $(SKILL),--skill "$(SKILL)") \
+		$(if $(CASE),--case "$(CASE)")
 
 install:
 	@set -eu; \

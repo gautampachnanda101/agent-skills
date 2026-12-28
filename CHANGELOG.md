@@ -8,6 +8,14 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- Tightened `threat-modeler` 1.0.6 routing and output guidance so design threat
+  models are distinct from code-diff security review and final replies explicitly summarize
+  assets, trust boundaries, and residual risk.
+- Improved `backstage-catalog-builder` status and verification output, and
+  tightened behavior instructions for change implementation, CI workflow
+  review, documentation authoring, incident triage, schema modeling,
+  specification review, test planning, threat modeling, security review,
+  API contract authoring, and accessibility review.
 - Improved routing and confirmation behavior for change implementation and CI
   workflow review, and tightened output requirements for incident triage,
   schema modeling, specification review, test planning, threat modeling,

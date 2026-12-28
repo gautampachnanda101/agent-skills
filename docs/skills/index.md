@@ -66,30 +66,30 @@ asked to review changes to it, from
 
 | Skill | Level | Who checks its output | Owner | Verified with (current recording) |
 | --- | --- | --- | --- | --- |
-| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases) |
-| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases); openai / deepseek-v4.1-flash (1 case) |
-| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 | Claude Code / Opus 5.5 (5 cases) |
-| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | openai / deepseek-v4.1-flash (6 cases) |
-| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
-| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 | Claude Code / Opus 5.5 (4 cases) |
-| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
-| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | openai / deepseek-v4.1-flash (2 cases); openai / deepseek-v4-pro:0813 (1 case) |
-| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
-| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
-| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
-| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 | Claude Code / Opus 5.5 (2 cases) |
-| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
-| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
-| [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Claude Code / Opus 5.5 (3 cases) |
-| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | openai / deepseek-v4.1-flash (3 cases) |
-| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Claude Code / Opus 5.5 (2 cases) |
-| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (4 cases) |
-| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | openai / deepseek-v4.1-flash (5 cases) |
-| [api-contract-author](api-contract-author.md) | Team | The API owner and the people implementing the contract | @gautampachnanda101 | Unverified: no model recordings |
-| [schema-modeler](schema-modeler.md) | Team | The data owner and migration reviewer | @gautampachnanda101 | Unverified: no model recordings |
+| [backstage-catalog-builder](backstage-catalog-builder.md) | Team; registering in a live catalog is process level | The person running it, and the catalog's owner before registration | @gautampachnanda101 | Unverified: no model recordings |
+| [documentation-author](documentation-author.md) | Personal | The person who asked for the page | @gautampachnanda101 | Unverified: no model recordings |
+| [documentation-review](documentation-review.md) | Personal | The page's author | @gautampachnanda101 | Unverified: no model recordings |
+| [peer-code-review](peer-code-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Unverified: no model recordings |
+| [skill-correction](skill-correction.md) | Team | The skill's owner, before the case and fix are written | @gautampachnanda101 | Unverified: no model recordings |
+| [decision-record-author](decision-record-author.md) | Personal | The people making the decision, before its status changes from Proposed | @gautampachnanda101 | Unverified: no model recordings |
+| [specification-author](specification-author.md) | Personal | The person who asked for the feature, and whoever builds or tests it | @gautampachnanda101 | Unverified: no model recordings |
+| [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | Unverified: no model recordings |
+| [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | Unverified: no model recordings |
+| [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Unverified: no model recordings |
+| [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Unverified: no model recordings |
+| [change-implementer](change-implementer.md) | Team | The step's reviewer, before the commit is pushed or merged | @gautampachnanda101 | Unverified: no model recordings |
+| [release-notes-author](release-notes-author.md) | Team | Whoever publishes the release | @gautampachnanda101 | Unverified: no model recordings |
+| [ci-workflow-review](ci-workflow-review.md) | Team | The workflow's author, and whoever approves the change | @gautampachnanda101 | Unverified: no model recordings |
+| [repository-guardrails](repository-guardrails.md) | Team | The repository owner before files are written and branch/remote settings are changed manually | @gautampachnanda101 | Unverified: no model recordings |
+| [repository-instructions-author](repository-instructions-author.md) | Team | Repository owners and contributors who rely on the commands and conventions | @gautampachnanda101 | Unverified: no model recordings |
+| [grounded-question-answering](grounded-question-answering.md) | Personal, with team-level vetted sources | The person asking, and whoever relies on the answer | @gautampachnanda101 | Unverified: no model recordings |
+| [infrastructure-change-review](infrastructure-change-review.md) | Team | The change's author, and the owner of the infrastructure it changes | @gautampachnanda101 | Unverified: no model recordings |
+| [infrastructure-change-author](infrastructure-change-author.md) | Team | Whoever asked for the change, and the owner of the infrastructure it changes | @gautampachnanda101 | Unverified: no model recordings |
+| [api-contract-author](api-contract-author.md) | Team | The API owner and the people implementing the contract | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
+| [schema-modeler](schema-modeler.md) | Team | The data owner and migration reviewer | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
 | [threat-modeler](threat-modeler.md) | Team | The security reviewer and the system owner | @gautampachnanda101 | Unverified: no model recordings |
-| [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | Unverified: no model recordings |
-| [accessibility-review](accessibility-review.md) | Team | The content or interface owner and whoever approves the change | @gautampachnanda101 | Unverified: no model recordings |
+| [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
+| [accessibility-review](accessibility-review.md) | Team | The content or interface owner and whoever approves the change | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

@@ -1,11 +1,11 @@
 ---
 name: threat-modeler
-description: Produce a design-level threat model for an approved architecture, feature, or data flow. Identify assets, trust boundaries, entry points, attacker capabilities, abuse cases, controls, residual risk, and verification tests. Use STRIDE or a repository-selected method consistently. Use for design review; use security-review for a diff or code pull request.
+description: Produce a design-level threat model for an approved architecture, feature, or data flow. Identify assets, trust boundaries, entry points, attacker capabilities, abuse cases, controls, residual risk, and verification tests. Use STRIDE or a repository-selected method consistently. Use for design and architecture threat analysis, not code-diff security review or pull request security review.
 license: Apache-2.0
 compatibility: Host assistant with file-read tools and optional write tools.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.6"
 ---
 
 # Threat modeler
@@ -48,3 +48,7 @@ guessing.
 Produce a threat table, a concise risk summary, and open questions. A person
 must approve scope, ratings, and residual risk. Never claim a system is secure
 because no tool finding exists.
+
+In the final reply, include the exact headings **Asset**, **Trust boundary**,
+and **Residual risk** even when the design has little detail. Summarize the
+modeled assets, boundaries, and residual risk before open questions.

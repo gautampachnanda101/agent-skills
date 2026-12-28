@@ -8,6 +8,13 @@ metadata:
     github.com/project-slug: gautampachnanda101/agent-skills
     backstage.io/techdocs-ref: dir:./
   tags: [agent-skills, backstage]
+  links:
+    - url: https://github.com/gautampachnanda101/agent-skills
+      title: Source repository
+    - url: https://gautampachnanda101.github.io/agent-skills/
+      title: TechDocs
+    - url: https://www.npmjs.com/package/@gpachnanda/agent-skills
+      title: npm package
 spec:
   type: library
   lifecycle: production

@@ -1,6 +1,6 @@
 # api-contract-author
 
-**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/SKILL.md) · plugin name `agent-skills:api-contract-author`**
+**Version 1.0.4 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/SKILL.md) · plugin name `agent-skills:api-contract-author`**
 
 Design an evidence-backed API contract in the repository's existing format.
 The skill captures authentication, authorization, operations, inputs, outputs,
@@ -13,7 +13,7 @@ The entry point is [`skills/api-contract-author/SKILL.md`](https://github.com/ga
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/evals/evals.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/evals/evals.json), [recorded behavior: 3/3 runs passed; transcript: contract](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/api-contract-author/tests/agent-transcripts/contract.json).
 
 ### Prompt
 
