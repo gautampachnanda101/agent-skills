@@ -31,7 +31,10 @@ is still Proposed, and only the owner accepts it.
    README section on the harness, and doc fixes. It is a work in progress
    snapshot. See "Resume the re-recording" below.
 2. Branch `feat/milestone-a-harness-security`: starts milestone A. So far it
-   has this file and the edits to decision 0015 and the plan page.
+   has this file, the edits to decision 0015 and the plan page, and the
+   lifecycle coverage list (`docs/lifecycle-coverage.json`) with its checker
+   (`scripts/check-lifecycle-coverage.mjs`, 10 tests). The docs pull request
+   (plan status, model-behaviour page, README section) is already merged.
 
 ## Plan, converged into two milestones
 
@@ -129,10 +132,12 @@ rest. The job log showed 25 passing and 8 failing runs when this note was writte
 - Whether to accept decision 0015.
 - Whether the Topologue repository's public site needs the same model-behaviour
   page.
+- The personas test (`tests/personas.test.mjs`) asserts exactly seven personas.
+  Adding the seven new roles in milestone B means updating that test.
 
 ## What has not been checked
 
 - Results are single recorded runs on one model, not pass rates.
 - The local-model test plan for the stronger machine is not written yet.
-- The live site's plan page still says nothing is built until the first branch
-  above merges.
+- The coverage checker is not a pre-commit hook yet. It would fail today (20 of
+  37 stages covered). Make it a hook when milestone B closes the gaps.
