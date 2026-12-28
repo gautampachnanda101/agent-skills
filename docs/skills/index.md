@@ -32,6 +32,7 @@ the Claude plugin route.
 - [specification-review](specification-review.md) — reviews a specification before it is built: untestable requirements, incomplete criteria, uncovered requirements, and contradictions with the repository.
 - [architecture-evidence-review](architecture-evidence-review.md) — checks whether an architecture description is backed by the code: invented parts, missing parts, and connections the code contradicts.
 - [architecture-design-review](architecture-design-review.md) — reviews a proposed design before it is built: unmeasured goals, unhandled failures, personal data, unweighed options, and assumptions the repository does not meet.
+- [architecture-change-impact](architecture-change-impact.md) — finds what a planned change touches that its request does not name: schema, owners, connections, rules, tests, and documents.
 - [test-plan-author](test-plan-author.md) — plans tests from a specification's acceptance criteria, not from the code, with negative and boundary cases, and writes failing tests first when asked.
 - [security-review](security-review.md) — reviews a change for injection, broken authorization, data exposure, weakened checks, and risky dependencies, after running the repository's own scanners.
 - [change-plan-author](change-plan-author.md) — breaks a spec or request into small, ordered, independently reviewable changes, each with its files, check, and size.
@@ -62,6 +63,7 @@ asked to review changes to it, from
 | [specification-review](specification-review.md) | Team | The spec's author, and whoever approves building it | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [architecture-evidence-review](architecture-evidence-review.md) | Team | The description's author, and whoever relies on it | @gautampachnanda101 | Not yet recorded in a release |
 | [architecture-design-review](architecture-design-review.md) | Team | The design's author, and whoever approves building it | @gautampachnanda101 | Not yet recorded in a release |
+| [architecture-change-impact](architecture-change-impact.md) | Team | The change's author, and whoever plans the work | @gautampachnanda101 | Not yet recorded in a release |
 | [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |

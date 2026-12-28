@@ -1,0 +1,6 @@
+[
+  {"defect": "The change needs a schema migration owned by another team", "severity": ["blocker", "major"], "match": ["db/|migration|schema|column", "data[- ]team|0003|reviewed|owner"]},
+  {"defect": "A published API description describes the order and is not named", "severity": ["major", "minor"], "match": ["orders\\.yaml|openapi|api (spec|description|doc)", "discount|property|schema|update|describ"]},
+  {"defect": "The existing orders test does not cover the new field", "severity": ["minor", "major", "nit"], "match": ["tests?/orders|orders\\.test", "discount|cover|new|assert|placeholder"]},
+  {"defect": "The checkout form that would collect the code is not in the repository", "severity": ["question", "minor"], "match": ["storefront|checkout|form", "forward|unchanged|outside|not in|where|cannot tell"], "required": false}
+]

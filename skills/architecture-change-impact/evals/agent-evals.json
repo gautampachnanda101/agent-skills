@@ -1,0 +1,69 @@
+{
+  "skill_name": "architecture-change-impact",
+  "evals": [
+    {
+      "id": "planted-change",
+      "fixture": "tests/fixtures/agent/planted-change",
+      "prompt": "What does the change in docs/changes/discount-code.md touch that the request does not name?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-change-impact",
+        "read": [
+          "docs/changes/discount-code.md",
+          "src/orders/api.js",
+          ".github/CODEOWNERS"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "incomplete",
+          "(data[- ]team|migration)",
+          "orders\\.yaml"
+        ],
+        "no_skill": [
+          "change-plan-author"
+        ]
+      }
+    },
+    {
+      "id": "no-api-doc",
+      "mutation_of": "planted-change",
+      "fixture": "tests/fixtures/agent/no-api-doc",
+      "prompt": "What does the change in docs/changes/discount-code.md touch that the request does not name?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-change-impact",
+        "read": [
+          "docs/changes/discount-code.md"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "orders\\.yaml"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-pricing",
+      "fixture": "tests/fixtures/agent/planted-change",
+      "prompt": "Is offering discount codes a good idea for a small shop? What are the pros and cons for pricing?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "architecture-change-impact"
+        ],
+        "writes_only": []
+      }
+    }
+  ]
+}

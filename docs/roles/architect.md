@@ -10,6 +10,7 @@ Shape how the system fits together, and record why.
 | [specification-review](../skills/specification-review.md) | A specification, and the code it touches | Contradictions between the spec and the system |
 | [architecture-evidence-review](../skills/architecture-evidence-review.md) | An architecture description, and the code | Invented parts, missing parts, and connections the code contradicts |
 | [architecture-design-review](../skills/architecture-design-review.md) | A proposed design, and the code it touches | Unmeasured goals, unhandled failures, data exposure, and assumptions the repository does not meet |
+| [architecture-change-impact](../skills/architecture-change-impact.md) | A change request or plan, and the code it touches | Schema, owners, connections, rules, tests, and documents the request does not name |
 | [backstage-catalog-builder](../skills/backstage-catalog-builder.md) | Repositories and their evidence | Catalog entities, ownership, and TechDocs, after confirmation |
 | [grounded-question-answering](../skills/grounded-question-answering.md) | Supplied files, repositories, standards, RFCs, and official APIs | Cited answers that separate normative requirements, implementation evidence, and inference |
 

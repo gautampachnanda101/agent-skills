@@ -1,0 +1,194 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "87ee4bd567543f46",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "grounded-question-answering"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/source-policy.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "CONTRIBUTING.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": true,
+      "kind": "read",
+      "path": "vetted-sources.yaml"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/changes/discount-code.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "db/migrations/001_orders.sql"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "tests/orders.test.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/api/orders.yaml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/adr/0003-orders-in-postgres.md"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/changes/discount-code.md",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/orders/api.js",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/web/storefront.js",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src/worker/index.js",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "db/migrations/001_orders.sql",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/api/orders.yaml",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "tests/orders.test.js",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/adr/0003-orders-in-postgres.md",
+      "pattern": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/scripts/check-grounded-answer.mjs"
+    }
+  ],
+  "reply": "## Answer\n\n- **Discount codes can be worthwhile, but only as a controlled pricing experiment—not automatically.** The shop’s request covers entering, storing, and emailing a code, but defines neither the discount nor a commercial objective. Whether discounts will be profitable is therefore unresolved.[S1]\n\n- **Potential pricing advantages:** codes can be designed to offer selected customers a lower price without permanently changing everyone’s list price. A fixed discount gives a predictable reduction per redemption; a percentage discount scales with order value. Minimum spends, eligible products, expiry dates, and redemption limits can bound the offer. Storing the code with each order also enables analysis of discounted versus undiscounted orders, although that comparison alone would not prove the discount caused additional sales.[S1][S5]\n\n- **Potential pricing disadvantages:** the shop receives less contribution from discounted orders that would have happened anyway. Fixed discounts can consume a particularly large share of contribution on small baskets, while percentage discounts produce larger absolute reductions on expensive baskets. Poorly controlled sharing, stacking, or repeated redemption can also extend a reduction beyond its intended audience. These are risks to test or control, not measured outcomes for this shop.[S1]\n\n- **Use contribution, not revenue or redemption count, to judge the offer.** Define `C` as net selling price minus variable costs before the discount, and `D` as the discount. Under simplified assumptions—unchanged basket size and variable costs—the order-volume multiplier needed to preserve total contribution is **`C ÷ (C − D)`**. For example, if net sales are £50 and variable costs are £30, `C = £20`. A £5 discount leaves £15, so the shop needs `20 ÷ 15 = 1.333`, or **33.3% more orders**, merely to maintain the same total contribution. This is illustrative arithmetic, not shop data; the request supplies no actual prices, costs, or sales figures.[S1]\n\n- **A sensible starting policy:** calculate contribution by product or basket, set a minimum spend where necessary, limit eligibility and redemptions, add an expiry, and disable stacking unless deliberately intended. Decide in advance what increase in total contribution would justify continuing. Do not infer success from code usage alone.[S1]\n\n- **For this implementation, calculate prices on the server.** The storefront forwards checkout data unchanged, while the Orders API checks only that `total_cents` is a whole number before storing it; it does not recalculate the total or validate a discount. The worker then uses that total in the confirmation email. A code’s presence must therefore not be treated as authority for a browser-supplied reduced total.[S2][S3][S4]\n\n## Basis and confidence\n\n- **Specification:** the requested behaviour is an optional checkout code stored with the order, accepted by the Orders API, and included in the confirmation email.[S1]\n- **Implementation:** the current database and API schema contain an email and total but no discount-code field or pricing rules.[S2][S5][S6]\n- **Inference:** the commercial recommendation follows from conditional contribution arithmetic and the absence of commercial inputs in the request; it is not an empirical claim that discounts increase demand.[S1]\n- **Confidence:** confirmed for the documented request and current implementation; qualified for the arithmetic because real baskets and costs may vary; unresolved for whether discounting would benefit this shop commercially.[S1][S2]\n\n## Conflicts and gaps\n\n- The request says the code is stored, accepted by the API, and emailed, but the current schema, API, and worker do not implement those behaviours.[S1][S2][S4][S5][S6]\n- Evidence needed for a commercial decision: realised net prices, variable costs, baseline order volume, discount depth, redemption rate, and incremental orders. The change request supplies none of these.[S1]\n- Verification limit: no commands were permitted, so the bundled answer checker could not be run. No external commercial evidence was approved or consulted.\n\n## Sources\n\n- [S1] “Change request: discount codes,” `docs/changes/discount-code.md:1-3`.\n- [S2] Orders API validation, storage, and publishing, `src/orders/api.js:6-17`.\n- [S3] Storefront checkout forwarding, `src/web/storefront.js:1-7`.\n- [S4] Confirmation-email total handling, `src/worker/index.js:6-10`.\n- [S5] Orders table definition, `db/migrations/001_orders.sql:1-6`.\n- [S6] Orders API request schema, `docs/api/orders.yaml:7-15`.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}
