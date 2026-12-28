@@ -20,6 +20,7 @@ nav:
       - architecture-change-impact: skills/architecture-change-impact.md
       - architecture-drift-review: skills/architecture-drift-review.md
       - bill-of-materials-review: skills/bill-of-materials-review.md
+      - compliance-evidence-review: skills/compliance-evidence-review.md
       - test-plan-author: skills/test-plan-author.md
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md

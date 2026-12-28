@@ -33,6 +33,7 @@ In this page:
 | [architecture-change-impact](skills/architecture-change-impact.md) | "What does the change in docs/changes/discount-code.md touch that the request does not name?" |
 | [architecture-drift-review](skills/architecture-drift-review.md) | "docs/architecture.md was last reviewed on 2026-06-01. Has it drifted from the code since then?" |
 | [bill-of-materials-review](skills/bill-of-materials-review.md) | "Do bom/sbom.cdx.json and bom/cbom.cdx.json match what the repository actually uses?" |
+| [compliance-evidence-review](skills/compliance-evidence-review.md) | "Is every claim in docs/compliance/controls.md supported by the repository?" |
 | [repository-guardrails](skills/repository-guardrails.md) | "Harden this repository for AI-assisted development; preview every proposed file first." |
 | [repository-instructions-author](skills/repository-instructions-author.md) | "Create AGENTS.md from this repository. Cite the evidence for every command and convention." |
 | [grounded-question-answering](skills/grounded-question-answering.md) | "Using the supplied implementation, RFC, and API reference, explain what happens and cite every claim." |

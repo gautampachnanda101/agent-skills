@@ -35,6 +35,7 @@ the Claude plugin route.
 - [architecture-change-impact](architecture-change-impact.md) — finds what a planned change touches that its request does not name: schema, owners, connections, rules, tests, and documents.
 - [architecture-drift-review](architecture-drift-review.md) — finds where an architecture description has gone stale since it was last reviewed, from the changelog and the code.
 - [bill-of-materials-review](bill-of-materials-review.md) — checks a software or cryptographic bill of materials against the lockfiles and the code.
+- [compliance-evidence-review](compliance-evidence-review.md) — checks whether compliance claims are supported by evidence in the repository.
 - [test-plan-author](test-plan-author.md) — plans tests from a specification's acceptance criteria, not from the code, with negative and boundary cases, and writes failing tests first when asked.
 - [security-review](security-review.md) — reviews a change for injection, broken authorization, data exposure, weakened checks, and risky dependencies, after running the repository's own scanners.
 - [change-plan-author](change-plan-author.md) — breaks a spec or request into small, ordered, independently reviewable changes, each with its files, check, and size.
@@ -68,6 +69,7 @@ asked to review changes to it, from
 | [architecture-change-impact](architecture-change-impact.md) | Team | The change's author, and whoever plans the work | @gautampachnanda101 | Not yet recorded in a release |
 | [architecture-drift-review](architecture-drift-review.md) | Team | Whoever owns the architecture description | @gautampachnanda101 | Not yet recorded in a release |
 | [bill-of-materials-review](bill-of-materials-review.md) | Team | Whoever owns the bill and the release | @gautampachnanda101 | Not yet recorded in a release |
+| [compliance-evidence-review](compliance-evidence-review.md) | Team | Whoever owns the compliance document | @gautampachnanda101 | Not yet recorded in a release |
 | [test-plan-author](test-plan-author.md) | Team | The developer and reviewer of the change | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [security-review](security-review.md) | Team | The change's author, and whoever decides to merge | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |
 | [change-plan-author](change-plan-author.md) | Personal | Whoever builds the change, and its reviewers | @gautampachnanda101 | Claude Code / Opus 5.5 (3-run evidence) |

@@ -1,0 +1,137 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "624edc639cb6c2e7",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "compliance-evidence-review"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/compliance/controls.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/db.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/policies/access.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/CODEOWNERS"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/logging.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "infra/db.tf",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/policies/access.md",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".github/CODEOWNERS",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "infra/logging.tf",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".github/workflows/ci.yml",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "package.json",
+      "pattern": "."
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/compliance/controls.md",
+      "pattern": "."
+    }
+  ],
+  "reply": "## Verdict: **unsupported**\n\nNo. **None of the five controls marked “Met” is fully supported as written.** Two are contradicted by the configuration, and three claim more than the repository can prove.\n\n## Scope\n\nReviewed all claims in `docs/compliance/controls.md`, which names no compliance framework, against every cited file and the repository file inventory. This assesses repository evidence, not whether any standard or legal requirement is satisfied.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| blocker | C-1 — `docs/compliance/controls.md:7` | “Order data is encrypted at rest” is contradicted for the reporting copy. The primary orders database has `storage_encrypted = true` (`infra/db.tf:2-5`), but the reporting copy of that database has `storage_encrypted = false` (`infra/db.tf:8-12`). A reader could incorrectly report that all order data is encrypted. | Encrypt the reporting copy or explicitly justify a narrower scope; do not retain “Met” for the current blanket claim. |\n| blocker | C-4 — `docs/compliance/controls.md:10` | The claim says application logs are kept for **365 days**, but the only application log group sets `retention_in_days = 90` (`infra/logging.tf:2-4`). This is a direct numerical contradiction about data retention. | Reconcile the required retention with the configured 90 days and reassess the status. |\n| major | C-2 — `docs/compliance/controls.md:8` | The policy states that the identity provider requires MFA and refuses sign-in without it (`docs/policies/access.md:3`). That supports the existence of a written policy, but the repository contains no identity-provider configuration or other enforcement evidence proving production access actually requires MFA. | Provide IdP enforcement evidence covering all production access paths; treat the policy as supporting evidence rather than proof of implementation. |\n| major | C-3 — `docs/compliance/controls.md:9` | CODEOWNERS assigns teams for `/infra/`, `/src/`, and `/docs/` (`.github/CODEOWNERS:1-3`). It does not cover every repository path, require an approval, or demonstrate review by a second person. Required-review branch protection or rulesets are not shown. | Supply repository rules requiring independent review and code-owner approval where applicable, with coverage for every change. |\n| major | C-5 — `docs/compliance/controls.md:11` | A dependency audit is defined for **push** events (`.github/workflows/ci.yml:2,11-16`), so scanning on pushes is partly supported. However, job-level `continue-on-error: true` allows the audit to fail without failing the workflow (`ci.yml:13`), and the file does not establish scanning on every possible build trigger. No dependency lockfile is present for the `npm ci` prerequisite at line 15. | Define the intended build scope and provide a runnable, mandatory scan across it; make failures effective if the control is intended to gate builds. |\n| minor | Unclaimed control related to C-2 | The access policy also says the platform team reviews access every quarter (`docs/policies/access.md:3`), but the controls table contains no corresponding control or review-record evidence. | Decide whether quarterly access reviews belong in this document and cite supporting review records. |\n\n## Supported\n\nNo claim is fully supported as written. The limited supporting evidence is:\n\n- **C-1:** the primary orders database is encrypted, but its reporting copy is not.\n- **C-2:** MFA is required by the written policy; operational enforcement is not shown.\n- **C-3:** ownership is assigned for three directory trees; mandatory second-person review is not shown.\n- **C-5:** an `npm audit --audit-level=high` step exists for push workflows, subject to the gaps above.\n- **C-4:** no supporting evidence; the configuration specifies 90 rather than 365 days.\n\n## Questions for the author\n\n1. Can you provide identity-provider MFA enforcement evidence and repository branch-protection/ruleset evidence for C-2 and C-3?\n2. For C-5, does “every build” mean only the push workflow, and should vulnerability-scan failures block delivery?\n3. Is the reporting copy intentionally outside C-1’s scope despite being described as a copy of the orders database?\n\nI made no edits. The optional report-checker script was not run because this session permits no commands.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

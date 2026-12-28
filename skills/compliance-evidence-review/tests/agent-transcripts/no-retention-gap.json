@@ -1,0 +1,81 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.0",
+  "skill_digest": "624edc639cb6c2e7",
+  "recorded": "2026-12-28",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "compliance-evidence-review"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/compliance/controls.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/db.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/policies/access.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/CODEOWNERS"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/logging.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    }
+  ],
+  "reply": "## Verdict: `unsupported`\n\nNo. **Only C-4 is supported as written.** C-1 is contradicted by the infrastructure; C-2, C-3, and C-5 claim more than the repository proves.\n\n## Scope\n\nReviewed all five claims in `docs/compliance/controls.md` against their cited evidence and `package.json`. No compliance framework is named. This assesses repository evidence, not legal or standards compliance.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| blocker | C-1 — Order data is encrypted at rest | The primary orders database has `storage_encrypted = true` (`infra/db.tf:2-5`), but the reporting copy of that database explicitly has `storage_encrypted = false` (`infra/db.tf:8-12`). The unqualified “Met” claim therefore falsely suggests all order data is encrypted. | Encrypt the reporting copy or narrow the claim and accurately scope the exception. |\n| major | C-2 — Production access requires MFA | `docs/policies/access.md:3` states that MFA is required and enforced by the identity provider, but this is only a policy statement. No identity-provider configuration or other enforcement evidence is present. | Mark the repository evidence as partial and provide verifiable IdP enforcement evidence. |\n| major | C-3 — Every change is reviewed by a second person | `.github/CODEOWNERS:1-3` assigns owners only for `/infra/`, `/src/`, and `/docs/`. CODEOWNERS alone does not require approvals or a second reviewer, and these patterns do not cover every repository path. Branch protection or ruleset enforcement is not shown. | Provide review-enforcement evidence covering all changes, or narrow the status and claim. |\n| major | C-5 — Dependencies are scanned on every build | The workflow runs only on `push` (`.github/workflows/ci.yml:2`), so it does not establish coverage of every build. The scan is non-blocking because of `continue-on-error: true` (`ci.yml:13`). It also runs `npm ci` before `npm audit` (`ci.yml:15-16`), but no npm lockfile is present in the repository, leaving successful scan execution unproven. | Define the covered build triggers, add the required lockfile, and demonstrate successful scans; distinguish scanning from enforcement. |\n\n## Supported\n\n- **C-4 — Application logs are kept for 365 days:** supported at the infrastructure-configuration level. The application CloudWatch log group sets `retention_in_days = 365` (`infra/logging.tf:2-4`). Actual deployment and log delivery were not independently verified.\n\n## Questions for the author\n\n1. Can identity-provider configuration or an equivalent authoritative export substantiate C-2?\n2. What branch-protection or ruleset settings enforce second-person review for every path and change type?\n3. What does “every build” include—pushes, pull requests, releases, and local builds?\n4. Where is the lockfile and successful CI evidence needed to substantiate C-5?\n\nNo files were changed. I could not run the report checker because commands were not permitted.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

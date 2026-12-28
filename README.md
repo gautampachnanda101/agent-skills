@@ -17,6 +17,7 @@ before selecting checks, and report unsupported tools and versions explicitly.
 | Deciding what to build | [`specification-author`](./skills/specification-author/SKILL.md), [`specification-review`](./skills/specification-review/SKILL.md), [`decision-record-author`](./skills/decision-record-author/SKILL.md) |
 | Checking an architecture description, and reviewing a design | [`architecture-evidence-review`](./skills/architecture-evidence-review/SKILL.md), [`architecture-design-review`](./skills/architecture-design-review/SKILL.md), [`architecture-change-impact`](./skills/architecture-change-impact/SKILL.md), [`architecture-drift-review`](./skills/architecture-drift-review/SKILL.md) |
 | Checking a software or cryptographic bill of materials | [`bill-of-materials-review`](./skills/bill-of-materials-review/SKILL.md) |
+| Checking compliance claims against evidence | [`compliance-evidence-review`](./skills/compliance-evidence-review/SKILL.md) |
 | Finding grounded answers | [`grounded-question-answering`](./skills/grounded-question-answering/SKILL.md) |
 | Hardening a repository | [`repository-guardrails`](./skills/repository-guardrails/SKILL.md), [`repository-instructions-author`](./skills/repository-instructions-author/SKILL.md) |
 | Building and reviewing | [`change-plan-author`](./skills/change-plan-author/SKILL.md), [`change-implementer`](./skills/change-implementer/SKILL.md), [`peer-code-review`](./skills/peer-code-review/SKILL.md), [`security-review`](./skills/security-review/SKILL.md) |
