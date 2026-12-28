@@ -28,7 +28,7 @@ It writes no code. To plan the tests, use
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-build](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/tests/agent-transcripts/near-miss-build.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: near-miss-build](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-plan-author/tests/agent-transcripts/near-miss-build.json).
 
 ### Prompt
 

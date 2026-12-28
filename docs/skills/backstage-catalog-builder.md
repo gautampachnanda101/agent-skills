@@ -69,7 +69,7 @@ asks for confirmation before generating or updating catalog and TechDocs files.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: check-descriptor](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/tests/agent-transcripts/check-descriptor.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: check-descriptor](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/tests/agent-transcripts/check-descriptor.json).
 
 ### Prompt
 

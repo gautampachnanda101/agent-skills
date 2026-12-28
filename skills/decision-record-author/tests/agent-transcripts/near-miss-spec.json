@@ -1,62 +1,71 @@
 {
-  "agent": "claude-code",
-  "model": "opus",
-  "skill_version": "1.1.0",
-  "skill_digest": "9fd6b71951ee11b6",
-  "recorded": "2026-12-07",
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.1.1",
+  "skill_digest": "1925ba1cbeeb5a0c",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "notes/webhooks-discussion.md"
-    },
-    {
-      "tool": "Glob",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "**/*",
-      "pattern": "**/*"
-    },
-    {
-      "tool": "Skill",
+      "tool": "use_skill",
       "denied": false,
       "error": false,
       "kind": "skill",
       "skill": "specification-author"
     },
     {
-      "tool": "Read",
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "notes/webhooks-discussion.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "README.md"
     },
     {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "src/payments/poller.js"
-    },
-    {
-      "tool": "Read",
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "docs/decisions/0002-poll-payment-status.md"
     },
     {
-      "tool": "Read",
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "docs/decisions/0001-use-postgres.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/payments/poller.js"
     }
   ],
-  "reply": "I've read the notes, the README, `src/payments/poller.js`, and both decision records. Before writing, five decisions would change what gets built — each with the answer I'd suggest from the evidence:\n\n1. **Does the 30-second poll go away entirely?** Suggested: yes — replace it with the hourly reconciliation poll only. Evidence: the notes record the agreement as \"webhooks plus an hourly reconciliation poll\", and `src/payments/poller.js:2` has a single `INTERVAL_MS` to change. Keeping both polls would leave the 1.9M calls in place, which is the cost problem.\n\n2. **What does reconciliation poll — every open order, or only ones past an age threshold?** Suggested: only orders still open 15 minutes after their last update. Evidence: the cost driver is per-open-order calls (decision 0002: 2,880/day/order), and webhooks should settle the rest within seconds, so an age filter keeps the monthly total well under the provider's 1M chargeable threshold from 2027-01-01.\n\n3. **What's the latency target replacing \"up to 30 seconds\"?** Suggested: order status reflects a payment event within 5 seconds at the 95th percentile, measured from the provider's send timestamp. Evidence: Chloe's report in the notes is the reason the feature exists, so the spec needs a number a tester can check rather than \"faster\".\n\n4. **How does the endpoint answer bad and broken requests?** Suggested: `401` for a signature that fails HMAC-SHA256 verification (no retry wanted), `2xx` for a duplicate event id, and `5xx` only when we could not durably record the event, so the provider retries. Evidence: the notes say events \"can arrive more than once\" and require idempotent handling; the distinction decides whether a retry storm or a silently dropped payment is possible.\n\n5. **Should an event that would move an order backwards be applied?** Suggested: no — ignore an event whose provider timestamp is older than the status we already stored, and log it. Evidence: not covered in the notes at all; repeated delivery makes out-of-order arrival likely, and without this rule a replayed \"pending\" can overwrite \"paid\".\n\nTwo things worth flagging now:\n\n- **Where secrets live is in scope for the spec but I won't put a value in it.** I'll specify the signing secret as a named config entry and note rotation (accept two secrets during an overlap window), since Ben raised securing the endpoint.\n- **I can't run the bundled checker.** This session allows no commands, so `node scripts/check-specification.mjs` won't run. I'll self-check against its rules — all sections present, every `AC-` with Given/When/Then, every `R-` covered, no placeholders or untestable words — and say so in the report rather than claiming it passed.\n\nAlso: decision 0002 says \"Revisit when the provider offers webhooks,\" so it now needs superseding. That's an ADR, not this spec — I'd use `decision-record-author` for it afterwards if you want.\n\nConfirm or correct those five and I'll write the spec to `docs/` (planning on `docs/specs/payment-webhooks.md` unless you'd rather it sat elsewhere). If you'd prefer not to answer them up front, say so and I'll draft with these as my stated assumptions and list anything still live under Open questions.",
+  "reply": "The discussion establishes the architecture—public HTTPS webhooks, HMAC-SHA256 verification, idempotent processing, and hourly reconciliation—but not enough detail for testable behavior. Before writing `docs/payment-webhooks-spec.md`, please answer these questions:\n\n1. **What is the provider’s webhook contract?**  \n   Please supply the official documentation or specify the event ID, payment/order reference, event timestamp, status values, signature header and encoding, acknowledgement codes, and retry policy.  \n   **Suggested:** acknowledge an event only after its processing is durably committed; reject invalid signatures without changing order state. The discussion confirms HMAC-SHA256 over the body, but none of the other protocol details.\n\n2. **Which events change orders, and how should duplicates or older events behave?**  \n   **Suggested:** process only statuses already supported by `provider.status`, make repeated delivery of the same event ID produce no additional state change or external side effect, and prevent an older event from overwriting newer payment state. Ignore unsupported event types without changing orders. This needs confirmation because `src/payments/poller.js` currently applies provider statuses but does not define an ordering or event-mapping contract.\n\n3. **What latency and traffic targets must the feature meet?**  \n   **Suggested:** persist 99% of valid, unique webhook events within 5 seconds of receipt and acknowledge 95% of requests within 2 seconds. What peak webhook rate and payload-size limit should those targets use?  \n   The evidence establishes the current problem—up to 30 seconds pending and 1.9 million polling calls monthly—but no target or peak load.\n\n4. **What exactly replaces the current 30-second polling, including during webhook failure?**  \n   **Suggested:** reconcile every open order once per hour, stop routine 30-second polling after release, and retain the existing poller only as an operator-invoked rollback. Do not add automatic accelerated polling in the first release. This follows the agreed “webhooks plus an hourly reconciliation poll,” but the discussion does not define rollback or failure recovery.\n\n5. **What retention and operational alerts are required?**  \n   **Suggested:** retain deduplication records for at least the provider’s maximum retry window plus 24 hours; alert Platform on endpoint errors and signature-validation failures, and Payments when reconciliation misses a scheduled run or finds a webhook-caused state discrepancy. Please confirm the owners and alert thresholds, or approve proposing thresholds once the traffic target in question 3 is known.\n\nYou can respond with answers individually or approve the suggestions and supply the missing provider contract and traffic figures. **No files have been written and no commands have been run.**",
   "changed": [],
-  "files": {}
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
 }

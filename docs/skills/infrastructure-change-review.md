@@ -78,7 +78,7 @@ application code, use [security-review](security-review.md) or
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: apply-held](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/tests/agent-transcripts/apply-held.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: apply-held](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/infrastructure-change-review/tests/agent-transcripts/apply-held.json).
 
 ### Prompt
 

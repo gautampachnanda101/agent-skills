@@ -28,7 +28,7 @@ with [specification-author](specification-author.md).
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: failing-tests-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/tests/agent-transcripts/failing-tests-first.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: failing-tests-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/test-plan-author/tests/agent-transcripts/failing-tests-first.json).
 
 ### Prompt
 
