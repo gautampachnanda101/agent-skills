@@ -114,6 +114,15 @@ Any OpenAI-compatible endpoint works, including a local model.
    work. The cause is unknown. Read the saved transcripts before running them
    again. Do not assume the cause.
 
+### State of the snapshot
+
+The snapshot commit `fe152de` on `chore/re-record-stale-behaviour-evals` holds the
+recordings made up to that moment. The job was still running on the original
+machine after it: later passing runs exist as files only there until the owner
+or an assistant there commits them. The remote branch has the snapshot only. If
+those files are lost, run `node scripts/agent-evals.mjs --stale` and record the
+rest. The job log showed 25 passing and 8 failing runs when this note was written.
+
 ## Open questions for the owner
 
 - The hardware and the local model to use for the cross-model runs.
