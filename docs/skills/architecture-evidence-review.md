@@ -33,7 +33,7 @@ design is a good one, use a design review instead.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: clean-description](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/tests/agent-transcripts/clean-description.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: clean-description](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/tests/agent-transcripts/clean-description.json).
 
 ### Prompt
 

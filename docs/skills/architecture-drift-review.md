@@ -34,7 +34,7 @@ Topologue workspace and `topo` is installed, it also runs `topo check`.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-breaking](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/tests/agent-transcripts/near-miss-breaking.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: near-miss-breaking](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-drift-review/tests/agent-transcripts/near-miss-breaking.json).
 
 ### Prompt
 

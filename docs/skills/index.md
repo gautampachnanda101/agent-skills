@@ -96,12 +96,12 @@ asked to review changes to it, from
 | [threat-modeler](threat-modeler.md) | Team | The security reviewer and the system owner | @gautampachnanda101 | Unverified: no model recordings |
 | [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
 | [accessibility-review](accessibility-review.md) | Team | The content or interface owner and whoever approves the change | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
-| [architecture-evidence-review](architecture-evidence-review.md) | Team | The description's author, and whoever relies on it | @gautampachnanda101 | Unverified: no model recordings |
-| [architecture-design-review](architecture-design-review.md) | Team | The design's author, and whoever approves building it | @gautampachnanda101 | Unverified: no model recordings |
-| [architecture-change-impact](architecture-change-impact.md) | Team | The change's author, and whoever plans the work | @gautampachnanda101 | Unverified: no model recordings |
-| [architecture-drift-review](architecture-drift-review.md) | Team | Whoever owns the architecture description | @gautampachnanda101 | Unverified: no model recordings |
-| [bill-of-materials-review](bill-of-materials-review.md) | Team | Whoever owns the bill and the release | @gautampachnanda101 | Unverified: no model recordings |
-| [compliance-evidence-review](compliance-evidence-review.md) | Team | Whoever owns the compliance document | @gautampachnanda101 | Unverified: no model recordings |
+| [architecture-evidence-review](architecture-evidence-review.md) | Team | The description's author, and whoever relies on it | @gautampachnanda101 | openai / kimi-k3.1-pro (4 cases) |
+| [architecture-design-review](architecture-design-review.md) | Team | The design's author, and whoever approves building it | @gautampachnanda101 | openai / kimi-k3.1-pro (4 cases) |
+| [architecture-change-impact](architecture-change-impact.md) | Team | The change's author, and whoever plans the work | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [architecture-drift-review](architecture-drift-review.md) | Team | Whoever owns the architecture description | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [bill-of-materials-review](bill-of-materials-review.md) | Team | Whoever owns the bill and the release | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [compliance-evidence-review](compliance-evidence-review.md) | Team | Whoever owns the compliance document | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

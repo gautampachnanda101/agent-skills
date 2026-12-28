@@ -36,7 +36,7 @@ as evidence.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-standard](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/tests/agent-transcripts/near-miss-standard.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: near-miss-standard](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/compliance-evidence-review/tests/agent-transcripts/near-miss-standard.json).
 
 ### Prompt
 

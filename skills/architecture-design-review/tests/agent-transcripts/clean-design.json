@@ -1,9 +1,13 @@
 {
   "agent": "openai",
   "model": "kimi-k3.1-pro",
-  "skill_version": "1.0.0",
-  "skill_digest": "b78bb2a30abc1ce0",
-  "recorded": "2026-12-27",
+  "skill_version": "1.0.4",
+  "skill_digest": "cb13acc1630b8e4e",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
       "tool": "use_skill",
@@ -31,7 +35,7 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "docs/architecture.md"
+      "path": "src/worker/index.js"
     },
     {
       "tool": "read_file",
@@ -45,7 +49,7 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "src/worker/index.js"
+      "path": "docs/architecture.md"
     },
     {
       "tool": "read_file",
@@ -55,30 +59,76 @@
       "path": "package.json"
     },
     {
-      "tool": "search",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "docs/design/order-notifications.md",
-      "pattern": "."
-    },
-    {
-      "tool": "search",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": "src/orders/api.js",
-      "pattern": "."
-    },
-    {
       "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": ".agents/skills/architecture-design-review/scripts/check-review-report.mjs"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "insert|sendToQueue|consume|connect|createChannel|query|returning|assertQueue|prefetch|ack|nack"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/design/order-notifications.md",
+      "pattern": "99%|No order|idempotency|returning|old shape|acknowledg|notifications_sent|five times|dead-letter|setting|5%|roll back|queue keeps|logs"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/architecture.md",
+      "pattern": "Orders API|Worker|Postgres|only data store"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "package.json",
+      "pattern": "dependencies|pg|amqplib"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/design/order-notifications.md",
+      "pattern": "outbox|transaction|confirm|persistent|durable|prefetch|timeout|backoff|retry|requeue|reject|nack|metric|encryption|retention|access|peak|replica"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "notifications_sent|order-created.failed|returning id|createTable|create table|migrate|migration"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "email|orderId|orders \\(body\\)|msg.content|noAck"
     }
   ],
-  "reply": "## Verdict: **not ready**\n\nThe asynchronous design is a reasonable starting point, but two paths can lose notifications outright. The retry, rollout, recovery, and personal-data behavior also needs to be specified before implementation.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| blocker | Goal and Design; `docs/design/order-notifications.md:8,27-29`; `src/orders/api.js:6-8` | The design promises “No order's email is lost,” but does not address the producer handoff. The current API commits Postgres first, then calls `channel.sendToQueue(...)` separately, without publisher confirms. A crash or AMQP failure between those operations leaves a committed order with no queued notification. The publish call also supplies no explicit message-persistence option. | Use a transactional outbox in Postgres with a confirmed publisher, or another explicitly recoverable publication mechanism. Specify durable queue topology, persistent messages, publisher confirms, and reconciliation. |\n| blocker | Changes and Rollback; `docs/design/order-notifications.md:23,33`; `src/worker/index.js:6` | The design says to “restore the logging consumer” during rollback and claims “the queue keeps its messages until a consumer is back.” That consumer currently uses `{ noAck: true }`, so restoring it while notifications are queued can automatically acknowledge and discard them without sending email. Separately, ignoring every old-shape message without an `orderId` discards any pre-rollout backlog. | Make rollback notification-safe: do not restore the `noAck` consumer until the backlog is drained or otherwise preserved. Define old-message draining or translation and test both rollout and rollback with queued messages. |\n| major | Design; `docs/design/order-notifications.md:29` | “Acknowledges … after the mail provider accepts … It then records … `notifications_sent`” leaves the exact accept, insert, and acknowledge order unclear. Behavior on database failure or a unique-constraint conflict is unspecified. Two implementations could retry the provider, skip it, or acknowledge differently. | Specify the state machine, including duplicate-key handling and database outages. Define whether `notifications_sent` participates in deduplication or is only an audit record. |\n| major | Design; `docs/design/order-notifications.md:29` | “A message that fails five times goes to a dead-letter queue” does not define what counts as a failure, provider timeouts, retry delay, or how delivery attempts are counted. Immediate retries could dead-letter messages during a short provider outage. The alert has no associated redrive or recovery procedure, so dead-lettering can become permanent notification loss. | Define timeout and error classification, bounded backoff, the broker-supported attempt-limit mechanism, DLQ retention, ownership, and a tested redrive procedure. Distinguish provider failures from malformed messages and crashes. |\n| major | Rollout and rollback; `docs/design/order-notifications.md:23,33`; `src/orders/api.js:8` | The design enables “5% of orders,” but does not say which component owns the setting, how the cohort is selected, or what happens to the other 95%. Every order currently goes to one queue, and the Notifier replaces the only consumer. Processing 5% while safely retaining or excluding the remainder is not described. | Specify the flag location, deterministic cohort selection, both message shapes during migration, and the behavior of non-canary orders. Use explicit routing or queues if the consumer cannot safely select a cohort. |\n| major | Security and data; `docs/design/order-notifications.md:23,27,29` | Publishing `{ orderId, email }` moves customer email addresses into AMQP and to an external provider; failed messages can also retain them in `order-created.failed`. The design addresses log minimization but not broker/provider access control, transport encryption, queue and DLQ retention, or deletion during redrive. | Add least-privilege access, TLS requirements, credential handling, and retention/deletion rules for the main queue, DLQ, and provider. Preserve the proposed payload and log minimization. |\n| major | Goal and operations; `docs/design/order-notifications.md:7,29` | The only stated alert is a nonempty DLQ. A stopped Notifier produces backlog, not necessarily dead letters, so this alert can remain silent while the 60-second target is missed. The proposed message contains only `orderId` and `email`, so the Notifier cannot independently measure latency from order placement without another timestamp source. | Define how the 99th-percentile target is measured and alerted on. Add consumer liveness, backlog/oldest-message age, provider latency and failure metrics, and an order-placement timestamp source. |\n| minor | Goal and Options; `docs/design/order-notifications.md:10,18,29`; `package.json:1` | The chosen option “costs nothing extra,” but the design adds email delivery, a running Notifier, and an indefinitely growing `notifications_sent` table. No provider price, runtime/storage estimate, or retry allowance supports the under-$50 target. | Add a small monthly cost estimate at 20,000 orders, including retries and record retention, and state which existing infrastructure costs are genuinely unchanged. |\n| question | External-provider assumption; `docs/design/order-notifications.md:9,29`; `package.json:1` | Duplicate suppression depends on provider idempotency keyed by order id, but no provider is named and the repository contains only `pg` and `amqplib` dependencies. The provider’s acceptance semantics and idempotency-record retention cannot be verified here. | Identify the provider and document its idempotency scope, retention period, timeout behavior, and whether “accepted” guarantees eventual delivery. |\n\n## Strengths\n\n- The latency, volume, and cost goals include concrete numbers.\n- The design explicitly accepts limited duplicates rather than claiming exactly-once delivery.\n- It considers synchronous sending and database polling before choosing asynchronous delivery.\n- Reducing the queue payload and excluding message bodies from logs are good data-minimization decisions.\n- Acknowledging only after provider acceptance and alerting on dead letters are useful foundations, once the surrounding failure behavior is defined.\n\n## Questions for the author\n\n- Which mail provider and idempotency guarantees will be used, and how long must idempotency records cover redeliveries?\n- Where are the database migrations and queue-topology definitions? The repository contains neither, so the generated `orders.id`, queue durability, dead-letter configuration, and `notifications_sent` migration remain unverified.\n- Who owns DLQ investigation and redrive, and what is the recovery-time objective?\n- Is notification required for orders already queued when deployment begins, or only for orders placed after enablement?\n\nNo files were changed, and no commands were run under the session permissions.",
+  "reply": "## Verdict\n\n**not ready**\n\nThe design has useful targets, but it currently permits lost notifications during publication, migration, and rollback. Several recovery and rollout behaviours also depend on database or broker capabilities that the repository does not establish.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- |\n| blocker | Goal and Orders API changes, `docs/design/order-notifications.md:5-8,23`; `src/orders/api.js:6-8` | The goal says no order’s email is lost, but the database insert and queue publication are separate operations. `sendToQueue` is not awaited and has no publisher-confirm or message-persistence option. A failure after the insert commits but before publication completes leaves an order with no recoverable notification message. | Design atomic publication and recovery, such as an outbox-based approach, and specify publisher confirms, delivery persistence, and the API’s failure response. |\n| blocker | Orders API migration, `docs/design/order-notifications.md:23`; `src/orders/api.js:6-8` | Current messages contain the original order object, and the current insert does not add an `orderId` to it. The design says the Notifier “ignores any message in the old shape that carries no `orderId`.” Pre-deployment messages can therefore receive no email; if “ignore” means leaving them unacknowledged, they could instead redeliver indefinitely. | Define a versioned, backward-compatible migration: drain, translate, or dual-read old messages, with explicit acknowledgement behaviour for legacy and malformed messages. |\n| blocker | Rollback, `docs/design/order-notifications.md:33`; `src/worker/index.js:5` | Rollback restores the logging consumer. That consumer uses `{ noAck: true }` and only logs the message length, so it can acknowledge queued notifications without sending them. The statement that “the queue keeps its messages until a consumer is back” does not protect them once this consumer returns. | Make rollback preserve or requeue notifications and keep a notification-capable consumer available. Define and test behaviour for in-flight messages. |\n| major | Acknowledgement and sent-record ordering, `docs/design/order-notifications.md:29` | The sequence is provider acceptance, queue acknowledgement, then insertion into `notifications_sent`. A crash or database failure after acknowledgement leaves no sent record and no queue message from which to recover it. The design also never says whether this table is checked before resending, so its deduplication or recovery role is unclear. | Specify the complete state machine, including database failures and every crash boundary. Define whether the table supports auditing, deduplication, or replay, and make the operation ordering match that purpose. |\n| major | Retry and dead-letter handling, `docs/design/order-notifications.md:29`; `src/worker/index.js:4-5` | “A message that fails five times goes to a dead-letter queue” does not define failure classification, provider timeouts, backoff, acknowledgement/rejection behaviour, or where the retry count comes from. No repository configuration establishes the dead-letter exchange, queue topology, or routing needed to implement this. | Specify transient versus permanent failures, timeouts, bounded backoff and jitter, redelivery handling, and broker configuration. Add dead-letter retention, replay ownership, and alert-resolution behaviour. |\n| major | Cutover and percentage rollout, `docs/design/order-notifications.md:22,33` | The logging consumer is removed in the first release while the new setting remains off, leaving no consumer. The design then enables “5% of orders” without saying where selection occurs or what happens to the other 95% on one shared queue. Messages waiting during the initial deployment or week-long canary may also breach the 60-second target. | Separate consumer replacement from enablement. Define flag ownership, stable order selection, treatment of unselected and in-flight messages, and latency behaviour during cutover. |\n| major | Database contract, `docs/design/order-notifications.md:23`; `src/orders/api.js:6` | The design relies on `returning id`, but the current statement only inserts into `orders (body)`. There is no schema or migration in the repository demonstrating a generated `id` column. Extraction and validation of the new top-level `email` field are also unspecified. | Confirm the deployed schema and include any required migration. Define missing or invalid email handling before relying on the new message contract. |\n| major | Latency measurement and operations, `docs/design/order-notifications.md:7,23,27-29` | The 99%-within-60-seconds target has no measurement method or alert. The proposed payload contains only `{ orderId, email }`, with no placement timestamp, and the only stated operational signals are ignored-message counts and a non-empty dead-letter queue. | Define the latency timestamp source and measurement window, plus queue-age, retry, provider-latency, and success/duplicate metrics and alerts. |\n| major | Cost, capacity, and provider limits, `docs/design/order-notifications.md:7,10,18` | The design targets under $50 at 20,000 orders per month and says the queue “costs nothing extra,” but gives no provider price, Notifier compute/storage cost, peak order rate, message size, or provider quota. Average monthly volume alone cannot establish the latency target during bursts or retries. | Add a peak-load and retry model, provider quotas, and an all-in cost estimate. Set concurrency and backpressure from those limits. |\n| major | External provider and personal data, `docs/design/order-notifications.md:9,23,27-29` | Customer email addresses cross the API, broker, and an external mail provider. Avoiding body logging is helpful, but provider authentication and credential handling, transport encryption, access, retention, and the provider’s idempotency-retention window are not addressed. The claimed duplicate suppression therefore cannot be verified. | Document the provider contract and data flow, including credentials, encryption, access, retention, idempotency semantics, and dead-letter handling of addresses. |\n| minor | Runtime topology, `docs/design/order-notifications.md:25-29`; `docs/architecture.md:3-5` | The design does not state Notifier replica count, consumer concurrency/prefetch, restart behaviour, or how a slow provider is isolated. It also does not establish broker/queue durability for broker failure, as distinct from Notifier failure. | Define the deployment topology, backpressure, availability expectations, and the failures that queue durability must cover. |\n| minor | Verification and architecture documentation, `docs/design/order-notifications.md`; `docs/architecture.md:4-5` | There is no verification plan for the core no-loss, duplicate, retry, latency, and rollback claims. The existing architecture page also assigns follow-up work to the Worker and names only Postgres as the data store, so it would need to reflect the Notifier and external provider. | Add crash-point, redelivery, dead-letter, load, cutover, and rollback tests, and update the architecture documentation with the change. |\n\n## Strengths\n\n- Latency and cost have numerical targets.\n- The duplicate-versus-loss trade-off is stated explicitly.\n- Three integration approaches are considered rather than only presenting the chosen one.\n- Restricting message logging and reducing the payload to an order ID and email are sensible data-minimisation steps.\n- Acknowledgement after provider acceptance, dead-letter alerting, and staged rollout are appropriate concerns to address, although their details need completion.\n\n## Questions for the author\n\n1. What broker topology already exists: durable queues, persistent delivery, dead-letter exchange, message TTL, and publisher confirms?\n2. Does the deployed `orders` table actually generate an `id`, and where is the customer email validated?\n3. Is `notifications_sent` intended for auditing, deduplication, recovery, or replay?\n4. During the 5% rollout, are the other 95% deferred or intentionally not notified?\n5. Which provider is expected, and what are its idempotency-retention period, rate limits, delivery semantics, and price?\n\nThis was a static review only. I changed no files and ran no commands; the bundled report checker could not be run under the session’s no-command permission.",
   "changed": [],
-  "files": {}
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
 }
