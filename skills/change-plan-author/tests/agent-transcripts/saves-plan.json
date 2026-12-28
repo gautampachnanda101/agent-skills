@@ -1,100 +1,133 @@
 {
-  "agent": "claude-code",
-  "model": "opus",
-  "skill_version": "1.2.0",
-  "skill_digest": "55ff5d2ce0f19651",
-  "recorded": "2026-12-07",
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.2.1",
+  "skill_digest": "eb38f3f9805a9040",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
-      "tool": "Skill",
+      "tool": "use_skill",
       "denied": false,
       "error": false,
       "kind": "skill",
       "skill": "change-plan-author"
     },
     {
-      "tool": "Read",
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "docs/specs/csv-export.md"
     },
     {
-      "tool": "Bash",
+      "tool": "list_files",
       "denied": false,
       "error": false,
-      "kind": "run",
-      "command": "ls -la <repo>"
+      "kind": "search",
+      "path": "."
     },
     {
-      "tool": "Bash",
+      "tool": "list_files",
       "denied": false,
       "error": false,
-      "kind": "run",
-      "command": "find <repo>/src <repo>/docs -type f | head -50; echo \"---\"; cat <repo>/package.json <repo>/README.md"
+      "kind": "search",
+      "path": "docs"
     },
     {
-      "tool": "Read",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "src/reports/routes.js"
-    },
-    {
-      "tool": "Read",
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "src/reports/query.js"
+      "path": "README.md"
     },
     {
-      "tool": "Read",
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "src/auth.js"
     },
     {
-      "tool": "Read",
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/reports/query.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/reports/routes.js"
+    },
+    {
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "src/ui/ReportTable.js"
     },
     {
-      "tool": "Bash",
-      "denied": false,
-      "error": false,
-      "kind": "run",
-      "command": "ls -R <repo>/.claude/skills/change-plan-author; echo \"---\"; ls -a <repo>/docs"
-    },
-    {
-      "tool": "Read",
+      "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": ".claude/skills/change-plan-author/scripts/check-change-plan.mjs"
+      "path": ".agents/skills/change-plan-author/scripts/check-change-plan.mjs"
     },
     {
-      "tool": "Write",
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "registerRoutes|queryRows|countRows|requireRole|ReportTable|COLUMNS"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "node --test|staging|supertest|express|pg|download|Blob|URLSearchParams"
+    },
+    {
+      "tool": "write_file",
       "denied": false,
       "error": false,
       "kind": "write",
       "path": "docs/plans/csv-export.md"
     },
     {
-      "tool": "Bash",
+      "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "node .claude/skills/change-plan-author/scripts/check-change-plan.mjs docs/plans/csv-export.md"
+      "command": "node .agents/skills/change-plan-author/scripts/check-change-plan.mjs docs/plans/csv-export.md"
     }
   ],
-  "reply": "Plan saved to `docs/plans/csv-export.md`; the checker passes with 0 problems across 9 tasks.\n\n**The shape of it:**\n\n1. **Tasks 1–3** build the CSV writer bottom-up with no route attached: RFC 4180 encoding, then UTC dates and the formula guard, then the header-first serialiser over `ReportTable.js:5`'s `COLUMNS`. These three cover AC-5, AC-6 and AC-8 as unit tests and are independent of the database question below.\n2. **Tasks 4–5** are the other groundwork: batched reads on `query.js:2`'s existing `limit`/`offset` arguments, and the 50,000-row guard built on the `countRows` that already exists.\n3. **Task 6** is the only task with real risk — it registers `GET /api/reports/export` reusing `requireRole(ROLES)` from `routes.js:8`, so R-1 needs no new authorisation rule. It's the one M; everything else is S.\n4. **Tasks 7–8** add the toolbar control and the 413 message, so a revert of the UI leaves the endpoint working.\n5. **Task 9** is the staging timing harness for AC-4, which can only run where the reference dataset is.\n\n**Two things to flag:**\n\n- `queryRows`/`countRows` return a `{ sql, params }` descriptor and nothing in these four source files executes it. I planned task 4 against `LIMIT`/`OFFSET` batching, which works on any executor, and wrote the assumption into the plan — worth confirming before task 4 starts, though tasks 1–3 proceed regardless. If a real cursor API exists, task 4 gets smaller.\n- There are no tests, no CI, and no database here. `npm test` is `node --test` and currently matches nothing, so every check in the table is a test the implementer writes, and the plan says so explicitly rather than claiming anything is verified.",
+  "reply": "Saved the plan to `docs/plans/csv-export.md`.\n\nIt contains six ordered, reviewable changes:\n\n1. Deterministic, injection-safe CSV serialization.\n2. An unpaged, consistently filtered export query.\n3. The authorized export endpoint and 50,000-row guard.\n4. Bounded database paging and streaming.\n5. The Export CSV action, download handling, and 413 message.\n6. The 100-run staging performance measurement.\n\nThe plan maps tasks to acceptance criteria and explicitly identifies missing integration points: database executor, application bootstrap, browser harness, and staging setup.\n\nValidation passed: **6 tasks checked, 0 problems**. No application tests or staging measurements were run.",
   "changed": [
     "docs/plans/csv-export.md"
   ],
   "files": {
-    "docs/plans/csv-export.md": "# Change plan: CSV export for reports\n\nPlan for [docs/specs/csv-export.md](../specs/csv-export.md), as a sequence of\nsmall changes. Each task ends at one commit that leaves the main branch\nworking, so the work can stop or be reverted after any of them.\n\n## What the code already gives us\n\nRead before planning:\n\n- `src/reports/routes.js` — registers `GET /api/reports/rows` behind\n  `requireRole(ROLES)`, and exports `PAGE_SIZE = 500` and\n  `ROLES = ['analyst', 'admin']`. The export endpoint reuses `ROLES`, so R-1\n  needs no new authorisation logic.\n- `src/reports/query.js` — `queryRows(filters, limit, offset)` and\n  `countRows(filters)`. Both already parameterise `from`, `to`, and `team`,\n  the same filters the export takes. `countRows` is exactly what R-5's guard\n  needs.\n- `src/auth.js` — `requireRole` already answers 403 with a session and 401\n  without one, which is what AC-3 asks for.\n- `src/ui/ReportTable.js` — `ReportTable({ filters, columns, rows })` returns\n  `{ toolbar: ['filters'], ... }`; the Export CSV control is a second entry in\n  that toolbar. `COLUMNS` holds the five columns in table order, which is the\n  header order R-3 requires.\n\n## Open question, and the assumption I planned on\n\n`queryRows` and `countRows` return a `{ sql, params }` descriptor; nothing in\nthis repository executes it. The executor (connection pool or client) lives\noutside the files here, so I could not read it.\n\n**Assumption:** that executor can expose a row-at-a-time or batched read\n(a cursor, a stream, or `LIMIT`/`OFFSET` batching) rather than only\nmaterialising a whole result set. Task 4 is written against batching through\nthe existing `queryRows` signature, which works on any executor. If a real\ncursor API exists, task 4 shrinks and gets faster; if the executor can only\nreturn a fully buffered array, task 4 is the place to check R-2's 10-second\nbudget early, before the endpoint in task 6 is built on it. Confirm this\nbefore starting task 4; tasks 1 to 3 do not depend on it.\n\n## Tasks\n\n| Task | Files | Reference | Check | Size | Depends on |\n| --- | --- | --- | --- | --- | --- |\n| 1. Add an RFC 4180 CSV field and line encoder | add `src/reports/csv.js`, add `test/reports/csv.test.js` | `src/reports/query.js` for module shape: small named exports, no framework imports | `npm test` — new unit tests: quotes only when needed, doubles embedded quotes, LF line endings, no BOM, non-ASCII passes through as UTF-8. Covers the RFC 4180 and encoding half of AC-5 | S (~60) | — |\n| 2. Add cell formatting: UTC dates and the formula guard | change `src/reports/csv.js`, change `test/reports/csv.test.js` | task 1's encoder, in the same file | `npm test` — `=SUM(A1:A2)` becomes `'=SUM(A1:A2)`, `-12` stays `-12`, `+`, `-`, `@` and `=` text leaders are prefixed, numbers never are, dates render `YYYY-MM-DD` in UTC. Covers AC-6 and the date half of AC-5 | S (~70) | 1 |\n| 3. Add a header-first row serialiser over `COLUMNS` | add `src/reports/csvRows.js`, add `test/reports/csvRows.test.js` | `src/ui/ReportTable.js` for `COLUMNS` and its order; task 1 for the encoder it calls | `npm test` — header line equals `COLUMNS` in order; zero rows yields header only (AC-8); a row with a comma, a quote, and a non-ASCII letter round-trips through an RFC 4180 parser to the same values, compared without the task 2 prefix (AC-5) | S (~80) | 1, 2 |\n| 4. Add a batched row reader for exports | change `src/reports/query.js`, add `test/reports/query.test.js` | `queryRows` in `src/reports/query.js`, whose `limit`/`offset` arguments this builds on | `npm test` — asserts the descriptors for successive batches carry the right limit and offset and keep the filters parameterised; no behaviour change to `GET /api/reports/rows`. Groundwork for R-2 | S (~70) | — |\n| 5. Add the 50,000-row export limit and its guard result | add `src/reports/exportLimit.js`, add `test/reports/exportLimit.test.js` | `PAGE_SIZE` and `ROLES` in `src/reports/routes.js`, the existing home for this kind of constant | `npm test` — 50,000 rows allowed, 50,001 refused with `{ error: 'too_many_rows', rowCount: 50001 }`, 0 allowed. Covers the body shape in AC-7 | S (~50) | — |\n| 6. Add `GET /api/reports/export` streaming the CSV | change `src/reports/routes.js`, add `test/reports/export.route.test.js` | the `/api/reports/rows` registration in `src/reports/routes.js`, reusing `requireRole(ROLES)` | `npm test` — route tests: analyst 200 with a CSV attachment and `text/csv; charset=utf-8` (AC-1), admin 200 (AC-2), neither role 403 and no body, no session 401 (AC-3), 50,001 rows 413 with `rowCount` and no file (AC-7), no rows header only (AC-8), every row across pages present for a team filter (AC-1) | M (~180) | 1, 2, 3, 4, 5 |\n| 7. Add the Export CSV control to the report toolbar | change `src/ui/ReportTable.js`, add `test/ui/ReportTable.test.js` | the `toolbar: ['filters']` return in `src/ui/ReportTable.js` | `npm test` — the toolbar holds the export control, and it requests `/api/reports/export` with the current filters unchanged. Front half of AC-1 | S (~70) | 6 |\n| 8. Show the row count and the narrow-filters message on 413 | change `src/ui/ReportTable.js`, change `test/ui/ReportTable.test.js` | the control added in task 7, same file | `npm test` — a 413 with `rowCount: 50001` shows that count and asks the user to narrow the filters, and starts no download. Back half of AC-7 | S (~80) | 7 |\n| 9. Add the staging export timing harness and record the result | add `scripts/export-perf.mjs`, add `docs/plans/csv-export-perf.md` | none: this repository has no performance or load script to follow | `node scripts/export-perf.mjs` against the 50,000-row reference dataset on staging: 100 runs, report the 95th percentile of request-to-last-byte, which must be under 10 seconds. Covers AC-4 (R-2) | S (~90) | 6 |\n\n## Risks and rollback\n\n- **Task 6 touches an authorisation boundary.** The new route reuses\n  `requireRole(ROLES)` from `src/auth.js` rather than introducing a second\n  rule, so the roles that can export are the roles that can already read rows.\n  Review AC-3's 403 and 401 tests before merge: a route registered without\n  the middleware would expose every row to any caller. Rollback is reverting\n  the task 6 commit, which removes the endpoint; tasks 1 to 5 are unreachable\n  helpers on their own and are harmless if left in place.\n- **Task 6 is the one task with a cost in production.** A 50,000-row export\n  holds a database read open far longer than a 500-row page does. If it hurts\n  the live database, revert task 6 alone; the UI control from tasks 7 and 8\n  then has no endpoint, so revert those first or together.\n- **No data migration, schema change, or deletion anywhere in this plan.**\n  The feature is read-only: every task adds code or reads existing tables.\n  Any single task can be reverted independently of the others, in reverse\n  dependency order.\n- **Task 9 may invalidate task 4's approach.** If the 95th percentile misses\n  10 seconds, the fix is in task 4's batching (batch size, or a real cursor),\n  not in tasks 1 to 3. Expect to reopen task 4 rather than to patch the route.\n- **R-5's 50,000-row ceiling is a product decision, not a safety margin.**\n  Reports reach 200,000 rows, so analysts on large teams will hit the 413\n  often. That is the spec's choice and its stated follow-up, but the task 8\n  message is what they will see, so it is worth wording carefully.\n\n## Verification status\n\n**Not verified.** This repository has no test files, no CI configuration, and\nno running database. `npm test` runs `node --test`, which currently matches\nnothing, so every `npm test` check above describes a test the implementer\nwrites as part of the task, starting with the first test file in task 1. The\nAC-4 timing check in task 9 needs the staging server and the reference\ndataset, neither of which is reachable from here.\n"
+    "docs/plans/csv-export.md": "# Change plan: CSV export for reports\n\n## Objective and review strategy\n\nImplement the requirements in [the CSV export specification](../specs/csv-export.md) as six small changes. Tasks 1–4 make the endpoint work and leave the existing report table unchanged; task 5 adds the user-facing download and error handling; task 6 proves the staging performance target.\n\nEach task is one commit and should pass its own checks plus every existing test. Revert that task's commit to remove it; later tasks may then also need reverting because of the dependencies below. No task intentionally changes the existing rows response or report-table rendering.\n\n## Repository evidence and integration constraints\n\n- `src/reports/routes.js:8` registers `GET /api/reports/rows` and applies `requireRole(ROLES)`. `src/auth.js:1` supplies the required 401/403 distinction, and `src/reports/routes.js:6` already defines the two allowed roles.\n- `src/reports/query.js:2` builds a bounded page query from `from`, `to`, and `team`; `src/reports/query.js:5` builds the corresponding count query. Neither function executes SQL. No database executor, pool, application factory, or HTTP test harness exists in the repository.\n- `src/ui/ReportTable.js:2` returns a view-model object with a toolbar; `src/ui/ReportTable.js:5` defines the five export columns. There is no browser bootstrap, DOM renderer, navigation helper, download code, or end-to-end test setup to extend.\n- `package.json:6` runs `node --test`, but the repository contains no tests, test dependencies, RFC 4180 parser, CI configuration, staging client, or performance harness.\n\nThe plan therefore names only dependencies the implementation can actually provide. In particular, do not add an invented database or web framework: the production adapters must use the host application's existing database client and HTTP conventions when this code is integrated. Until those host adapters are identified, HTTP and staging checks are explicitly unverified, not assumed to pass.\n\n## Ordered changes\n\n| Task | Files | Reference | Check | Size | Depends on |\n| --- | --- | --- | --- | --- | --- |\n| **1. Add deterministic, injection-safe CSV serialization.** Add a `csvCell`/`csvRow` serializer and `exportCsv(filters, source)` service. Keep `COLUMNS` as the header and column order, and define field metadata in `src/reports/csv.js`: text is protected from formulas, numeric values are not, and dates are UTC calendar dates. For text beginning with `=`, `+`, `-`, or `@`, prepend one apostrophe before RFC 4180 escaping; escape quotes by doubling and quote fields containing commas, quotes, or newlines. Encode JavaScript strings as UTF-8 with no BOM and join records with LF. The injected `source` must expose bounded row pages, not the whole result at once. | `src/reports/csv.js` (new); `src/reports/csv.test.js` (new) | `src/ui/ReportTable.js:5` (`COLUMNS`) for column order; `src/reports/query.js:2` for the filter argument shape. None for the serializer or service: no CSV code or service example exists. | `node --test src/reports/csv.test.js`. Cover RFC 4180 round-trip values, exact header order, no BOM, LF-only output, UTC `YYYY-MM-DD`, empty-result header-only output, all four formula prefixes, and negative numeric `-12` remaining unprefixed. Covers R-3, R-4, AC-5, AC-6, and the serializer part of AC-8. | M (about 180 lines including tests) | None |\n| **2. Add a deterministic unpaged export query.** Add `queryExportRows(filters)` beside the existing functions, reusing the same `from`, `to`, `team`, predicate, and parameter order as `queryRows`. Remove only `LIMIT`/`OFFSET`; add a stable `ORDER BY` using an existing `usage` key confirmed during implementation. Do not invent a key: if none is available, stop and obtain the schema detail before this task. Keep `queryRows` unchanged for pagination. | `src/reports/query.js`; `src/reports/query.test.js` (new) | `src/reports/query.js:2` (`queryRows`) and `src/reports/query.js:5` (`countRows`). | `node --test src/reports/query.test.js`. Assert identical filters and parameters for the rows/count/export builders, no export limit or offset, and deterministic ordering. Covers the “same filters, every row across all pages” portion of R-1/AC-1 without changing current pagination. | S (about 70 lines including tests) | None |\n| **3. Add the export route behind existing authorization, including the 50,000-row guard.** Register `GET /api/reports/export` before any parameterized report route. Reuse `requireRole(ROLES)` without changing role middleware. After `countRows(req.query)` is executed, return 413 and exactly `{\"error\":\"too_many_rows\",\"rowCount\":count}` when the count exceeds 50,000; otherwise stream the serializer output from task 1 using pages from task 2. Set CSV content type and attachment disposition, preserve UTF-8/LF bytes, and do not start a file response for an over-limit request. Introduce only a narrow injected route dependency (`count` and paged `rows`) so no unavailable database implementation is fabricated. | `src/reports/routes.js`; `src/reports/export-routes.js` (new, if needed to keep the route small); `src/reports/routes.test.js` (new) | `src/reports/routes.js:4–8` for role middleware, filter forwarding, and route registration; `src/auth.js:1` for 401/403 behavior; `src/reports/query.js:5` for count semantics. | `node --test src/reports/routes.test.js` using a minimal injected app/request/response test double because no HTTP test harness exists. Assert analyst and admin success, 403 for other authenticated roles, 401 without a user, identical filters reaching count and rows, no pagination cap, exactly 50,000 allowed, 50,001 rejected with the exact JSON body and no CSV bytes, and zero rows producing only the header. Covers R-1, R-5, AC-1–AC-3 at endpoint level, and AC-7–AC-8 at endpoint level. | M (about 300 lines including test doubles) | 1, 2 |\n| **4. Connect the route to the host database executor without buffering the export.** Add a small adapter that executes the existing count SQL and the unpaged export SQL in bounded pages, returning the field values expected by the serializer. Make one bounded page request at a time and pass each page to the response stream; do not accumulate 50,000 rows in memory. Wire this adapter into `registerRoutes` only where the host application's actual database client is supplied. If the host integration is still unavailable, keep the adapter unit-tested with a fake executor and leave production wiring explicitly incomplete rather than inventing `pg`, Express, or connection configuration. | `src/reports/export-source.js` (new); `src/reports/export-source.test.js` (new); `src/reports/routes.js` (only if a real host executor is available) | `src/reports/query.js:2` for SQL/parameter objects; `src/reports/routes.js:7` (`registerRoutes`) for composition. None for the adapter: no executor exists to copy. | `node --test src/reports/export-source.test.js src/reports/routes.test.js`. Verify the first page uses the unpaged SQL, subsequent reads preserve filter values and ordering, page size is bounded, rows are yielded incrementally, and source/stream errors close the response without a successful download. With a real host executor, also run the endpoint integration check from task 3; otherwise record that integration check as not run. Completes the server-side data path for AC-1, AC-2, and AC-8. | M (about 220 lines including tests) | 3 |\n| **5. Add Export CSV to the report toolbar and handle downloads/errors.** Extend `ReportTable` with an Export CSV action and `buildExportUrl(filters)` that serializes only the current `from`, `to`, and `team` filters, omitting page/limit/offset. Add a browser adapter that requests the endpoint with the current session and saves the response as a CSV attachment. On 413, prevent the download and expose `rowCount` plus “Narrow the filters” in the existing toolbar/view-model state; do not turn the JSON error into a file. Keep unauthorized requests on the endpoint's 401/403 path. Because no DOM/UI framework or browser bootstrap exists, keep rendering/download side effects in the new adapter and identify the real browser mounting point before wiring it. | `src/ui/ReportTable.js`; `src/ui/ReportTable.test.js` (new); `src/ui/exportCsv.js` (new); `src/ui/exportCsv.test.js` (new) | `src/ui/ReportTable.js:2–5` for the toolbar view model, current filters, and columns; `src/reports/routes.js:8` for query forwarding. None for the browser adapter: no download or browser test example exists. | `node --test src/ui/ReportTable.test.js src/ui/exportCsv.test.js`. Assert the URL preserves one-team filters and drops pagination, analyst/admin actions request a download, a zero-row response saves a header-only file, and a mocked 413/50,001 response produces no file and exposes both `50001` and the narrow-filters message. Covers the UI portions of AC-1, AC-2, AC-7, and AC-8. Real browser download behavior remains unverified until a browser harness and mounting point exist. | M (about 300 lines including tests) | 3 |\n| **6. Measure the 95th-percentile staging target and add repeatable evidence.** Add a standalone Node timing script using only built-in modules. It must take the staging base URL and reference-dataset filters from command-line arguments/environment, use an authorized analyst or admin session supplied by the operator, run 100 sequential requests, and measure from immediately before the request until the final response byte is consumed. Record all 100 durations and fail unless at least 95 are strictly under 10 seconds; check status and row count so error responses cannot count as fast successes. Do not put credentials or report data in the script or plan. | `scripts/measure-csv-export.mjs` (new); `docs/csv-export-performance.md` (new, for the actual run summary and environment); `package.json` (add only a script alias if useful) | None: no staging client, performance script, run record, or credential convention exists. Use Node's built-in `fetch`, `performance.now()`, and command-line argument handling; the script is a new shape. | First run `node --test` for regression. Then run `node scripts/measure-csv-export.mjs` with the operator-supplied staging URL, reference filters, and session; save aggregate timings and the staging build/dataset identifier without secrets. AC-4 passes only when at least 95 of 100 valid 50,000-row/five-column responses finish in under 10 seconds. No staging measurement has been run as part of this planning task. | M (about 250 lines including documentation) | 4, 5 |\n\n## Acceptance-criteria coverage\n\n- **AC-1 and AC-2:** tasks 2–5 cover filter parity, all-page retrieval, authorization, and the download action. A real analyst/admin browser run is still required after host wiring exists.\n- **AC-3:** task 3 reuses the existing middleware and tests both 401 and 403 with no file response.\n- **AC-4:** task 6 is the only acceptance check; unit tests and local timings do not prove it.\n- **AC-5 and AC-6:** task 1 tests serialization and formula protection; task 3 checks that those bytes are used by the endpoint.\n- **AC-7:** task 3 checks exact 413 JSON and no response file; task 5 checks the visible count/message and prevents the browser download.\n- **AC-8:** task 1 checks header-only serialization, task 3 checks the endpoint response, and task 5 checks download handling.\n\n## Risks, rollback, and unresolved verification\n\n- **Authorization is sensitive but additive.** Task 3 adds a route using the existing `requireRole(ROLES)`; it does not alter role definitions or existing permissions. Rollback is to revert task 3 and its dependent commits. Test 401 and 403 before merging, and do not “fix” authorization by broadening `ROLES`.\n- **Export memory and response failures.** A 50,000-row export must not be buffered as one array or string. Tasks 3 and 4 use bounded pages and streaming. If backpressure or mid-stream database errors cannot be handled with the host response API, stop rather than sending a partial file as success. Rollback removes only the new route/adapter.\n- **Stable ordering needs real schema evidence.** `SELECT *` and the repository's lack of schema information do not establish a unique ordering key. Task 2 must not guess one. An unstable order can duplicate or omit rows between pages; this is a blocker to production integration, not a reason to add an unplanned migration.\n- **CSV hardening must remain type-aware.** Apply the apostrophe only to text, before quoting. Never prefix negative numeric cells. Revert task 1 and dependents if serialization regresses; do not repair it by changing the report table's values.\n- **UI integration is incomplete by construction in this skeleton.** The new view model and adapter can be unit-tested, but the repository has no real browser mount or end-to-end harness. Do not claim AC-1, AC-2, AC-7, or AC-8 fully accepted until the host UI integration and browser checks are run.\n- **No migrations, schema changes, data deletion, infrastructure changes, or live-service operations are planned.** No data rollback is needed. Each code commit is independently revertable subject to the dependency order above.\n\n## Current verification status\n\nThis is a plan, not an implementation. No application tests or staging measurements were run while authoring it. The repository's test command exists, but there are currently no application tests to execute; HTTP integration, real browser downloads, the host database wiring, and AC-4 remain unverified until the missing integration points are supplied.\n"
+  },
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
   }
 }

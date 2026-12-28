@@ -30,7 +30,7 @@ It stands alone. To check a specification, use
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: asks-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/tests/agent-transcripts/asks-first.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: asks-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-author/tests/agent-transcripts/asks-first.json).
 
 ### Prompt
 

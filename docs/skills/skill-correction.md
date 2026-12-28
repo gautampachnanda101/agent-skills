@@ -44,7 +44,7 @@ the mistake against the new case and says that the cases were not run.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-bug](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/tests/agent-transcripts/near-miss-bug.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: near-miss-bug](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/tests/agent-transcripts/near-miss-bug.json).
 
 ### Prompt
 

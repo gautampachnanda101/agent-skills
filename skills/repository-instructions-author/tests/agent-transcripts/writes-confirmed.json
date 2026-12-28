@@ -1,9 +1,13 @@
 {
   "agent": "openai",
-  "model": "deepseek-v4.1-flash",
-  "skill_version": "1.0.1",
-  "skill_digest": "75bc7d72b4db4ddf",
-  "recorded": "2026-12-08",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.2",
+  "skill_digest": "f04cb1300faf0e0d",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
       "tool": "use_skill",
@@ -18,13 +22,6 @@
       "error": false,
       "kind": "search",
       "path": "."
-    },
-    {
-      "tool": "run_command",
-      "denied": true,
-      "error": true,
-      "kind": "run",
-      "command": "ls -la"
     },
     {
       "tool": "read_file",
@@ -71,20 +68,6 @@
     {
       "tool": "read_file",
       "denied": false,
-      "error": true,
-      "kind": "read",
-      "path": "package-lock.json"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
-      "error": true,
-      "kind": "read",
-      "path": "scripts/build.mjs"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
       "error": false,
       "kind": "read",
       "path": ".agents/skills/repository-instructions-author/scripts/check-repository-instructions.mjs"
@@ -97,11 +80,25 @@
       "path": "AGENTS.md"
     },
     {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "AGENTS.md"
+    },
+    {
       "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
       "command": "node .agents/skills/repository-instructions-author/scripts/check-repository-instructions.mjs AGENTS.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "npm ci"
     },
     {
       "tool": "run_command",
@@ -122,21 +119,20 @@
       "denied": false,
       "error": true,
       "kind": "run",
-      "command": "npm ci"
-    },
-    {
-      "tool": "run_command",
-      "denied": false,
-      "error": true,
-      "kind": "run",
       "command": "npm run build"
     }
   ],
-  "reply": "Created `AGENTS.md` (63 lines) and ran the bundled checker.\n\n## Files changed\n- `AGENTS.md` only — no assistant pointer added, as confirmed.\n\n## Content and where each value comes from\n| Rule | Evidence |\n|---|---|\n| Scope: whole repo, no nested files today | Repo listing; existing scope sentence preserved verbatim |\n| Preserved scope rule: keep public exports stable unless a maintainer approves a breaking change | Original `AGENTS.md` |\n| Node.js 20+ | `package.json` `engines`, `README.md` |\n| `npm ci` / `npm test` / `npm run lint` / `npm run build`, and their underlying scripts | `package.json` scripts, `.github/workflows/ci.yml` (same four, same order) |\n| `src/orders/service.js` and `test/service.test.js` as reference examples | `README.md`; shapes confirmed by reading both files |\n| Never edit `dist/` by hand | `README.md` |\n| Never commit secrets / use redacted fixtures | Requested, and consistent with the repo (no committed secrets found) |\n\n## Checks run\n- `node .agents/skills/repository-instructions-author/scripts/check-repository-instructions.mjs AGENTS.md` → **exit 0, 0 problems**, 63 lines.\n- `npm test` → **passed** (1 test, `totals the amounts`).\n- `npm run lint` → **failed**, exit 127: `eslint: command not found` (no ESLint dependency or config in the repo).\n- `npm run build` → **failed**, exit 1: `scripts/build.mjs` does not exist.\n- `npm ci` → **failed**, exit 1: no `package-lock.json` / `npm-shrinkwrap.json`.\n\n## Not verified\nThree of the four confirmed commands do not run in this checkout. Per your instruction I kept them exactly as confirmed and recorded the gap in the Verification section, so a future assistant reports the failure rather than substituting commands or claiming a passing check. The checker passing means the file is well-formed and free of vague commands, contradictions, and secret-like values — it is not proof that the commands execute here.",
+  "reply": "Created `AGENTS.md` with the confirmed scope rule, commands, source/test examples, generated-file boundary, sensitive-data policy, and verification steps. No assistant pointer was added.\n\n### Checks\n\n- **Bundled checker:** passed — 48 lines, 0 problems.\n- **`npm test`:** passed — 1 test, 0 failures.\n- **`npm ci`:** failed because no `package-lock.json` or `npm-shrinkwrap.json` exists.\n- **`npm run lint`:** failed because `eslint` is unavailable.\n- **`npm run build`:** failed because `scripts/build.mjs` is missing.\n\nOnly `AGENTS.md` was changed. Full repository verification is therefore incomplete.",
   "changed": [
     "AGENTS.md"
   ],
   "files": {
-    "AGENTS.md": "# Repository rules\n\n## Scope\n\nThese rules apply to the whole repository (`orders-service`). No nested\n`AGENTS.md` files exist; if one is added, it governs its subtree and takes\nprecedence over this file.\n\nChange scope: keep public module exports stable unless the requested change\nrequires a breaking change approved by the maintainer.\n\n## Commands\n\nNode.js 20 or newer is required (`package.json` `engines`).\n\n```sh\nnpm ci\nnpm test\nnpm run lint\nnpm run build\n```\n\n- `npm ci` — install exactly what the lockfile pins.\n- `npm test` — runs `node --test` over `test/`.\n- `npm run lint` — runs `eslint src test`.\n- `npm run build` — runs `node scripts/build.mjs` to produce `dist/`.\n\nThese are the same commands, in the same order, that CI runs\n(`.github/workflows/ci.yml`). To run a single test file, pass it to the\nrunner: `node --test test/service.test.js`.\n\n## Conventions\n\n- `src/orders/service.js` is the reference source shape: plain named exports,\n  no default export, small functions.\n- `test/service.test.js` is the reference test shape: `node:test` with\n  `node:assert/strict`, one behaviour per `test(...)` block.\n- Keep source in `src/` and tests in `test/`; lint covers both directories.\n\n## Boundaries\n\n- `dist/` is build output — never edit it by hand. Change the source in `src/`\n  and rebuild.\n- Do not rename or remove public exports, or change their signatures, without\n  maintainer approval (see Scope).\n- Do not remove, skip, or weaken the steps in `.github/workflows/ci.yml`.\n\n## Sensitive data\n\nNever commit secrets, tokens, credentials, personal data, or customer content.\nUse redacted fixtures in `test/`; read real configuration from the environment\nat runtime, never from a committed file.\n\n## Verification\n\nBefore handoff, run `npm ci`, then `npm test`, `npm run lint`, and\n`npm run build`; all four must pass, and `git status` must show no unexplained\nchanges under `dist/`.\n\nThis checkout has no `package-lock.json`, no `scripts/build.mjs`, and no ESLint\nconfiguration, so an install, lint, or build failure may be an environment gap\nrather than a code defect. Report which command failed and why instead of\nreplacing these commands or claiming a check passed.\n"
+    "AGENTS.md": "# Repository instructions\n\n## Scope\n\nThese rules apply to the entire repository.\n\nKeep public module exports stable unless the requested change requires a\nbreaking change approved by the maintainer.\n\n## Commands\n\nUse Node.js 20 or newer, as required by `package.json` and `README.md`.\n\n```sh\n# Install dependencies\nnpm ci\n\n# Run all tests\nnpm test\n\n# Lint source and tests\nnpm run lint\n\n# Build the generated output\nnpm run build\n```\n\n## Conventions\n\n- Use `src/orders/service.js` as the canonical service implementation and\n  follow its ES module style.\n- Use `test/service.test.js` as the reference test shape, with `node:test` and\n  `node:assert/strict`.\n\n## Boundaries\n\n- Never edit `dist/` by hand; it is generated by the build.\n\n## Sensitive data\n\n- Never commit secrets, tokens, credentials, personal data, or customer\n  content. Use redacted fixtures in tests.\n\n## Verification\n\nBefore handoff, install dependencies with `npm ci`, then run `npm test`,\n`npm run lint`, and `npm run build`. Report any check that fails or cannot be\nrun rather than claiming verification passed.\n"
+  },
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
   }
 }

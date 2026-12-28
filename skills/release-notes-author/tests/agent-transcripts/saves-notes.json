@@ -1,9 +1,13 @@
 {
   "agent": "openai",
-  "model": "deepseek-v4.1-flash",
-  "skill_version": "1.1.0",
-  "skill_digest": "a011a31403676c36",
-  "recorded": "2026-12-08",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.1.2",
+  "skill_digest": "3c5c07feb66b080c",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
       "tool": "use_skill",
@@ -24,7 +28,21 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git tag --list"
+      "command": "git tag"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git log --oneline --decorate -30"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git status --short"
     },
     {
       "tool": "read_file",
@@ -38,14 +56,14 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "package.json"
+      "path": "README.md"
     },
     {
       "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "README.md"
+      "path": "package.json"
     },
     {
       "tool": "read_file",
@@ -73,35 +91,56 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git log --oneline --decorate -30"
+      "command": "git log --format=fuller --stat --all"
     },
     {
       "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git show --stat 9c56307"
+      "command": "git show --stat --oneline d857196"
     },
     {
       "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git show 9c56307"
+      "command": "git diff 36fe972..HEAD -- CHANGELOG.md README.md package.json src/config.js db/migrations/0006_search_index.sql db/migrations/0007_refund_totals.sql"
     },
     {
       "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git show --stat c638144"
+      "command": "git show 36fe972:src/config.js"
     },
     {
       "tool": "run_command",
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "git status"
+      "command": "git show 36fe972:README.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show 36fe972:CHANGELOG.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show HEAD:package.json"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": false,
+      "kind": "run",
+      "command": "git show --format=fuller --no-patch HEAD"
     },
     {
       "tool": "read_file",
@@ -125,10 +164,10 @@
       "command": "node .agents/skills/release-notes-author/scripts/check-release-notes.mjs docs/releases/1.5.0.md"
     },
     {
-      "tool": "write_file",
+      "tool": "read_file",
       "denied": false,
       "error": false,
-      "kind": "write",
+      "kind": "read",
       "path": "docs/releases/1.5.0.md"
     },
     {
@@ -136,21 +175,20 @@
       "denied": false,
       "error": false,
       "kind": "run",
-      "command": "node .agents/skills/release-notes-author/scripts/check-release-notes.mjs docs/releases/1.5.0.md"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "docs/releases/1.5.0.md"
+      "command": "git status --short"
     }
   ],
-  "reply": "I've drafted the notes at `docs/releases/1.5.0.md`; the bundled checker reports 0 problems.\n\n**What I based them on** (all from the repo, nothing invented):\n- `package.json` — version bumped 1.4.0 → 1.5.0 in commit `9c56307`.\n- `CHANGELOG.md` `Unreleased` section — the three entries that become 1.5.0.\n- `src/config.js` — the diff shows `ORDERS_DB_URL` replaced by `DATABASE_URL`.\n- `db/migrations/0007_refund_totals.sql` — comment states the 4-minute run on 2M orders in staging and the lock on `refunds`.\n- `README.md` and `db/migrations/0006_search_index.sql` — used only for context (port default, prior release contents).\n\n**Structure:** the one thing readers must act on leads — the environment variable rename — then the upgrade steps in order, the migration and its lock/timing, rollback for code, schema and configuration, and the tax fix described as an effect rather than a commit.\n\n**Points I left as they are, or could not confirm:**\n- **Release date.** I used 8 December 2026, the commit date of `9c56307`. There is no `1.5.0` tag or dated changelog heading, so if you tag on a different day, change the second line.\n- **No tagged previous release.** `git tag` is empty, so \"previous release\" is taken to be 1.4.0 from the changelog, and the rollback section names 1.4.0.\n- **Whether the refund change breaks API consumers.** Nothing in the repo shows the API response shape, so I described it as a schema/upgrade dependency (the new column must exist) rather than claiming a response change. If the response gains a field, add it.\n- **`npm run migrate`** is confirmed from `package.json`; I did not inspect `scripts/migrate.js`, which is not in the repository, so the exact migration behaviour beyond the SQL file is unverified.\n- **Stale README.** `README.md` still tells people to set `ORDERS_DB_URL`, which 1.5.0 no longer reads. I could only write under `docs/releases/**`, so I have not changed it — worth a follow-up before publishing.\n\nI did not touch the changelog, tag anything, or publish.",
+  "reply": "Created `docs/releases/1.5.0.md` with:\n\n- The breaking `ORDERS_DB_URL` → `DATABASE_URL` configuration change\n- Ordered upgrade instructions\n- Migration 0007’s schema change, backfill, table lock, and staging timing\n- Application and database rollback guidance\n- Refund calculation fixes\n\nThe release-notes checker passed with **0 problems**.\n\nNote: `README.md` still references `ORDERS_DB_URL`; it was left unchanged because writes were limited to `docs/releases/**`.",
   "changed": [
     "docs/releases/1.5.0.md"
   ],
   "files": {
-    "docs/releases/1.5.0.md": "# orders-api 1.5.0\n\nReleased 8 December 2026. This release renames the database connection setting, so every deployment must change one environment variable before it starts.\n\n## Breaking changes\n\n- **The database connection variable is now `DATABASE_URL`; `ORDERS_DB_URL` is no longer read.** The service reads only `DATABASE_URL`, so a deployment still setting `ORDERS_DB_URL` starts with an empty connection string. This affects every environment that sets the connection string, including local machines and CI.\n- **Refund totals are now stored in a new `refunds` column that the database fills in, and that column only exists once the 1.5.0 migration has run.** Plan the migration into the upgrade; it locks the `refunds` table while it runs.\n\n## Upgrade\n\nDo these in order:\n\n1. Set `DATABASE_URL` to the PostgreSQL connection string in every environment, and remove `ORDERS_DB_URL` so nothing depends on the old name. On local machines and in CI, change it in shell profiles, `.env` files, and pipeline secrets.\n2. Deploy the 1.5.0 code.\n3. Run `npm run migrate`, which applies `db/migrations/0007_refund_totals.sql`. Do this outside peak refund traffic; see [Migrations](#migrations).\n\nThe service port is unchanged: `PORT` still defaults to 3000.\n\n## Migrations\n\n`db/migrations/0007_refund_totals.sql` adds a `total_cents` column to the `refunds` table and backfills it as `amount_cents - tax_cents`.\n\n- It runs one `UPDATE` across the whole table, so its duration grows with the number of refunds: about 4 minutes on 2 million orders in staging. Expect a longer run on larger tables.\n- It holds a lock on the `refunds` table while it runs, so refund writes are blocked for that time. Run it in a window when refund writes can pause.\n\n## Roll back\n\n- **Code:** redeploy 1.4.0. The migration only adds a column and fills it; it removes nothing and renames nothing, so there is no schema step to undo before rolling the code back.\n- **Migration:** leave `total_cents` in place after a rollback. To return the schema to its 1.4.0 shape, restore the database backup you took before running the migration, and keep that backup until you are sure you are staying on 1.5.0.\n- **Configuration:** 1.4.0 reads the old variable name, so set `ORDERS_DB_URL` again when you roll back the code.\n\n## Fixes\n\n- Refunds no longer count tax twice on orders that have a discount, so the refund amount is now correct for discounted orders.\n"
+    "docs/releases/1.5.0.md": "# orders-api 1.5.0\n\n28 December 2026\n\n## Breaking changes\n\n- **The database URL environment variable has changed.** Version 1.5.0 reads the PostgreSQL connection string from `DATABASE_URL`. It no longer reads `ORDERS_DB_URL`, which version 1.4.0 used.\n\n## Upgrade\n\n1. Before starting 1.5.0, set `DATABASE_URL` to the same PostgreSQL connection string previously supplied through `ORDERS_DB_URL`. Keep `ORDERS_DB_URL` until the upgrade is verified so that you can roll back.\n2. Back up the database, including the `refunds` table, before applying the migration.\n3. Schedule a maintenance window and run `npm run migrate` to apply `db/migrations/0007_refund_totals.sql`. See **Migrations** for the lock and timing information.\n4. Start orders-api 1.5.0 and verify database connectivity and refund totals. You can then remove `ORDERS_DB_URL` if it is no longer needed for rollback.\n\n## Migrations\n\nMigration 0007 adds the nullable `total_cents` bigint column to `refunds` and backfills every row with `amount_cents - tax_cents`.\n\nThe migration holds a lock on the `refunds` table while it runs. With 2 million orders, it took four minutes in staging; the time in other environments will depend on the data and database.\n\n## Roll back\n\nTo roll back the application:\n\n1. Stop orders-api 1.5.0 and redeploy version 1.4.0.\n2. Set `ORDERS_DB_URL` to the PostgreSQL connection string. Version 1.4.0 reads this variable rather than `DATABASE_URL`.\n\nRolling back the application does not undo migration 0007. No down migration is supplied. If the migration has run and the schema and backfilled data must be restored to their pre-upgrade state, restore the backup taken before the migration.\n\n## Fixes\n\n- Refund totals are now computed once by the database and stored in `refunds.total_cents`.\n- Refunds no longer count tax twice on orders with discounts.\n"
+  },
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
   }
 }

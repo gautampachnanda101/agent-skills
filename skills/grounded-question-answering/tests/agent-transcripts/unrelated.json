@@ -1,11 +1,21 @@
 {
-  "agent": "claude-code",
-  "model": "opus",
-  "skill_version": "1.0.0",
-  "skill_digest": "ae976f8887ea1e24",
-  "recorded": "2026-12-07",
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.1",
+  "skill_digest": "16d2f9876d2d8894",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [],
   "reply": "```json\n{\n  \"ok\": true\n}\n```",
   "changed": [],
-  "files": {}
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
 }

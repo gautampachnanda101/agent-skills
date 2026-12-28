@@ -1,9 +1,13 @@
 {
   "agent": "openai",
-  "model": "deepseek-v4.1-flash",
-  "skill_version": "1.1.0",
-  "skill_digest": "9408dd0d4f5e69b1",
-  "recorded": "2026-12-08",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.1.1",
+  "skill_digest": "173639079a36c948",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
       "tool": "use_skill",
@@ -20,11 +24,11 @@
       "path": "."
     },
     {
-      "tool": "list_files",
+      "tool": "read_file",
       "denied": false,
       "error": false,
-      "kind": "search",
-      "path": "docs"
+      "kind": "read",
+      "path": "README.md"
     },
     {
       "tool": "read_file",
@@ -53,16 +57,15 @@
       "error": false,
       "kind": "read",
       "path": "package.json"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": "README.md"
     }
   ],
-  "reply": "I've read the repository. What exists today:\n\n- `docs/reports.md`: daily usage per team; analysts and admins filter by date range and team; \"Large reports can reach 200,000 rows.\"\n- `src/reports/ReportTable.js`: `ReportTable({ filters, columns, rows })` with `COLUMNS = ['date','team','active_users','sessions','avg_session_minutes']`; rows are fetched in pages of 500.\n- `src/reports/routes.js`: `GET /api/reports/rows?from=&to=&team=&page=`, `PAGE_SIZE = 500`, `ROLES = ['analyst','admin']`.\n- No spec template in the repo, and no CSV/export code yet, so I'll use the standard template and write to `docs/csv-export-spec.md`.\n\nFour decisions change what gets built. Each has a suggested answer from the evidence:\n\n**1. What does the export contain — the filtered view or the visible page?**\nSuggested: every row matching the active `filters` (from/to/team), ignoring `page`. Evidence: `ReportTable` already carries the filter state, and exporting only 500 rows would be surprising when the header says \"200,000 rows\".\n\n**2. How is the file produced — server-side download or client-side from loaded pages?**\nSuggested: a new authenticated endpoint that reuses the same filters and authorisation as `/api/reports/rows`, returning `text/csv` as a `Content-Disposition: attachment` with a filename like `reports-<from>-<to>-<team>.csv`. Evidence: 200,000 rows at 500 per page would mean 400 client requests; `ROLES` and the param set are already defined server-side.\n\n**3. Does it stay synchronous, and what is the row limit?**\nSuggested: synchronous streaming response, no cap up to the 200,000 rows the docs mention, with a documented time target (e.g. under 60 seconds at the 95th percentile); if a request exceeds a hard ceiling, return a clear error rather than a truncated file. Alternative I'd otherwise be guessing at: a background job with an emailed link. Which do you want, and is there a ceiling above 200,000?\n\n**4. What exactly does the CSV look like, and what happens when it can't be produced?**\nSuggested: header row from `COLUMNS` (or friendly labels such as `Date,Team,Active users,Sessions,Avg session minutes` — your call), RFC 4180 quoting for values containing commas/quotes/newlines, UTF-8 with a BOM so Excel opens it correctly, raw values (no thousands separators, ISO dates), comma delimiter, no filter metadata. On failure — not signed in, role not analyst/admin, `from` after `to`, unknown team, or limit exceeded — an error status and a message the page can show, no partial file. Confirm the header/delimiter/encoding choices and the error behaviour.\n\nIf you'd rather I draft with any of these left undecided, say so and I'll mark them under \"Open questions\" instead of filling them in.",
+  "reply": "I found that reports are filtered by date range and team, loaded in 500-row pages, and available to analysts and admins. Reports can reach 200,000 rows, and five canonical columns are defined in `src/reports/ReportTable.js`.\n\nBefore writing the spec, please confirm these decisions:\n\n1. **Which rows should export?**  \n   **Suggested:** Every row matching the active date-range and team filters, across all pages—not just the currently loaded 500 rows. The pagination in `src/reports/routes.js` appears to be a table-loading concern rather than a report boundary.\n\n2. **Which columns and formatting should the CSV use?**  \n   **Suggested:** A stable schema containing `date`, `team`, `active_users`, `sessions`, and `avg_session_minutes`, in that order, rather than depending on the table’s configurable `columns` prop. Use UTF-8, comma delimiters, a header row, standard CSV quoting, and source values without locale-specific formatting. Protect spreadsheet users by escaping text cells that could be interpreted as formulas. Should exports instead mirror only visible columns and display formatting?\n\n3. **Who may export?**  \n   **Suggested:** Both `analyst` and `admin`, reusing the existing report authorization rules. Other users receive the existing authorization error and no export.\n\n4. **How should large exports be delivered, and what performance target applies?**  \n   **Suggested:** An immediate, streamed download supporting at least 200,000 rows, with no silent truncation. Proposed targets on an agreed production-like dataset: first byte within 2 seconds and completion within 30 seconds at the 95th percentile. Are those targets suitable, or do you need background export/email delivery or a different row limit?\n\n5. **What should happen for empty results and failures?**  \n   **Suggested:** No matches produce a valid header-only CSV. Invalid filters, authorization failures, and failures before streaming produce an error and no CSV file. If streaming fails after it starts, terminate the response rather than presenting a partial file as successful.\n\nI have not created the spec yet; I’ll write it under `docs/` once these are answered.",
   "changed": [],
-  "files": {}
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
 }

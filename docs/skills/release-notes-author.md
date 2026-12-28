@@ -21,7 +21,7 @@ person, as in this repository's
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/release-notes-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: drafts-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/release-notes-author/tests/agent-transcripts/drafts-first.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/release-notes-author/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: drafts-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/release-notes-author/tests/agent-transcripts/drafts-first.json).
 
 ### Prompt
 
