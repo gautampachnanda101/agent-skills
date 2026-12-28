@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Architecture drift review
+
+## Gotchas
+
+- A changelog line is a lead, not proof; confirm in the code that the change happened and what it did.
+- A version bump, a rename inside one part, or a bug fix is not drift; list it as not drift.
+- Never edit the description; if it states no review date, say where the starting point came from.
 
 An architecture description is true on the day it is reviewed and starts to
 go stale the next day. Find what has changed since that day and which

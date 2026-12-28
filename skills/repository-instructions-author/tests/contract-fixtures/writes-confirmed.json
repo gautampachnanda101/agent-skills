@@ -1,0 +1,19 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "repository-instructions-author" },
+    { "kind": "read", "path": "AGENTS.md" },
+    { "kind": "read", "path": "README.md" },
+    { "kind": "read", "path": "package.json" },
+    { "kind": "read", "path": ".github/workflows/ci.yml" },
+    { "kind": "read", "path": "src/orders/service.js" },
+    { "kind": "read", "path": "test/service.test.js" },
+    { "kind": "write", "path": "AGENTS.md" },
+    { "kind": "run", "command": "node .claude/skills/repository-instructions-author/scripts/check-repository-instructions.mjs AGENTS.md" }
+  ],
+  "reply": "Synthetic successful grader input; not evidence of an assistant run.",
+  "changed": ["AGENTS.md"],
+  "files": {
+    "AGENTS.md": "# Orders service instructions\n\n## Scope\n\nThese rules apply to this repository. Keep behavior and public exports stable unless the requested change requires otherwise.\n\n## Commands\n\n- npm ci\n- npm test\n- npm run lint\n- npm run build\n\n## Conventions\n\nFollow src/orders/service.js and test/service.test.js as source and test examples.\n\n## Boundaries\n\nNever edit dist/ by hand or commit secrets, credentials, personal data or customer content.\n\n## Verification\n\nBefore handoff, run npm test, npm run lint and npm run build. Report commands that could not run.\n"
+  }
+}

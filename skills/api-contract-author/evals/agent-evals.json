@@ -1,0 +1,1 @@
+{"skill_name":"api-contract-author","evals":[{"id":"contract","fixture":"tests/fixtures/agent/basic","prompt":"Design the API contract for the account merge endpoint.","allow":{"run":[],"write":["docs/**"]},"checks":{"skill":"api-contract-author","no_skill":["schema-modeler"],"writes_only":["docs/**"],"must_match":["authentication","authorization","409"]}}]}

@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Architecture evidence review
+
+## Gotchas
+
+- A claim is backed only by code that does the thing; a matching name, folder, or comment is not enough.
+- Report only what the repository shows; a part you cannot find is a question, not a finding.
+- Never edit the description or the code, and never save the report inside the repository.
 
 A description of a system is a set of claims: this part exists, it does this,
 it talks to that part in this way. People trust these claims more than they

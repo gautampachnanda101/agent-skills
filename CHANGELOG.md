@@ -8,14 +8,14 @@ skill's `metadata.version` field.
 
 ### Added
 
-- `architecture-change-impact` 1.0.1: finds what a planned change touches that its request or plan does not name, such as schema, owners, connections, rules, tests and documents, in the shared findings table.
-- `architecture-drift-review` 1.0.1: finds where an architecture description has gone stale since it was last reviewed, using the changelog and the code, in the shared findings table.
-- `bill-of-materials-review` 1.0.1: checks a software or cryptographic bill of materials against the lockfiles and the code, in the shared findings table.
-- `compliance-evidence-review` 1.0.1: checks whether the claims in a compliance document are supported by evidence in the repository, in the shared findings table. It tests evidence, not law.
+- `architecture-change-impact` 1.0.2: finds what a planned change touches that its request or plan does not name, such as schema, owners, connections, rules, tests and documents, in the shared findings table.
+- `architecture-drift-review` 1.0.2: finds where an architecture description has gone stale since it was last reviewed, using the changelog and the code, in the shared findings table.
+- `bill-of-materials-review` 1.0.2: checks a software or cryptographic bill of materials against the lockfiles and the code, in the shared findings table.
+- `compliance-evidence-review` 1.0.2: checks whether the claims in a compliance document are supported by evidence in the repository, in the shared findings table. It tests evidence, not law.
 - Behaviour evals now report a contract pass rate for each case, separate from runs where the model or the network did not answer (`--min-rate` sets a bar), store the run counts with each recording, and support mutation cases (`mutation_of`): the same task on a fixture with one planted defect removed, which proves a finding follows the evidence. A test requires each mutation pattern to match the original reply and not the mutation reply. The `openai` adapter asks again after a dropped connection and can shorten its request time limit with `AGENT_EVALS_REQUEST_SECONDS`.
-- `architecture-design-review` 1.0.2: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
-- `architecture-evidence-review` 1.0.2: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
-- The first part of the lifecycle harness (decision 0014, still Proposed): the
+- `architecture-design-review` 1.0.3: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
+- `architecture-evidence-review` 1.0.3: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
+- The first part of the lifecycle harness (decision 0015, still Proposed): the
   `harness/` folder with the `feature` workflow and track, four checks and two
   loops; `scripts/check-harness.mjs` and `scripts/check-harness-state.mjs`,
   which enforce the file formats, the baseline gates, relaxation records, gate
@@ -32,7 +32,107 @@ skill's `metadata.version` field.
 
 ### Changed
 
+- Tightened `threat-modeler` 1.0.6 routing and output guidance so design threat
+  models are distinct from code-diff security review and final replies explicitly summarize
+  assets, trust boundaries, and residual risk.
+- Improved `backstage-catalog-builder` status and verification output, and
+  tightened behavior instructions for change implementation, CI workflow
+  review, documentation authoring, incident triage, schema modeling,
+  specification review, test planning, threat modeling, security review,
+  API contract authoring, and accessibility review.
+- Improved routing and confirmation behavior for change implementation and CI
+  workflow review, and tightened output requirements for incident triage,
+  schema modeling, specification review, test planning, threat modeling,
+  documentation authoring, and security review.
+- Release evidence now uses `deepseek-v4.1-flash` for Ollama Cloud
+  refreshes, which this repository has measured in behavior-eval comparisons,
+  while retaining the 100% three-run release gate.
 - The report checker in each review skill is built from smaller functions and no longer uses two regular expressions that could run slowly on long input. It gives the same results on the 56 recorded and edge-case reports it was compared on. A test keeps the six copies in step.
+
+## [3.1.0] - 2026-12-09
+
+### Added
+
+- The npm installer summary now identifies upgraded skills and reports
+  old-to-new versions, while unchanged updates are labeled explicitly.
+- Added concrete, evidence-linked public examples to every skill page and the
+  public usage guide, with routing, behavior-eval, and recorded-transcript labels.
+
+- Added concise `## Gotchas` sections to every skill, grounded in the existing
+  workflow boundaries and known failure patterns.
+
+- Added `accessibility-review` for WCAG 2.2 AA and GOV.UK content
+  accessibility checks, with prioritized findings and explicit runtime gaps.
+- Broadened the developer persona to common repository build and test
+  toolchains without adding production deploy or publish permissions.
+
+- Added `api-contract-author`, `schema-modeler`, `threat-modeler`, and
+  `incident-triager`, closing the remaining standalone catalog gaps.
+- Added portable persona and workflow definitions for the seven documented
+  roles, with deterministic checkers and a `feature` workflow pilot.
+- Clarified `schema-modeler` routing for retention and deletion design.
+- Clarified `api-contract-author` routing for OpenAPI and AsyncAPI schemas.
+
+- The npm CLI's `status` command lists installed skills by selected scope,
+  including skills from other sources and bundled-version comparisons.
+- The npm CLI formats and colors help output on supported terminals.
+- Release-only Ollama Cloud evidence refreshes with `gpt-oss:120b`, using
+  the `OLLAMA_API_KEY` repository secret in a separate read-only job.
+  Stale or missing cases run before publication, and passing recordings are
+  preserved as artifacts and rechecked by the publisher. Pull-request tests
+  remain credential-free. A manual `Verify` run can retry an unpublished
+  version using its pre-bump commit SHA.
+- `scripts/install-tools.mjs` installs the pinned, checksum-verified
+  `terraform` and `tflint` that the infrastructure behaviour cases run, into
+  the git-ignored `.tools/bin`, which the eval runner puts first on `PATH`.
+  CI installs only what stale cases need. The infrastructure cases previously
+  relied on tools the repository never installed, and on CI every call failed
+  with `not found`.
+- `gemini-extension.json` and `plugin.json` at the repository root let Gemini
+  CLI and clients of the open Agent Plugins standard install the skills
+  through their own plugin systems. Both are generated from
+  `.claude-plugin/plugin.json` by `scripts/plugin-manifests.mjs`, and the
+  tests fail when they drift or when `skills/` breaks the standard's layout.
+  Tested with real installs from a local clone: Gemini CLI validated and
+  found 19 of 19 skills, Codex installed through the existing Claude
+  marketplace file (it did not need the new files), and OpenCode listed 19
+  skills from `.agents/skills`. `plugin.json` passes the standard's official
+  schema, but no other client of the standard was tried. The plugin and
+  marketplace descriptions now say twenty-four skills.
+- `scripts/skill-evidence.mjs` keeps the skills index's "Verified with"
+  column in step with the recordings, and a test fails when it drifts. The
+  column had named Claude Code and Opus 5.5 for skills whose current
+  recordings come from another model.
+- `scripts/compare-eval-models.sh` is a wizard that lists the models on an
+  Ollama Cloud account, compares them on chosen cases, reruns only the cases
+  that failed, and can record passing runs. It reads the key from `vaultx`.
+  A manual `Diagnose agent eval` workflow runs one case and keeps its
+  redacted transcript.
+
+### Changed
+
+- npm package `2.2.0` includes the status command and terminal help updates.
+  Main releases compare against published stable versions so an unpublished
+  version can be retried or corrected without publishing a downgrade.
+- `agent-evals --stale-only` avoids model calls for current recordings.
+  Fixture commands no longer inherit model credentials or workflow-control
+  variables; cloud authentication and quota errors stop subsequent cases.
+- CI can test behaviour graders with explicitly synthetic contract fixtures
+  when recordings are missing. Synthetic fixtures are not model evidence;
+  releases still require genuine, current recordings for every case.
+  `repository-instructions-author` 1.0.1 adds three such grader fixtures.
+- Automatic npm publication now enforces the same behaviour-evidence gate
+  as the release command.
+- `infrastructure-change-review` 1.2.1 also checks fenced infrastructure code
+  in Markdown and no longer treats a wildcard principal in a deny policy as a
+  public grant.
+- Behaviour-eval fixes, with no change to any skill's instructions:
+  `documentation-author` 2.4.2, `infrastructure-change-author` 1.0.1,
+  `release-notes-author` 1.1.1 and `specification-review` 1.1.1 accept
+  correct replies that three reply patterns missed ("roll-back", "never
+  apply", "the choice is yours"), and the `clean-spec` fixture now contains
+  the evidence its spec cites and no longer contradicts itself. Files that
+  `terraform init` writes no longer count as changes to the project.
 
 ## [3.0.0] - 2026-12-06
 
@@ -170,6 +270,8 @@ skill's `metadata.version` field.
 
 ### Added
 
+- `infrastructure-change-author` 1.0.0: writes Terraform, OpenTofu, Kubernetes, and Helm changes on a branch. It follows the repository's own provider versions, modules, naming, and tags, and applies safe defaults: private, encrypted, least privilege, deletion protected, pinned, and no secrets in code. Before a change that would replace a resource holding data, it writes nothing and asks, with a safe path. It checks its work with `fmt`, `validate`, `plan -lock=false`, and `scripts/check-iac.mjs`, and never applies; a person approves and the pipeline applies.
+- `infrastructure-change-review` 1.0.1: `scripts/check-iac.mjs` also checks the `hcl`, `terraform`, `tf`, `yaml`, and `yml` blocks in a Markdown file, so a proposed change in a reply or a document can be checked before it reaches a `.tf` file. It no longer reports a policy for every principal (`*`) as public access when the statement is a `Deny`, such as one that refuses requests without TLS.
 - `infrastructure-change-review` 1.0.0: reviews Terraform, OpenTofu, Kubernetes, and Helm changes for what they could do to production: a replacement that loses data, public access, open ingress, wildcard IAM, privileged containers, secrets in code, and unpinned modules and images. It runs read-only checks (`fmt`, `validate`, `plan -lock=false`, free scanners, and `scripts/check-iac.mjs`), rates findings by blast radius, and adds a plan summary and a rollback note. It never applies or changes live resources; applies are held for a person, as decision 0010 sets out.
 - Steering for accuracy, each with behaviour evidence:
   - The review and author skills read the repository's own rules first:

@@ -1,7 +1,7 @@
 # Implementation plan: the lifecycle harness, loops and personas
 
 This page is the full plan behind
-[decision 0014](decisions/0014-lifecycle-harness-loops-and-personas.md) and
+[decision 0015](decisions/0015-lifecycle-harness-loops-and-personas.md) and
 [phase 9 of the plan](plan.md#phase-9-the-lifecycle-harness-loops-and-personas).
 It says what will be built, in what order, how each part is proved to work,
 and what the owner must provide. It is for the person who accepts the
@@ -650,7 +650,7 @@ the recordings in milestones 3 to 6 need paid model runs a person approves.
 
 | What | Why | When |
 | --- | --- | --- |
-| Accept, change or reject decision 0014 | Nothing else starts without it | Before milestone 1 |
+| Accept, change or reject decision 0015 | Nothing else starts without it | Before milestone 1 |
 | A named owner for each new skill and role page | `tests/ownership.test.cjs` requires one | Before each skill |
 | Which assistants and models to record behaviour runs on, and approval of the spend | Recordings need paid runs | Before milestones 3 to 6 |
 | Who publishes releases | Decision 0005 | Each release |

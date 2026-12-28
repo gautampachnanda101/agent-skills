@@ -1,0 +1,9 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "schema-modeler" }
+  ],
+  "reply": "Primary account ID and foreign merge pointer, relationship one-to-one, constraints preserve the older account, migration and rollback limits, indexes, and retention.",
+  "changed": [],
+  "files": {}
+}

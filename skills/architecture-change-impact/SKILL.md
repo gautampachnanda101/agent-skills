@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Architecture change impact
+
+## Gotchas
+
+- Trace the change outward from the code before reading the request's own list; the impacts it names are not the ones to find.
+- A part that only passes data through unchanged is not affected; say so with the file that shows it.
+- Never plan the work or edit anything, and never save the report inside the repository.
 
 A change request usually names the obvious part and forgets the rest: the
 migration someone else must review, the document that will now be wrong, the

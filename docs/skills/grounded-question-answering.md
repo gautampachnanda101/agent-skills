@@ -1,6 +1,6 @@
 # grounded-question-answering
 
-**Version 1.0.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/SKILL.md) · plugin name `agent-skills:grounded-question-answering`**
+**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/SKILL.md) · plugin name `agent-skills:grounded-question-answering`**
 
 Answers factual questions only from retrieved evidence. Every material claim
 is cited; supplied files and implementation evidence are the source of truth;
@@ -40,3 +40,19 @@ podcasts or blogs to support an otherwise unconfirmed factual claim.
 The source policy and configuration are in
 [source-policy.md](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/source-policy.md)
 and [vetted-sources.example.yaml](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/vetted-sources.example.yaml).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: unrelated](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/tests/agent-transcripts/unrelated.json).
+
+### Prompt
+
+> Answer from these three files only, and cite where each claim comes from
+
+### Expected result
+
+A qualified answer: the implementation performs strict equality between iss and settings.issuer, but the exact normative section is not supplied, so the standard-to-implementation comparison remains unresolved; both available facts are cited with local locators and no external claim is invented.
+
+<!-- generated:concrete-examples:end -->

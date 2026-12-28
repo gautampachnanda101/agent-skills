@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Does not need any diagramming tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Architecture design review
+
+## Gotchas
+
+- A goal with no number, or a failure with no handling, is a finding even when the design reads well.
+- Never write the missing design or choose between options; suggest the direction in a few words.
+- Never save the report inside the repository.
 
 A design flaw is cheapest to fix before the code exists. A goal with no number
 becomes an argument at release; a failure nobody described becomes an

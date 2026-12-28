@@ -65,7 +65,7 @@ for (const name of execFileSync('git', ['rev-parse', '--local-env-vars'], {
 const files = [];
 const gather = dir =>
   files.push(
-    ...fs.readdirSync(dir).filter(file => file.endsWith('.test.cjs')).map(file => path.join(dir, file)),
+    ...fs.readdirSync(dir).filter(file => /\.test\.(cjs|mjs)$/.test(file)).map(file => path.join(dir, file)),
   );
 
 // Repo-level tests cover cross-skill contracts; each skill's tests/ runs

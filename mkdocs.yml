@@ -31,6 +31,12 @@ nav:
       - release-notes-author: skills/release-notes-author.md
       - ci-workflow-review: skills/ci-workflow-review.md
       - infrastructure-change-review: skills/infrastructure-change-review.md
+      - infrastructure-change-author: skills/infrastructure-change-author.md
+      - accessibility-review: skills/accessibility-review.md
+      - api-contract-author: skills/api-contract-author.md
+      - incident-triager: skills/incident-triager.md
+      - schema-modeler: skills/schema-modeler.md
+      - threat-modeler: skills/threat-modeler.md
   - Roles:
       - Overview: roles/index.md
       - Product: roles/product.md
@@ -65,6 +71,9 @@ nav:
       - 0010 Production changes: decisions/0010-production-changes-go-through-reviewed-code.md
       - 0011 npm distribution: decisions/0011-versioned-npm-distribution.md
       - 0012 Automatic npm publication: decisions/0012-automatic-npm-publication.md
+      - 0013 Enforceable delivery workflow: decisions/0013-enforceable-delivery-workflow.md
+      - 0014 Portable personas and workflows: decisions/0014-portable-personas-and-workflows.md
+      - 0015 Lifecycle harness, loops and personas: decisions/0015-lifecycle-harness-loops-and-personas.md
       - Template: decisions/template.md
 theme:
   name: material

@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Needs no network access and no particular framework or tool.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Compliance evidence review
+
+## Gotchas
+
+- This tests evidence, not law: never say a standard is met, and never give legal advice.
+- A control that depends on a setting outside the repository, such as branch protection, cannot be proven from a file; say it cannot be shown.
+- Read the names of settings, never their values, and never open key, credential, or state files.
 
 A compliance claim is only as good as the evidence behind it. Read each claim,
 find what the repository shows, and report where the claim goes further than

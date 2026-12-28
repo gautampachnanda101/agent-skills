@@ -2,7 +2,7 @@
 
 The harness is a folder of plain files that says which stages a piece of work
 goes through, which skill does each stage, who approves it, and which checks
-must pass. It is the first part of [decision 0014](decisions/0014-lifecycle-harness-loops-and-personas.md),
+must pass. It is the first part of [decision 0015](decisions/0015-lifecycle-harness-loops-and-personas.md),
 which is still Proposed. The full design is in the
 [lifecycle harness plan](lifecycle-harness-plan.md).
 

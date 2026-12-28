@@ -1,6 +1,6 @@
 {
   "name": "@gpachnanda/agent-skills",
-  "version": "3.0.0",
+  "version": "2.3.0",
   "private": false,
   "description": "Install and update bundled coding-assistant skills with a confirmation-gated wizard.",
   "repository": {
@@ -13,13 +13,16 @@
   "license": "Apache-2.0",
   "bin": {
     "agent-skills": "scripts/skill-install.cjs",
-    "agent-skills-local": "scripts/skill-install.cjs"
+    "agent-skills-local": "scripts/skill-install.cjs",
+    "agent-skills-check": "scripts/validate-agent-skills.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "files": [
     "scripts/skill-install.cjs",
+    "scripts/validate-agent-skills.mjs",
+    "template",
     "skills"
   ]
 }

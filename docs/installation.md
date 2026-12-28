@@ -8,16 +8,29 @@ anything in Backstage.
 
 In this page:
 
-- [Quick start](#quick-start) — the one command for every supported assistant
+- [Quick start](#quick-start) — install with npm or from a checkout
 - [Install with npx](#install-with-npx)
 - [Updating installed copies](#updating-installed-copies)
 - [Installing as a Claude plugin](#installing-as-a-claude-plugin)
+- [Installing as a plugin in other assistants](#installing-as-a-plugin-in-other-assistants)
 - [Destinations and overrides](#destinations-and-overrides) — the full path
   table
 - [Manual copying](#manual-copying) — including a PowerShell example
 - [Assistant-specific notes](#assistant-specific-notes)
 
 ## Quick start
+
+Install from the published npm package without a checkout:
+
+```sh
+npx @gpachnanda/agent-skills@latest
+```
+
+In the wizard, choose a scope, destination, and skills. Review the proposed
+changes and confirm them to install.
+
+To install every skill into the default personal destinations from a
+checkout, run this command from the repository root:
 
 ```sh
 make install
@@ -35,7 +48,7 @@ One run copies every skill directory into four destinations:
 It writes nothing project-local and needs no administrator permissions.
 
 Copies match the source and are validated against the
-[Agent Skills specification](https://agentskills.io/specification.md) in the
+[Agent Skills specification](https://agentskills.io/specification) in the
 repository tests. Each assistant documents what it does with them. Discovery differs per
 product: some assistants read only project-local paths, and cloud sessions
 may ignore personal directories.
@@ -45,8 +58,9 @@ may ignore personal directories.
 ### Versioned npm distribution
 
 The package is published as `@gpachnanda/agent-skills`, with the
-`agent-skills` command. Package-version increases merged into `main` are
-configured to publish automatically after all Verify checks pass:
+`agent-skills` command. An unpublished package version on `main` that is newer
+than every published stable version is configured to publish automatically
+after all Verify checks pass:
 
 ```sh
 # Install: npm fetches the published bundle, then the wizard asks where to write.
@@ -58,6 +72,8 @@ npx @gpachnanda/agent-skills@latest update
 
 No clone, Git command, Make, or separate template download is required.
 `@latest` means the current npm release, not the repository's main branch.
+This site describes the current repository, so it can include skill features
+that have not reached the published package yet.
 For a reproducible installation, replace `latest` with an exact published
 package version. Each package bundles skill versions and templates together;
 skill versions may differ from the package version.
@@ -68,6 +84,39 @@ It preserves unrelated skill directories and refuses foreign matching skills
 and symlinks. Local edits inside a confirmed replacement are overwritten.
 It does not remove renamed skills or discover installations at custom destinations
 not selected in the wizard.
+
+The `status` command was added in package version 2.2.0; older packages report
+`Unknown option: status`. Check the version that `@latest` resolves to:
+
+```sh
+npm view @gpachnanda/agent-skills version
+```
+
+From a checkout, `make status` is an alternative. It compares the checkout's
+skill versions with the personal destinations by default; add
+`DEST=/path/to/skills` to inspect one directory. It does not compare against
+the npm package.
+
+To list installed skills without changing them, choose a project, personal,
+or custom scope in a terminal:
+
+```sh
+npx @gpachnanda/agent-skills@latest status
+```
+
+The report includes skills from other sources and compares matching skills
+owned by this project with the versions bundled in the npm package. It
+reports symbolic links without following them. Without `--dest`, `status`
+needs a terminal; for a specific directory or automation, pass
+`status --dest /path/to/skills`. The command does
+not search custom directories unless you select or specify them. Project and
+personal scopes search the respective paths in
+[Destinations and overrides](#destinations-and-overrides).
+
+Status output uses a heading and clear up-to-date, update-available, and
+not-installed states. Colour is enabled only for supported terminals. Set
+`NO_COLOR=1` or pass `COLOR=never` to `make status` for plain text; pass
+`COLOR=always` to force colours.
 
 npm may download and execute the package before the wizard starts; review npm's
 package execution prompt. The installer itself does not access the network.
@@ -110,7 +159,7 @@ fails after others succeed, the wizard reports the completed destinations.
 
 The wizard requires both input and output to be terminals. Piped or CI
 invocations with no flags fail with guidance instead of waiting for input.
-Terminal headings and option numbers use color where supported; set
+Terminal help, headings, and option numbers use color where supported; set
 `NO_COLOR` or `TERM=dumb` to disable it.
 Flags keep the existing non-interactive interface; for example:
 
@@ -187,6 +236,34 @@ Receive published updates with
 marketplace and plugin manifests live in `.claude-plugin/` at the repository
 root and are validated in CI. If you also copy into `~/.claude/skills/` with
 `make install`, keep only one route — Claude may report a duplicate.
+
+## Installing as a plugin in other assistants
+
+Gemini CLI and Codex can install the repository through their own plugin
+systems, and OpenCode finds the skills once they are in `.agents/skills`. Two
+files at the repository root serve Gemini CLI and clients of the
+[Agent Plugins](https://github.com/agentplugins/agent-plugins-spec) standard.
+Both are generated from `.claude-plugin/plugin.json`, so the name, version,
+and description match everywhere.
+
+| Assistant | Uses | Install | What was tested |
+| --- | --- | --- | --- |
+| Gemini CLI | `gemini-extension.json` | `gemini extensions install <clone path or repository URL>` | `gemini extensions validate` passed, and an install from a local clone enabled the extension and found 19 of 19 skills. |
+| Codex | `.claude-plugin/marketplace.json` | `codex plugin marketplace add <clone path>`, then `codex plugin add agent-skills@gautampachnanda101-agent-skills` | An install from a local clone enabled the plugin and cached 19 skills. It also worked with both root files deleted, so Codex does not need them. |
+| OpenCode | none; reads `.agents/skills` | `npx @gpachnanda/agent-skills install --dest ~/.agents/skills` | With the skills in a project's `.agents/skills`, `opencode debug skill` listed 19. |
+| Other clients of the Agent Plugins standard | `plugin.json` | See the client's documentation | `plugin.json` passes the standard's official schema. No client was tried. |
+
+These checks ran from a local clone, not from the GitHub URL, and only on one
+Mac with the CLI versions current in December 2026. Gemini CLI expects the
+extension name to match its folder name. The repository is named
+`agent-skills`, the same as the plugin.
+
+Do not edit the two files by hand. After you change
+`.claude-plugin/plugin.json`, run `node scripts/plugin-manifests.mjs --write`.
+The tests fail when a file differs from what the manifest generates, when a
+manifest breaks its format's rules, or when `skills/` breaks the standard's
+layout, such as a skill folder with no `SKILL.md` or a link that leaves the
+plugin.
 
 ## Destinations and overrides
 

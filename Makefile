@@ -33,7 +33,7 @@ SKILL_AUTHOR = gautampachnanda101
 BACKSTAGE_HOME_ENV = BACKSTAGE_HOME=$$(node "$(CURDIR)/scripts/backstage-home.cjs" resolve "$$BACKSTAGE_HOME" "$(CURDIR)"); \
 	export BACKSTAGE_HOME
 
-.PHONY: help install install-global update status _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
+.PHONY: help install install-global update status release-check record-evidence refresh-release-evidence _install backstage-setup backstage-config backstage backstage-backend backstage-clean backstage-github skill-spec docs-examples skill-smoke skill-techdocs skill-llm-verify skill-evals skill-agent-evals release-evidence hooks-install hooks-check
 
 help:
 	@set -eu; \
@@ -59,12 +59,18 @@ help:
 	heading 'Contributor checks'; \
 	entry 'hooks-install' 'Enable repository pre-commit checks, preserving existing Git hooks.'; \
 	entry 'hooks-check' 'Run pre-commit checks on all tracked files.'; \
+	entry 'skill-spec' 'Validate the Agent Skills frontmatter, layout, and resource links.'; \
+	entry 'docs-examples' 'Generate and check evidence-linked public examples.'; \
+	entry 'docs-examples' 'Generate and check evidence-linked public examples.'; \
 	entry 'skill-smoke' 'Run the bundled descriptor and TechDocs checkers over fixtures and this repository.'; \
 	entry 'skill-techdocs' 'Run the bundled TechDocs/MkDocs checker over fixtures and this repository.'; \
 	entry 'skill-llm-verify' 'Run the skill evals with a local llama.cpp model and a without-skill baseline benchmark.'; \
 	entry 'skill-evals' 'Grade every skill against its evals with the model in SKILL_EVAL_CMD.'; \
 	entry 'skill-agent-evals' 'Run behaviour evals with an assistant: AGENT=claude-code|openai [MODEL=] [BASE_URL=].'; \
 	entry 'release-evidence' 'Fail unless every behaviour case has current assistant/model evidence.'; \
+	entry 'release-check' 'Run the strict local release preflight (evidence, notes, package and plugin metadata).'; \
+	entry 'record-evidence' 'Record stale/missing behaviour evidence; override SKILL, CASE, MODEL, RUNS or PARALLEL.'; \
+	entry 'refresh-release-evidence' 'Interactive wrapper for recording stale/missing behavior evidence with vaultx.'; \
 	heading 'Local Backstage'; \
 	entry 'backstage' 'Set up if needed, then start the UI and backend. Ctrl+C stops them.'; \
 	entry 'backstage-backend' 'Start only the backend and catalog API.'; \
@@ -217,6 +223,12 @@ hooks-install:
 hooks-check:
 	@pre-commit run --all-files
 
+skill-spec:
+	@node "$(CURDIR)/scripts/validate-agent-skills.mjs" --repository "$(CURDIR)"
+
+docs-examples:
+	@node "$(CURDIR)/scripts/generate-doc-examples.mjs" $(if $(WRITE),--write)
+
 skill-smoke: skill-techdocs
 	@node skills/backstage-catalog-builder/scripts/check-descriptors.mjs \
 		skills/backstage-catalog-builder/tests/fixtures/descriptors/catalog-valid.yaml \
@@ -251,6 +263,27 @@ skill-agent-evals:
 release-evidence:
 	@node "$(CURDIR)/scripts/check-release-evidence.mjs"
 
+release-check:
+	@set -eu; \
+	node "$(CURDIR)/scripts/check-release-evidence.mjs" --min-rate 1; \
+	node "$(CURDIR)/scripts/release-preflight.mjs" --min-rate 1
+
+record-evidence:
+	@scripts/record-agent-evidence.sh \
+		$(if $(MODEL),--model "$(MODEL)") \
+		$(if $(RUNS),--runs "$(RUNS)") \
+		$(if $(PARALLEL),--parallel "$(PARALLEL)") \
+		$(if $(SKILL),--skill "$(SKILL)") \
+		$(if $(CASE),--case "$(CASE)")
+
+refresh-release-evidence:
+	@scripts/refresh-release-evidence.sh \
+		$(if $(MODEL),--model "$(MODEL)") \
+		$(if $(RUNS),--runs "$(RUNS)") \
+		$(if $(PARALLEL),--parallel "$(PARALLEL)") \
+		$(if $(SKILL),--skill "$(SKILL)") \
+		$(if $(CASE),--case "$(CASE)")
+
 install:
 	@set -eu; \
 	if [ "$(INSTALL_DEST_ORIGIN)" != undefined ]; then \
@@ -275,6 +308,14 @@ update:
 # SKILL.md metadata.version so users can see drift before running make update.
 status:
 	@set -eu; \
+	case "$$COLOR" in auto|always|never) ;; *) echo 'COLOR must be auto, always, or never.' >&2; exit 1;; esac; \
+	cyan=''; green=''; yellow=''; red=''; reset=''; \
+	if [ -z "$${NO_COLOR:-}" ] && { [ "$$COLOR" = always ] || \
+		{ [ "$$COLOR" = auto ] && [ -t 1 ] && [ "$${TERM:-dumb}" != dumb ]; }; }; then \
+		cyan=$$(printf '\033[1;36m'); green=$$(printf '\033[32m'); \
+		yellow=$$(printf '\033[33m'); red=$$(printf '\033[31m'); reset=$$(printf '\033[0m'); \
+	fi; \
+	printf '\n%bSkill status%b\n' "$$cyan" "$$reset"; \
 	if [ -n "$$DEST" ]; then dests="$$DEST"; \
 	elif [ -n "$$GLOBAL_DESTS" ]; then dests="$$GLOBAL_DESTS"; \
 	else dests=$$(sh "$(CURDIR)/scripts/skill-destinations.sh"); fi; \
@@ -283,19 +324,19 @@ status:
 		src="$${entry%/SKILL.md}"; \
 		name="$${src#skills/}"; \
 		src_version=$$(sed -n "s/^  version: \"\([^\]*\)\"$$/\1/p" "$$src/SKILL.md" | head -n 1); \
-		printf "%s: source %s\n" "$$name" "$$src_version"; \
+		printf "%b%s: source %s%b\n" "$$cyan" "$$name" "$$src_version" "$$reset"; \
 		IFS=":"; \
 		for dest in $$dests; do \
 			[ -n "$$dest" ] || continue; \
 			dest_file="$$dest/$$name/SKILL.md"; \
 			if [ ! -f "$$dest_file" ]; then \
-				printf "  %-46s not installed\n" "$$dest/$$name"; \
+				printf "  %-46s %bnot installed%b\n" "$$dest/$$name" "$$red" "$$reset"; \
 			else \
 				inst=$$(sed -n "s/^  version: \"\([^\]*\)\"$$/\1/p" "$$dest_file" | head -n 1); \
 				if [ "$$inst" = "$$src_version" ]; then \
-					printf "  %-46s up to date\n" "$$dest/$$name"; \
+					printf "  %-46s %bup to date%b\n" "$$dest/$$name" "$$green" "$$reset"; \
 				else \
-					printf "  %-46s installed %s\n" "$$dest/$$name" "$$inst"; \
+					printf "  %-46s %bupdate available%b (installed %s)\n" "$$dest/$$name" "$$yellow" "$$reset" "$$inst"; \
 				fi; \
 			fi; \
 		done; \

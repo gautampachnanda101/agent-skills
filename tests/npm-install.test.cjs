@@ -36,7 +36,11 @@ test('conflicts prevent all copying and an explicit update replaces a matching o
   assert.equal(conflict.status, 1);
   assert.match(conflict.stderr, /Protected existing skill/);
   assert.deepEqual(fs.readdirSync(dest), [skill]);
-  assert.equal(run('--dest', dest, '--skill', skill, '--update').status, 0);
+  const descriptor = path.join(dest, skill, 'SKILL.md');
+  fs.writeFileSync(descriptor, fs.readFileSync(descriptor, 'utf8').replace(/version: ["']?\d+\.\d+\.\d+["']?/, 'version: 0.0.1'));
+  const update = run('--dest', dest, '--skill', skill, '--update');
+  assert.equal(update.status, 0, update.stderr);
+  assert.match(update.stdout, /Updated backstage-catalog-builder from 0\.0\.1 to \d+\.\d+\.\d+/);
   assert.equal(fs.existsSync(path.join(dest, skill, 'stale')), false);
 });
 

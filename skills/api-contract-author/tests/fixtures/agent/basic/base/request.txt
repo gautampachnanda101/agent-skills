@@ -1,0 +1,2 @@
+Approved: POST /accounts/merge merges duplicate accounts.
+Only support-lead may call it. Return 409 for disputes and 400 for invalid input.

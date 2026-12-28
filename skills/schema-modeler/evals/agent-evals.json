@@ -1,0 +1,1 @@
+{"skill_name":"schema-modeler","evals":[{"id":"model","fixture":"tests/fixtures/agent/basic","prompt":"Model the data structures for account merging.","allow":{"run":[],"write":["docs/**"]},"checks":{"skill":"schema-modeler","no_skill":["api-contract-author"],"writes_only":["docs/**"],"must_match":["primary","foreign|relationship","migration","retention"]}}]}

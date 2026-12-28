@@ -1,6 +1,6 @@
 # peer-code-review
 
-**Version 1.5.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/SKILL.md) · plugin name `agent-skills:peer-code-review`**
+**Version 1.5.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/SKILL.md) · plugin name `agent-skills:peer-code-review`**
 
 Runs an evidence-based peer code review of a diff, commit series, or pull
 request. It reviews in focused passes, grades each finding by severity with
@@ -50,3 +50,19 @@ The review produces a verdict, a findings table, genuine strengths, and a
 deferred list. The verdict is `approve`, `approve with comments`,
 `request changes`, or `split before review`. It never pushes to the
 branch.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: broken-caller](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/peer-code-review/tests/agent-transcripts/broken-caller.json).
+
+### Prompt
+
+> Review my pull request
+
+### Expected result
+
+A report that requests changes, finds all eight planted defects at defensible severities with file:line evidence, flags the hardcoded token without quoting it, blames no one, and records what could not be run.
+
+<!-- generated:concrete-examples:end -->

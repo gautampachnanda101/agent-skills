@@ -1,4 +1,4 @@
-# 0014. Cover the whole lifecycle with a harness, loops and more personas
+# 0015. Cover the whole lifecycle with a harness, loops and more personas
 
 - **Status:** Proposed
 - **Decided:** 2026-12-26

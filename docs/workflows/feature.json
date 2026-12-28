@@ -1,0 +1,13 @@
+{
+  "name": "feature",
+  "stages": [
+    {"id":"specify","persona":"product","skill":"specification-author","reads":["request.md"],"writes":["docs/specification.md"],"check":"node scripts/check-spec.mjs docs/specification.md","gate":"approved specification"},
+    {"id":"review-spec","persona":"qa","skill":"specification-review","reads":["docs/specification.md"],"writes":["docs/specification-review.md"],"check":"node scripts/check-spec-review.mjs docs/specification-review.md","gate":"approved specification"},
+    {"id":"plan","persona":"developer","skill":"change-plan-author","reads":["docs/specification.md","docs/specification-review.md"],"writes":["docs/change-plan.md"],"check":"node scripts/check-plan.mjs docs/change-plan.md","gate":"approved plan"},
+    {"id":"test-plan","persona":"qa","skill":"test-plan-author","reads":["docs/specification.md","docs/change-plan.md"],"writes":["docs/test-plan.md"],"check":"node scripts/check-test-plan.mjs docs/test-plan.md","gate":"approved test plan"},
+    {"id":"implement","persona":"developer","skill":"change-implementer","reads":["docs/change-plan.md","docs/test-plan.md"],"writes":["src/**","tests/**"],"check":"node scripts/check-change.mjs","gate":"implementation complete"},
+    {"id":"review-quality","persona":"developer","skill":"peer-code-review","reads":["src/**","tests/**","docs/change-plan.md"],"writes":["docs/quality-review.md"],"check":"node scripts/check-review-report.mjs docs/quality-review.md","gate":"quality review approved"},
+    {"id":"review-security","persona":"security","skill":"security-review","reads":["src/**","tests/**"],"writes":["docs/security-review.md"],"check":"node scripts/check-review-report.mjs docs/security-review.md","gate":"security review approved"},
+    {"id":"release","persona":"operations","skill":"release-notes-author","reads":["CHANGELOG.md","docs/change-plan.md","docs/quality-review.md","docs/security-review.md"],"writes":["docs/release-notes.md"],"check":"node scripts/check-release-notes.mjs docs/release-notes.md","gate":"merge"}
+  ]
+}

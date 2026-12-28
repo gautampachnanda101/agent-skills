@@ -5,10 +5,16 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and search tools. Writes nothing; the review is the reply. Needs no network access and no particular generator.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Bill of materials review
+
+## Gotchas
+
+- The lockfile says what is installed; a manifest range does not.
+- Do not look anything up on the network; a vulnerability or licence the repository does not show is a question.
+- Say what is clean as well as what is wrong: "no weak algorithm is used" is a correct result, so do not invent one.
 
 A bill of materials is only useful if it matches what ships. Compare each
 entry with the repository and report where they differ. Do not regenerate the

@@ -7,7 +7,8 @@
  *
  * Terraform (.tf):
  *   public-access    a public ACL, a public-access block turned off, a policy
- *                    for every principal, or `publicly_accessible = true`
+ *                    allowing every principal (a Deny for every principal is
+ *                    fine), or `publicly_accessible = true`
  *   open-ingress     an ingress rule open to 0.0.0.0/0 or ::/0 on any port
  *                    other than 80 or 443
  *   wildcard-iam     an IAM policy allowing every action ("*")
@@ -23,6 +24,10 @@
  *                    `hostPath` volume
  *   image-tag        an image with no tag, or the `latest` tag
  *   limits           containers with no resource limits
+ *
+ * Markdown (.md): the fenced blocks tagged hcl, terraform, or tf are checked
+ * as Terraform, and those tagged yaml or yml as Kubernetes, with line numbers
+ * in the Markdown file.
  *
  * Usage: node check-iac.mjs [--json] <file...>
  * Exits 1 on any problem, 2 on bad usage. Zero dependencies.
@@ -60,6 +65,20 @@ function code(line) {
   return line;
 }
 
+// Whether the policy statement around a line denies rather than allows: a
+// Deny for every principal, such as refusing requests without TLS, grants
+// nothing. The nearest effect within the statement's usual size decides.
+function denies(lines, index) {
+  let nearest;
+  for (let distance = 0; distance <= 12 && nearest === undefined; distance++) {
+    for (const i of [index - distance, index + distance]) {
+      const effect = /\b"?[Ee]ffect"?\s*[:=]\s*"(\w+)"/.exec(code(lines[i] ?? ''));
+      if (effect) { nearest = effect[1]; break; }
+    }
+  }
+  return nearest === 'Deny';
+}
+
 export function checkTerraform(text) {
   const problems = [];
   const lines = text.split('\n');
@@ -69,7 +88,7 @@ export function checkTerraform(text) {
     const n = index + 1;
     if (/\bacl\s*=\s*"public-read(-write)?"/.test(line)) add(n, 'public-access', 'a public ACL lets anyone read the bucket');
     if (/\b(block_public_acls|block_public_policy|ignore_public_acls|restrict_public_buckets)\s*=\s*false\b/.test(line)) add(n, 'public-access', `\`${/(\w+)\s*=/.exec(line)[1]} = false\` turns off a public-access block`);
-    if (/("Principal"\s*:\s*"\*"|\bPrincipal\s*=\s*"\*"|\bidentifiers\s*=\s*\[\s*"\*"\s*\])/.test(line)) add(n, 'public-access', 'a policy grants access to everyone (`*` principal)');
+    if (/("Principal"\s*:\s*"\*"|\bPrincipal\s*=\s*"\*"|\bidentifiers\s*=\s*\[\s*"\*"\s*\])/.test(line) && !denies(lines, index)) add(n, 'public-access', 'a policy grants access to everyone (`*` principal)');
     if (/\bpublicly_accessible\s*=\s*true\b/.test(line)) add(n, 'public-access', '`publicly_accessible = true` gives the database a public address');
     if (/\b(storage_)?encrypted\s*=\s*false\b/.test(line)) add(n, 'unencrypted', 'storage is not encrypted at rest');
     if (/\bdeletion_protection\s*=\s*false\b/.test(line)) add(n, 'deletion', 'deletion protection is off, so one apply can delete the resource');
@@ -118,8 +137,28 @@ export function checkKubernetes(text) {
   return problems.sort((a, b) => a.line - b.line);
 }
 
+// Each fenced block in Markdown, checked by its language tag.
+function checkMarkdown(text) {
+  const problems = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const open = /^\s*(`{3,}|~{3,})\s*([\w-]*)/.exec(lines[i]);
+    if (!open) continue;
+    let end = i + 1;
+    while (end < lines.length && !new RegExp(`^\\s*${open[1][0]}{${open[1].length},}\\s*$`).test(lines[end])) end++;
+    const body = lines.slice(i + 1, end).join('\n');
+    const language = open[2].toLowerCase();
+    const found = ['hcl', 'terraform', 'tf'].includes(language) ? checkTerraform(body)
+      : ['yaml', 'yml'].includes(language) ? checkFile('block.yaml', body) : [];
+    problems.push(...found.map(problem => ({ ...problem, line: problem.line + i + 1 })));
+    i = end;
+  }
+  return problems;
+}
+
 export function checkFile(name, text) {
   if (/\.tf$/.test(name)) return checkTerraform(text);
+  if (/\.md$/.test(name)) return checkMarkdown(text);
   if (/\.ya?ml$/.test(name)) return /^\s*(kind|apiVersion):/m.test(text) ? checkKubernetes(text) : [];
   return [];
 }

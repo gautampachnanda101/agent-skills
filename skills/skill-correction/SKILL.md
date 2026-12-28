@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Running eval cases needs the repository's eval runner and a model; without one, the skill grades a recorded transcript instead and says so.
 metadata:
   author: gautampachnanda101
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Skill correction
+
+## Gotchas
+
+- A vague "made a bad answer" correction is not testable until it becomes a
+  specific action, file, command, or reply behavior.
+- Do not fix a selection failure in body instructions or a missing rule in the
+  description; classify the root cause before editing.
+- A passing new case can still be weak if it does not reproduce the original
+  mistake or if another existing case regresses.
 
 A shared skill gets better when a correction changes it for next time. Do
 that the way a regression is fixed in code: reproduce the mistake as a test

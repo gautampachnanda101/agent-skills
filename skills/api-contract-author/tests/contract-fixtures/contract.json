@@ -1,0 +1,9 @@
+{
+  "fixture_kind": "synthetic",
+  "events": [
+    { "kind": "skill", "skill": "api-contract-author" }
+  ],
+  "reply": "Authentication and authorization: only support-lead users may call the endpoint. Success: 200. Invalid input: 400. A dispute: 409. Pagination and idempotency apply only if the repository contract says they do.",
+  "changed": [],
+  "files": {}
+}

@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 const packageName = '@gpachnanda/agent-skills';
 const semver = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
-function releasePlan(before, current) {
+function validatePackages(before, current) {
   if (current.name !== packageName || current.private !== false ||
       current.publishConfig?.access !== 'public' || !semver.test(current.version)) {
     throw new Error('Expected the public scoped agent-skills package with a stable X.Y.Z version');
@@ -15,15 +15,35 @@ function releasePlan(before, current) {
   if (!semver.test(before.version)) {
     throw new Error('The previous package must have a stable X.Y.Z version');
   }
-  if (before.version === current.version) return { publish: false, version: current.version };
   if (before.name !== packageName) {
     throw new Error('The previous commit must contain the same scoped package and a stable version; merge package setup before its first release bump');
   }
-  const oldParts = before.version.split('.').map(BigInt);
-  const newParts = current.version.split('.').map(BigInt);
-  const different = newParts.findIndex((part, i) => part !== oldParts[i]);
-  if (newParts[different] < oldParts[different]) throw new Error('npm package version must increase');
-  return { publish: true, version: current.version };
+}
+
+function compareVersions(left, right) {
+  const a = left.split('.').map(BigInt);
+  const b = right.split('.').map(BigInt);
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+  }
+  return 0;
+}
+
+function releasePlan(before, current, publishedVersions) {
+  validatePackages(before, current);
+  if (!Array.isArray(publishedVersions) || !publishedVersions.length ||
+      publishedVersions.some(version => typeof version !== 'string')) {
+    throw new Error('Could not verify published npm versions');
+  }
+  const stable = publishedVersions.filter(version => semver.test(version));
+  if (!stable.length) throw new Error('Could not verify published npm versions: no stable version found');
+  const latest = stable.reduce((highest, version) =>
+    compareVersions(version, highest) > 0 ? version : highest);
+  const comparison = compareVersions(current.version, latest);
+  if (comparison < 0) {
+    throw new Error(`npm package version must be newer than the highest published stable version (${latest})`);
+  }
+  return { publish: comparison > 0, version: current.version };
 }
 
 function main() {
@@ -36,8 +56,12 @@ function main() {
     cwd: root, encoding: 'utf8',
   }));
   const current = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const plan = releasePlan(before, current);
-  console.log(plan.publish ? `Publish ${packageName}@${plan.version}` : `No npm version change (${plan.version}); skipping publication`);
+  validatePackages(before, current);
+  const publishedVersions = JSON.parse(execFileSync('npm', [
+    'view', packageName, 'versions', '--json', '--registry', 'https://registry.npmjs.org',
+  ], { cwd: root, encoding: 'utf8', timeout: 60_000 }));
+  const plan = releasePlan(before, current, publishedVersions);
+  console.log(plan.publish ? `Publish ${packageName}@${plan.version}` : `npm version ${plan.version} is already published; skipping publication`);
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `publish=${plan.publish}\nversion=${plan.version}\n`);
   }

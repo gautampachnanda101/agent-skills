@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools. Node.js 20+ is optional, for the bundled specification checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Specification author
+
+## Gotchas
+
+- Acceptance criteria must be observable and Given/When/Then; a feature description
+  without pass/fail behavior is incomplete.
+- Do not silently choose a behavior-changing default. Ask once with the missing
+  decision and the options it affects.
+- A mockup or repository rule is evidence only for what it actually establishes;
+  infer neither unlisted scope nor hidden acceptance criteria.
 
 A specification is worth writing when it removes the ambiguity that would
 otherwise surface in review, in testing, or in production. Write one that a

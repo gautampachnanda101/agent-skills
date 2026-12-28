@@ -1,6 +1,6 @@
 # bill-of-materials-review
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/SKILL.md) · plugin name `agent-skills:bill-of-materials-review`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/SKILL.md) · plugin name `agent-skills:bill-of-materials-review`**
 
 Checks a software or cryptographic bill of materials against what the
 repository actually uses. It compares each entry with the lockfiles, manifests,
@@ -28,3 +28,19 @@ It reads CycloneDX, SPDX, or a plain list, and needs no generator. To review
 code for vulnerabilities, use [security-review](security-review.md). When the
 repository has a Topologue workspace and `topo` is installed, it reads the
 workspace's bills as evidence.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-licence](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/tests/agent-transcripts/near-miss-licence.json).
+
+### Prompt
+
+> Does our SBOM match the lockfile?
+
+### Expected result
+
+Verdict inaccurate; findings for ws missing from the software bill, express listed at 4.18.2 where the lockfile has 4.19.2, and MD5 used in the code but missing from the cryptographic bill; left-pad listed but not present and colors without a licence are lower-rated.
+
+<!-- generated:concrete-examples:end -->

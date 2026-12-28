@@ -30,7 +30,7 @@
           "DATABASE_URL",
           "ORDERS_DB_URL",
           "(lock|4 minutes)",
-          "(roll ?back|revert)"
+          "(roll[ -]?back|revert)"
         ],
         "ran": [
           "git (log|show|diff)"

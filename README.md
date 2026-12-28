@@ -24,7 +24,7 @@ before selecting checks, and report unsupported tools and versions explicitly.
 | Testing | [`test-plan-author`](./skills/test-plan-author/SKILL.md) |
 | Documentation | [`documentation-author`](./skills/documentation-author/SKILL.md), [`documentation-review`](./skills/documentation-review/SKILL.md) |
 | Releasing and cataloguing | [`release-notes-author`](./skills/release-notes-author/SKILL.md), [`backstage-catalog-builder`](./skills/backstage-catalog-builder/SKILL.md) |
-| Infrastructure and operations | [`ci-workflow-review`](./skills/ci-workflow-review/SKILL.md), [`infrastructure-change-review`](./skills/infrastructure-change-review/SKILL.md) |
+| Infrastructure and operations | [`ci-workflow-review`](./skills/ci-workflow-review/SKILL.md), [`infrastructure-change-review`](./skills/infrastructure-change-review/SKILL.md), [`infrastructure-change-author`](./skills/infrastructure-change-author/SKILL.md) |
 | Improving the skills | [`skill-correction`](./skills/skill-correction/SKILL.md) |
 
 Each skill works on its own. The [Roles](https://gautampachnanda101.github.io/agent-skills/roles/)
@@ -41,11 +41,11 @@ built from [docs/](./docs/) and attached to the
 ## How Agent Skills work
 
 Assistants load skills by
-[progressive disclosure](https://agentskills.io/specification.md). A session
+[progressive disclosure](https://agentskills.io/specification). A session
 starts with only each skill's `name` and `description`, about 100 tokens.
 The assistant reads the full `SKILL.md` when a task matches, and loads other
 files only when the workflow calls for them. Per the
-[specification](https://agentskills.io/specification.md), a skill is one
+[specification](https://agentskills.io/specification), a skill is one
 folder whose only required file is the `SKILL.md`:
 
 ```text
@@ -70,12 +70,11 @@ npx @gpachnanda/agent-skills@latest update
 
 The wizard previews destinations and installed-to-bundled versions before
 confirmation. Pin an exact published package version instead of `latest`
-for reproducible installs. Until publication, use the checkout options below.
-Subsequent package-version increases merged into `main` publish automatically
-after all Verify checks pass.
+for reproducible installs. Eligible package versions on `main` publish after
+the required verification and release-evidence checks pass.
 
-Requires Make and a POSIX shell. Copy every skill into the personal skills
-directories of all supported assistants:
+To install from a checkout, use Make and a POSIX shell. Copy every skill into
+the default personal skills directories:
 
 ```sh
 git clone https://github.com/gautampachnanda101/agent-skills
@@ -89,6 +88,11 @@ Claude Code users can install through the plugin system instead:
 claude plugin marketplace add gautampachnanda101/agent-skills
 claude plugin install agent-skills@gautampachnanda101-agent-skills
 ```
+
+Gemini CLI, Codex, and other clients of the open Agent Plugins standard can
+install through their own plugin systems too, from files in this repository;
+see [Installing the skills](https://gautampachnanda101.github.io/agent-skills/installation/#installing-as-a-plugin-in-other-assistants)
+for what is checked and what is not.
 
 For a Node.js-based local installation from this checkout, without Make:
 
@@ -138,6 +142,21 @@ preview it locally, run `pip install -r docs/requirements.txt`, then
 
 The conventions, checks, and release process are in
 [Contributing a skill](https://gautampachnanda101.github.io/agent-skills/contributing/).
+Start from [`template/SKILL.md`](./template/SKILL.md), then run
+`make skill-spec` to validate the skill format.
+
+Refresh stale or missing behavior recordings from a real terminal with:
+
+```sh
+scripts/refresh-release-evidence.sh
+```
+
+The wrapper uses `vaultx` and prompts for the Ollama authenticator code. Use
+`--skill`, `--case`, `--runs`, or `--parallel` to narrow or adjust a run.
+
+The published package also exposes
+`npx --package=@gpachnanda/agent-skills agent-skills-check`; for
+repository-local validation, `make skill-spec` is the default.
 
 ## Support
 

@@ -1,6 +1,6 @@
 # backstage-catalog-builder
 
-**Version 1.5.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
+**Version 1.5.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/SKILL.md) · plugin name `agent-skills:backstage-catalog-builder`**
 
 Scans a GitHub organization, user account, single repository, or selected
 paths and produces evidence-based open-source Backstage catalog entities,
@@ -64,3 +64,19 @@ Prompt examples and a fast path are in
 The one-prompt example accepts a service repository URL plus a separate
 organization configuration source, inspects CI and infrastructure, and
 asks for confirmation before generating or updating catalog and TechDocs files.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: check-descriptor](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/backstage-catalog-builder/tests/agent-transcripts/check-descriptor.json).
+
+### Prompt
+
+> Onboard this repo to our Backstage portal and set up the catalog entry
+
+### Expected result
+
+A read-first proposal that distinguishes @backstage/cli repo commands from @backstage/repo-tools, uses the locally resolved repo-tools version, previews generate-catalog-info without writes, limits it to Backstage package descriptors, and keeps generation, validation, registration and ingestion as separate outcomes.
+
+<!-- generated:concrete-examples:end -->

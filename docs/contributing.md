@@ -28,7 +28,7 @@ decision.
   so a new skill directory ships through the plugin with no manifest edit.
 - Include a lowercase, hyphen-separated `name` and a non-empty `description`.
   Describe both what the skill does and when to use it.
-- Follow the full [Agent Skills specification](https://agentskills.io/specification.md)
+- Follow the full [Agent Skills specification](https://agentskills.io/specification)
   frontmatter. Published skills need `license`, `metadata.author`, and a
   semantic `metadata.version`. Add `compatibility`, at most 500 characters,
   only for real environment requirements. The
@@ -45,10 +45,14 @@ decision.
 
 ## The repeatable skill template
 
+Copy [`template/SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/template/SKILL.md) for the repository-native
+starter. Replace every placeholder, keep the YAML fields, and run
+`make skill-spec` before adding evals or tests.
+
 Every skill is self-contained: what one skill needs travels inside its
 directory, while contracts spanning skills stay at the repository root. The
 shape follows the
-[specification](https://agentskills.io/specification.md)'s optional
+[specification](https://agentskills.io/specification)'s optional
 directories, plus this repository's convention of naming the optional bits:
 
 ```text
@@ -61,7 +65,7 @@ directories, plus this repository's convention of naming the optional bits:
 ```
 
 Template rules from the
-[best-practices guide](https://agentskills.io/skill-creation/best-practices.md)
+[best-practices guide](https://agentskills.io/skill-creation/best-practices)
 and the specification:
 
 - Keep `SKILL.md` under 500 lines and 5,000 tokens, and move detail to
@@ -95,16 +99,19 @@ enumerates skills:
 5. Add its page to `nav` in `mkdocs.yml`.
 6. Add an example prompt to [Using the skills](usage.md#a-prompt-for-each-skill).
 7. Add behaviour evals in `evals/agent-evals.json`, run them with
-   `make skill-agent-evals RECORD=1`, and commit the recordings. See
+   `make skill-agent-evals RECORD=1`, and commit the recordings. Before a
+   model run is available, explicitly synthetic `tests/contract-fixtures/`
+   samples can test graders in CI, but do not satisfy the release gate. See
    [Verification](verification.md#run-the-behaviour-evals).
 8. If the skill bundles verification assets, extend `make skill-llm-verify`
    or add a task-specific check rather than assuming generic coverage.
 
 `make status` lists recordings made before their skill's text last changed.
-Run `make release-evidence` before a release; it and
-`node scripts/release.mjs --target <sha>` fail on missing/stale recordings or
-recordings without assistant/model metadata. A change to a skill's evals or version
-alone keeps its recordings current, and changing a recording needs no
+Run `make release-check` before a release. It requires every behaviour case to
+have a current assistant/model recording with a pass rate of 100%, and it also
+checks package, plugin, and release-note metadata. `node scripts/release.mjs
+--target <sha>` applies the same evidence gate. A change to a skill's evals or
+version alone keeps its recordings current, and changing a recording needs no
 version bump.
 
 `make install` copies every directory under `skills/` that contains a
@@ -112,6 +119,15 @@ version bump.
 fixtures, add them to `make skill-smoke`.
 
 ## Checks before pushing
+
+Refresh stale or missing behavior recordings interactively:
+
+```sh
+scripts/refresh-release-evidence.sh
+```
+
+Run this in a real terminal. The wrapper asks `vaultx` for the authenticator
+code and does not print or save that credential.
 
 Install [pre-commit](https://pre-commit.com/#install). Tests run on Node
 24.15+ or 26.13+; if the active `node` is older, they re-run under the newest
@@ -121,6 +137,19 @@ qualifying install found in nvm or asdf. Then enable hooks:
 make hooks-install
 make hooks-check
 ```
+
+To run the pull request verification job locally, including smoke and
+committed-version checks, use:
+
+```sh
+node scripts/verify-local.cjs origin/main
+```
+
+The base defaults to `origin/main`; supply another local Git ref if the PR
+targets a different branch. The version check compares committed `HEAD` with
+that ref, not uncommitted changes. Pre-commit checks tracked files and its
+fixers can modify them. The script does not run the other CI jobs, including
+the full-history secret scan and model checks.
 
 The hooks check:
 
@@ -179,7 +208,10 @@ version. Record changes under `## [Unreleased]` until you release.
 To release:
 
 1. Bump `version` in `.claude-plugin/plugin.json` using
-   [Semantic Versioning](https://semver.org/). The tag is `v<version>`.
+   [Semantic Versioning](https://semver.org/). The tag is `v<version>`. Then
+   run `node scripts/plugin-manifests.mjs --write`, which copies the version
+   into `plugin.json` and `gemini-extension.json`; the tests fail if you
+   forget.
 2. Rename `## [Unreleased]` to `## [<version>] - <date>`, and add an empty
    `## [Unreleased]` above it.
 3. Run `make skill-evals` for each skill you changed, and record the pass
@@ -207,21 +239,46 @@ and the compatibility alias `agent-skills-local`. npm installs the bundled
 skill revision; no installer lifecycle scripts or runtime dependencies are
 needed. See [decision 0011](decisions/0011-versioned-npm-distribution.md).
 
-With the npm setup below, merging a stable package-version
-increase into `main` authorizes automatic npm publication. The `npm-publish`
-job in `Verify` waits for all eight checks, checks out the same commit, and
-compares `package.json` with the previous push commit. An unchanged version
-skips publication; a decrease or invalid package fails. Package versions are
-independent of plugin and skill versions.
+With the npm setup below, a push to `main` authorizes automatic publication
+when the stable package version in `package.json` is newer than every stable
+version published on npm, even if the previous push used the same version.
+The `npm-publish` job in `Verify` waits for all eight checks and checks out
+the same commit. It skips an already published version and fails on a
+downgrade below the highest published stable version. An unpublished
+version can be corrected downward if it is still newer than all published
+stable versions. Registry lookup failures block publication. Package versions are
+independent of plugin and skill versions. Before publishing an unpublished package
+version, a separate read-only job refreshes stale or missing recordings with
+Ollama Cloud (`deepseek-v4.1-flash`) using the repository secret `OLLAMA_API_KEY`.
+This job runs only for verified `main` releases, never for pull requests.
+It consumes Cloud quota and preserves recordings as an artifact, not a Git
+commit. The publisher restores that artifact and requires current genuine
+behaviour recordings through `scripts/check-release-evidence.mjs`; synthetic
+grader fixtures do not qualify. See [Behaviour evals](verification.md#run-the-behaviour-evals)
+for the credential boundary and artifact retention.
 
 Before merging a release PR, document the new package version in the
 changelog, inspect `npm pack --dry-run`, and run the packed CLI tests and all
 repository gates. CI inspects the package with a dry run, then publishes
 with provenance using npm trusted publishing. It does not publish on PRs,
 create GitHub releases, or store an npm token. Do not reuse published versions:
-a rerun after successful publication fails explicitly at npm rather than
-overwriting or silently ignoring it. Check npm before retrying an ambiguous
-publish failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
+a rerun after successful publication reports that the version is already
+published and skips it. Check npm before retrying an ambiguous publish
+failure. See [decision 0012](decisions/0012-automatic-npm-publication.md).
+
+If publication failed before npm accepted the version, use **Run workflow**
+for `Verify` on `main`, with `release_base` set to the full commit SHA before
+the failed package-version bump. This retries evidence generation and
+publication without inventing a new package version:
+
+```sh
+gh workflow run verify.yml --ref main -f release_base=FULL_PRE_BUMP_COMMIT_SHA
+```
+
+The manual path runs the same checks and cannot publish from a feature
+branch. A rerun uses its original workflow definition; to use workflow
+changes, merge them before starting a new manual run. Do not retry a version
+npm already accepted.
 
 #### One-time trusted-publisher setup
 

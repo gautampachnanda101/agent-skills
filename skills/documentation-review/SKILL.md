@@ -5,10 +5,19 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools; Bash and Node are optional for verifying commands, links, and MkDocs/TechDocs structure. Fetching external network evidence requires host and user permission.
 metadata:
   author: gautampachnanda101
-  version: "1.6.0"
+  version: "1.6.1"
 ---
 
 # Documentation review
+
+## Gotchas
+
+- A broken command or link is a finding only when the checked page and target
+  evidence support it.
+- Do not turn the review into an unsolicited rewrite; report prioritized
+  findings and a suggested direction.
+- Automated link or lint checks do not prove audience fit, plain language,
+  navigation, or WCAG behavior.
 
 Review documentation the way leading documentation engineers define quality:
 each page serves one reader need, the structure makes that need obvious, and

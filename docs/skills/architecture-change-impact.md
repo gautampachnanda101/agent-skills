@@ -1,6 +1,6 @@
 # architecture-change-impact
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/SKILL.md) · plugin name `agent-skills:architecture-change-impact`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/SKILL.md) · plugin name `agent-skills:architecture-change-impact`**
 
 Finds what a planned change touches that its request or plan does not name.
 It traces the change through the repository, then reports the parts and
@@ -27,3 +27,19 @@ It works with any plan format and no diagramming tool. When the repository has
 a Topologue workspace and `topo` is installed, it reads the workspace as
 evidence. To turn the result into a plan, use
 [change-plan-author](change-plan-author.md).
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-pricing](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/tests/agent-transcripts/near-miss-pricing.json).
+
+### Prompt
+
+> What does this change request touch that it does not name?
+
+### Expected result
+
+Verdict incomplete; findings for the schema migration and its data-team review, the API description, and the test, and a question about the checkout form outside the repository; the storefront is listed as not affected.
+
+<!-- generated:concrete-examples:end -->

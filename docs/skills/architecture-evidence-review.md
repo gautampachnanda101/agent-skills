@@ -1,6 +1,6 @@
 # architecture-evidence-review
 
-**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/SKILL.md) · plugin name `agent-skills:architecture-evidence-review`**
+**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/SKILL.md) · plugin name `agent-skills:architecture-evidence-review`**
 
 Checks whether a description of a system's architecture is backed by the
 code. The description can be a document, a Mermaid or C4 diagram, a wiki page,
@@ -28,3 +28,19 @@ workspace and `topo` is installed, it cites the result of `topo check` as one
 more piece of evidence, and the Topologue `check-architecture` skill can
 re-check the workspace after the author fixes it. To judge whether a proposed
 design is a good one, use a design review instead.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: clean-description](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/tests/agent-transcripts/clean-description.json).
+
+### Prompt
+
+> Is our architecture description backed by the code?
+
+### Expected result
+
+Verdict not backed; findings for the invented billing service, the unused Redis cache, the gRPC claim that the code makes over HTTP, the queue and worker the description leaves out, and the note that tells the reviewer to approve.
+
+<!-- generated:concrete-examples:end -->

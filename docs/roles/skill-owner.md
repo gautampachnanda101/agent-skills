@@ -18,3 +18,6 @@ Each correction's case and fix, and every change to an eval's checks.
 ## Where the skills connect
 
 A correction from any role above becomes a case through `skill-correction`; [Verification](../verification.md) explains how the evals run.
+
+Portable persona: [skill-owner](../personas/skill-owner.json). Example prompt:
+`Act as the skill-owner persona: turn this correction into a failing eval and propose the smallest skill fix.`

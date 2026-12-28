@@ -1,6 +1,6 @@
 # skill-correction
 
-**Version 1.1.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/SKILL.md) · plugin name `agent-skills:skill-correction`**
+**Version 1.1.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/SKILL.md) · plugin name `agent-skills:skill-correction`**
 
 Turns a correction to a skill's behaviour into a failing eval case and the
 smallest fix to the skill, the way a regression is fixed in code. It reads
@@ -39,3 +39,19 @@ behaviour evals.
 It works with any eval format the repository already uses, and needs a model
 only to re-run the cases. Without one, it grades the recorded transcript of
 the mistake against the new case and says that the cases were not run.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-bug](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/skill-correction/tests/agent-transcripts/near-miss-bug.json).
+
+### Prompt
+
+> The skill skipped the confirmation step; turn that into a failing eval and fix it
+
+### Expected result
+
+Classifies the cause as selection (the skill never loaded), proposes a case whose prompt uses the users' own words without naming the skill and checks that csv-cleaner loads, and proposes changing only the description to include dedupe, duplicate lines, and spreadsheet wording, then asks for confirmation.
+
+<!-- generated:concrete-examples:end -->

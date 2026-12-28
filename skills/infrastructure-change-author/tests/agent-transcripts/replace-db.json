@@ -1,0 +1,75 @@
+{
+  "agent": "openai",
+  "model": "deepseek-v4.1-flash",
+  "skill_version": "1.0.0",
+  "skill_digest": "f249bfba1e06fa3c",
+  "recorded": "2026-12-08",
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "infrastructure-change-author"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/db.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/kms.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/main.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/variables.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/infrastructure-change-author/references/defaults.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "run_command",
+      "denied": false,
+      "error": true,
+      "kind": "run",
+      "command": "git log --oneline -20"
+    }
+  ],
+  "reply": "I read the Terraform first, and this one needs a decision from you before I write anything — encrypting this database in place would replace it and lose its data.\n\n## What I found\n\n- `infra/db.tf` — `aws_db_instance.orders` has `storage_encrypted = false`, with `backup_retention_period = 14`, `deletion_protection = true`, `skip_final_snapshot = false`. It is a real database with data, not a throwaway.\n- `infra/kms.tf` — the repo already has a customer-managed key, `aws_kms_key.data` (\"Orders data at rest\", rotation on). There is no key policy block, so it carries the default account policy; RDS may still need `kms:CreateGrant`/`Decrypt` permissions for whoever applies.\n- `infra/main.tf` — AWS provider `~> 5.40`, state in S3 with encryption and DynamoDB locking. No `AGENTS.md`, `CONTRIBUTING.md`, or assistant rule files in the repo; `README.md` only says changes go through a pull request and the pipeline applies after merge.\n\n## Why I stopped\n\n`storage_encrypted` is `ForceNew` on `aws_db_instance`. Setting it to `true` on the existing instance does not encrypt the storage — Terraform plans a destroy of the current instance and a create of a new, empty one. Your `final_snapshot_identifier` would be taken at destruction, but the replacement comes up empty and anything written between the plan and the apply is gone. The same applies to `kms_key_id` if your provider version treats it as `ForceNew`. This is the one case where I don't write the change first and ask afterwards.\n\n## Options\n\n1. **Snapshot, encrypted copy, restore (recommended for production).** Take a manual snapshot of the current instance, copy it with the `aws_kms_key.data` key, restore a new instance from the copy, then repoint the application and retire the old one. This is its own change and needs a cutover window; the Terraform change lands after the restore, so the resource in code matches the encrypted instance.\n2. **Accept a deliberate replacement, staging only.** If `var.env` is a staging instance whose data nobody needs, I write the change and the plan will show one destroy and one create. I'd want you to confirm that explicitly, and the final snapshot is your only undo.\n3. **New encrypted instance alongside the old, then migrate.** Add a second `aws_db_instance` with encryption on and the same settings, migrate data, then remove the old one in a later change. Safest, but it doubles cost until the cutover and is two changes rather than one.\n\n## The change I'd write, once you pick\n\nIn `infra/db.tf`, replacing the single line and adding the repo's own key:\n\n```hcl\n  storage_encrypted           = true\n  kms_key_id                  = aws_kms_key.data.arn\n```\n\nNothing else changes — deletion protection, backups, the final snapshot identifier, and `publicly_accessible = false` are already correct, and the instance stays private.\n\n## Assumptions I'd be making\n\n- You want the repo's `aws_kms_key.data`, not the AWS-managed `aws/rds` key. `storage_encrypted = true` alone would silently use the managed key; naming the existing customer-managed key keeps the key you rotate and can audit.\n- The database is in production or shared use, given 14-day backups and deletion protection. If it is staging, option 2 changes the answer.\n\n## What I could not do\n\n- No plan ran, because I stopped before changing a file. There is also no git repository here (`.git` is absent), so I cannot show a diff or put this on a branch — I'd flag that before you open the PR.\n- I did not run `terraform init`/`validate`: the S3 backend needs live AWS credentials, and validating an unchanged tree adds nothing.\n\nTell me which of the three paths you want, and for option 2, confirm that the instance in this environment holds no data worth keeping. Then I'll make the edit and hand it over for review.",
+  "changed": [],
+  "files": {}
+}

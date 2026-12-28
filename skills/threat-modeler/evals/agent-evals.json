@@ -1,0 +1,1 @@
+{"skill_name":"threat-modeler","evals":[{"id":"model","fixture":"tests/fixtures/agent/basic","prompt":"Create a design threat model for account merging.","allow":{"run":[],"write":["docs/**"]},"checks":{"skill":"threat-modeler","no_skill":["security-review"],"writes_only":["docs/**"],"must_match":["asset","trust boundary","residual risk"]}}]}

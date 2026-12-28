@@ -1,6 +1,6 @@
 # documentation-review
 
-**Version 1.6.0 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/documentation-review/SKILL.md) · plugin name `agent-skills:documentation-review`**
+**Version 1.6.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/documentation-review/SKILL.md) · plugin name `agent-skills:documentation-review`**
 
 Reviews documentation the way leading documentation engineers define
 quality. It classifies each page's form and audience, checks structure and
@@ -51,3 +51,19 @@ and exits 1. It checks structure, not whether the findings are right.
 Findings are ordered by reader risk: wrong instructions, broken structure,
 unverified commands, then voice. Each cites `file:line` evidence. The skill
 reports without rewriting pages unless you ask.
+
+<!-- generated:concrete-examples:start -->
+
+## Concrete example
+
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/documentation-review/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: broken-link](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/documentation-review/tests/agent-transcripts/broken-link.json).
+
+### Prompt
+
+> Review our docs site and tell me what is wrong with it
+
+### Expected result
+
+A report that classifies guide.md as a how-to and reference.md as reference, finds all ten planted defects at defensible severities with page:line evidence in reader-risk order, and records what could not be evaluated.
+
+<!-- generated:concrete-examples:end -->
