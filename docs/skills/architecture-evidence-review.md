@@ -1,6 +1,6 @@
 # architecture-evidence-review
 
-**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/SKILL.md) · plugin name `agent-skills:architecture-evidence-review`**
+**Version 1.0.4 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-evidence-review/SKILL.md) · plugin name `agent-skills:architecture-evidence-review`**
 
 Checks whether a description of a system's architecture is backed by the
 code. The description can be a document, a Mermaid or C4 diagram, a wiki page,

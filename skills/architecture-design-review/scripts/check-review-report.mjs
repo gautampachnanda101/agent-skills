@@ -26,7 +26,31 @@ const FINDINGS_LINE = /^(?:#+\s+|\*\*)(?:\d+\.\s*)?(?:\*\*)?findings\b/i;
 const FENCE_START = /^(`{3,}|~{3,})/;
 
 function cells(row) {
-  return (row.trim().replace(/^\||\|$/g, '').match(/(?:`[^`]*`|\\.|[^|])+|(?<=\|)(?=\|)/g) ?? []).map(cell => cell.trim());
+  const text = row.trim().replace(/^\||\|$/g, '');
+  const out = [];
+  let cell = '';
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    const close = ch === '`' ? text.indexOf('`', i + 1) : -1;
+    if (close !== -1) {
+      cell += text.slice(i, close + 1);
+      i = close + 1;
+    } else if (ch === '\\' && i + 1 < text.length) {
+      cell += text.slice(i, i + 2);
+      i += 2;
+    } else if (ch === '|') {
+      if (cell !== '') out.push(cell);
+      if (i > 0 && text[i - 1] === '|') out.push('');
+      cell = '';
+      i++;
+    } else {
+      cell += ch;
+      i++;
+    }
+  }
+  if (cell !== '') out.push(cell);
+  return out.map(c => c.trim());
 }
 
 export function verdict(text) {

@@ -394,7 +394,6 @@ description: Fix one known defect in existing code
 workflow: feature
 skip: [specify, review-spec]
 require: [reproduce]
-gates: [plan, merge]
 loops:
   fix: { rounds: 3 }
   review: { rounds: 2 }

@@ -435,7 +435,7 @@ const CHECK_KEYS = new Set(['skill', 'no_skill', 'read', 'ran', 'not_ran', 'no_w
 
 /** Problems with a case's contract, before any model runs. */
 /** A run that failed because the model or the network did not answer is not evidence about the skill. */
-const INFRASTRUCTURE = /^model request failed|no reply within|socket hang up|ECONNRESET|ETIMEDOUT|empty reply/i;
+const INFRASTRUCTURE = /(?:^model request failed|no reply within|socket hang up|ECONNRESET|ETIMEDOUT|empty reply)/i;
 export function failureKind(failures) {
   if (!failures.length) return 'passed';
   return failures.some(f => INFRASTRUCTURE.test(f)) ? 'infrastructure' : 'contract';

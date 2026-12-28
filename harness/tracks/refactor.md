@@ -3,7 +3,6 @@ name: refactor
 description: Change structure without changing behaviour
 workflow: feature
 skip: [specify, review-spec]
-gates: [plan, merge]
 loops:
   fix: { rounds: 3 }
   review: { rounds: 2 }

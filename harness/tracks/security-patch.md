@@ -3,7 +3,6 @@ name: security-patch
 description: Fix a security finding fast, then review in full
 workflow: feature
 skip: [specify, review-spec]
-gates: [plan, merge]
 loops:
   fix: { rounds: 3 }
   review: { rounds: 2 }

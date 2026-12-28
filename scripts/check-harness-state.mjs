@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  BASELINE_GATES, CEILING_DAYS, addWorkingDays, isoDate, readHarnessFile, reviewWindowDays,
+  BASELINE_GATES, CEILING_DAYS, addWorkingDays, isoDate, readHarnessFile, readWorkflow, reviewWindowDays,
 } from './harness-lib.mjs';
 
 const ASSISTANT = /assistant|claude|copilot|gpt|cursor|kiro|cline|agent|\bbot\b|\[bot\]/i;
@@ -42,6 +42,9 @@ const date = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? new D
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
+
+// A stage that reviews work, by its skill or an explicit field, is not done by the author.
+const reviewedByOther = def => def.reviewer === 'not-author' || /review/.test(def.skill ?? '');
 
 function checkApproval(label, stage, problems) {
   if (!stage.author) problems.push(`${label} is done with no author`);
@@ -64,7 +67,7 @@ function checkStage(name, stage, def, root, problems) {
   if (!STATUSES.has(stage.status)) problems.push(`${label} has status "${stage.status}"`);
   if (stage.status !== 'done') return;
   if (def.gate) checkApproval(label, stage, problems);
-  if (def.reviewer === 'not-author' && stage.reviewer && stage.reviewer === stage.author) {
+  if (reviewedByOther(def) && stage.reviewer && stage.reviewer === stage.author) {
     problems.push(`${label} was reviewed by its author`);
   }
   checkArtifact(label, stage, def, root, problems);
@@ -129,7 +132,7 @@ export function checkState(file, { root, harness, today }) {
   for (const field of ['work', 'workflow', 'track', 'started', 'stages']) {
     if (data[field] === undefined || data[field] === null) problems.push(`${name}: missing "${field}"`);
   }
-  const workflow = data.workflow && readHarnessFile(path.join(harness, 'workflows', `${data.workflow}.md`));
+  const workflow = data.workflow && readWorkflow(root, data.workflow);
   const track = data.track && readHarnessFile(path.join(harness, 'tracks', `${data.track}.md`));
   if (workflow?.error) problems.push(`${name}: workflow "${data.workflow}" is not in the harness`);
   if (track?.error) problems.push(`${name}: track "${data.track}" is not in the harness`);

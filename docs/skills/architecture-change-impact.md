@@ -1,6 +1,6 @@
 # architecture-change-impact
 
-**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/SKILL.md) · plugin name `agent-skills:architecture-change-impact`**
+**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/architecture-change-impact/SKILL.md) · plugin name `agent-skills:architecture-change-impact`**
 
 Finds what a planned change touches that its request or plan does not name.
 It traces the change through the repository, then reports the parts and

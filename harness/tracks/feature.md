@@ -2,7 +2,6 @@
 name: feature
 description: A new feature, with every stage of the feature workflow
 workflow: feature
-gates: [specify, plan, merge]
 loops:
   fix: { rounds: 3 }
   review: { rounds: 2 }

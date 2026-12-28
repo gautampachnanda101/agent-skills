@@ -22,25 +22,24 @@ const fm = text => `---\n${text}\n---\nbody\n`;
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
 
 const checkFile = fm('name: lint\ncommand: node tools/lint.mjs {file}\nseverity: error\nruns: [in-ci]\ntimeout_seconds: 30');
-const workflow = (extra = '') => fm(`name: flow
-description: d
-stages:
-  - id: write
-    skill: author
-    produces: out/a.md
-    gate: approve
-    checks: [lint]
-    baseline: [documentation]
-  - id: review
-    skill: reviewer
-    reviewer: not-author
-    produces: out/b.md
-${extra}`);
+// A workflow in the format decision 0014 sets out, with the harness's own fields
+// (checks, baseline) added to a stage, and the personas and skills it names.
+const flow = (mutate = x => x) => JSON.stringify(mutate({
+  name: 'flow',
+  stages: [
+    { id: 'write', persona: 'writer', skill: 'author', reads: [], writes: ['out/a.md'], gate: 'approved a', checks: ['lint'], baseline: ['documentation'] },
+    { id: 'review', persona: 'checker', skill: 'reviewer', reads: ['out/a.md'], writes: ['out/b.md'], check: 'node tools/lint.mjs out/b.md' },
+  ],
+}));
 const track = (extra = '') => fm(`name: main\ndescription: d\nworkflow: flow\n${extra}`);
 const base = (over = {}) => ({
   'tools/lint.mjs': '',
   'harness/checks/lint.md': checkFile,
-  'harness/workflows/flow.md': workflow(),
+  'docs/workflows/flow.json': flow(),
+  'docs/personas/writer.json': '{}',
+  'docs/personas/checker.json': '{}',
+  'skills/author/SKILL.md': 'x',
+  'skills/reviewer/SKILL.md': 'x',
   'harness/tracks/main.md': track(),
   ...over,
 });
@@ -117,25 +116,28 @@ test('check files: severity, run times, timeout and commands are validated', asy
   assert.match(check({ root: repo(base({ 'harness/checks/lint.md': fm('name: lint\nseverity: error') })) }).join('\n'), /missing "command"/);
 });
 
-test('workflow rules: manual steps, duplicates, unknown checks and gates', async () => {
+test('workflow rules: the shared checker, then the harness fields on a stage', async () => {
   const { check } = await load('check-harness.mjs');
-  const wf = text => check({ root: repo(base({ 'harness/workflows/flow.md': text })) }).join('\n');
-  const stages = body => fm(`name: flow\ndescription: d\nstages:\n${body}`);
-  assert.match(wf(stages('  - id: a\n    produces: x')), /manual step and needs a gate/);
-  assert.match(wf(stages('  - id: a\n    skill: s\n  - id: a\n    skill: s')), /"a" appears twice/);
-  assert.match(wf(stages('  - id: a\n    skill: s\n    checks: [nope]')), /check "nope", which has no file/);
-  assert.match(wf(stages('  - id: a\n    skill: s\n    baseline: [vibes]')), /unknown baseline gate "vibes"/);
-  assert.match(wf(stages('  - id: a\n    skill: s\n    gate: maybe\n    reviewer: anyone')), /gate must be "approve"[\s\S]*reviewer must be "not-author"/);
-  assert.match(wf(stages('  - skill: s')), /needs a lower-case id/);
-  assert.match(wf(fm('name: flow')), /missing "description"[\s\S]*missing "stages"/);
-  assert.match(wf(fm('name: flow\ndescription: d\nstages: nope')), /stages must be a list/);
+  const wf = text => check({ root: repo(base({ 'docs/workflows/flow.json': text })) }).join('\n');
+  const stage = over => ({ id: 'a', persona: 'writer', skill: 'author', writes: [], gate: 'approved', ...over });
+  const only = (...stages) => flow(x => ({ ...x, stages }));
+  assert.match(wf(only(stage({ gate: undefined }))), /neither check nor gate/);
+  assert.match(wf(only(stage(), stage())), /duplicate stage id: a/);
+  assert.match(wf(only(stage({ checks: ['nope'] }))), /check "nope", which has no file/);
+  assert.match(wf(only(stage({ baseline: ['vibes'] }))), /unknown baseline gate "vibes"/);
+  assert.match(wf(only(stage({ reviewer: 'anyone' }))), /reviewer must be "not-author"/);
+  assert.match(wf(only(stage({ id: 'Bad Id' }))), /needs a lower-case id/);
+  assert.match(wf(only(stage({ persona: 'ghost', skill: 'ghost' }))), /unknown persona ghost[\s\S]*unknown skill ghost/);
+  assert.match(wf(flow(x => ({ name: x.name }))), /workflow has no stages/);
+  assert.match(wf(flow(x => ({ ...x, name: 'other' }))), /name "other" must match the file name "flow"/);
+  assert.match(wf('{ nope'), /is not valid JSON/);
 });
 
 test('track rules: unknown workflow, stages and loops, and baseline gates', async () => {
   const { check } = await load('check-harness.mjs');
   const tr = text => check({ root: repo(base({ 'harness/tracks/main.md': text })) }).join('\n');
   assert.match(tr(fm('name: main\ndescription: d\nworkflow: gone')), /workflow "gone" has no file/);
-  assert.match(tr(track('skip: [ghost]\nrequire: [phantom]\ngates: [spirit]')), /skips "ghost"[\s\S]*requires "phantom"[\s\S]*gate stage "spirit"/);
+  assert.match(tr(track('skip: [ghost]\nrequire: [phantom]\ngates: [spirit]')), /"gates" are set by the workflow's stages[\s\S]*skips "ghost"[\s\S]*requires "phantom"/);
   assert.match(tr(track('skip: [write]')), /skips "write", which carries the baseline gate "documentation"/);
   assert.equal(tr(track('skip: [review]')), '');
   assert.match(tr(track('loops:\n  fix: { rounds: 0 }\n  wander: { rounds: 2 }')), /needs rounds from 1 to 10[\s\S]*unknown loop "wander"/);

@@ -250,9 +250,10 @@ This phase overlaps phases 10 and 11. [Decision 0014](decisions/0014-portable-pe
 already defines personas and workflows as portable files, and phase 11 builds
 a workflow checker, gates and a run log. This phase proposes the same kinds of
 file (workflows, tracks, checks, state) and adds loops, ways of working and
-baseline gates. It has not been aligned with those phases. Before any task
-here starts, a person decides whether it extends the files from decision 0014
-or replaces them, and the harness files under `harness/` change to match.
+baseline gates. It extends decision 0014 and does not replace it: the one
+workflow format is `docs/workflows/*.json`, and the harness adds optional
+per-stage fields (`checks`, `baseline`, `reviewer`) that the harness checker
+validates. Tracks, checks, loops and state stay under `harness/`.
 
 | Task | Files | Check | Size | Depends on |
 | --- | --- | --- | --- | --- |

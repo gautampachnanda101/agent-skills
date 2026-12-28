@@ -1,6 +1,6 @@
 # bill-of-materials-review
 
-**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/SKILL.md) · plugin name `agent-skills:bill-of-materials-review`**
+**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/bill-of-materials-review/SKILL.md) · plugin name `agent-skills:bill-of-materials-review`**
 
 Checks a software or cryptographic bill of materials against what the
 repository actually uses. It compares each entry with the lockfiles, manifests,

@@ -129,6 +129,29 @@ export function readHarnessFile(file) {
   }
 }
 
+/**
+ * Workflows are defined once, in docs/workflows/<name>.json, as decision 0014
+ * sets out. The harness adds fields to a stage (baseline, checks) and layers
+ * tracks, loops and state on top; it does not keep a second workflow format.
+ */
+export function listWorkflows(root) {
+  const dir = path.join(root, 'docs', 'workflows');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => {
+    const file = path.join(dir, f);
+    const stem = path.basename(f, '.json');
+    try {
+      return { file, stem, data: JSON.parse(fs.readFileSync(file, 'utf8')) };
+    } catch {
+      return { file, stem, error: 'is not valid JSON' };
+    }
+  });
+}
+
+export function readWorkflow(root, name) {
+  return listWorkflows(root).find(w => w.stem === name) ?? { error: 'file not found' };
+}
+
 export function listMarkdown(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort().map(f => path.join(dir, f));

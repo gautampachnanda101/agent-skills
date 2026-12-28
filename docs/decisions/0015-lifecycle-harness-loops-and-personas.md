@@ -27,7 +27,7 @@ Facts a newcomer can check:
 Take the fourth option, and build in this order. Every part follows the bank's principles: useful alone, one job with a checkable output, a person approves each result, the writer never grades its own work, and nothing ships without evals.
 
 1. **A harness made of data and checkers.** A `harness/` folder holds:
-   - *workflows*: the stages of a piece of work, each naming the skill it uses, what it consumes and produces, whether a person must approve it, and the checker that must pass;
+   - *workflows*: not a new format. The harness extends [decision 0014](0014-portable-personas-and-workflows.md): its `docs/workflows/*.json` files stay the one definition, and a stage may add `checks`, `baseline` and `reviewer`, which the harness checker validates after main's workflow checker;
    - *tracks*: small files that set how much of a workflow runs (for example `bugfix`, `feature`, `new-product`, `security-patch`, `infrastructure`) and which gates stay on;
    - *checks*: one file for each checker, naming its command, its severity and when it runs, so a stage cannot pass on the model's word alone;
    - *state*: a committed file for each piece of work that records the track, the stage, the approvals and a short audit log, so work can stop and resume. A bundled checker fails when a gate was skipped or an approval has no author.

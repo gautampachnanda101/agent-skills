@@ -26,8 +26,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateWorkflow } from './check-workflows.mjs';
 import {
-  BASELINE_GATES, LOOPS, NEVER_RELAXED, RUNS, isoDate, listMarkdown, readHarnessFile,
+  BASELINE_GATES, LOOPS, NEVER_RELAXED, RUNS, isoDate, listMarkdown, listWorkflows, readHarnessFile,
 } from './harness-lib.mjs';
 
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -87,30 +88,31 @@ function checkChecks(files, problems, root) {
   return names;
 }
 
-function checkStage(f, stage, id, checkNames, problems) {
-  if (!stage.skill && !stage.gate) problems.push(`${f.name}: stage "${id}" has no skill, so it is a manual step and needs a gate`);
-  if (stage.gate && stage.gate !== 'approve') problems.push(`${f.name}: stage "${id}" gate must be "approve"`);
-  if (stage.reviewer && stage.reviewer !== 'not-author') problems.push(`${f.name}: stage "${id}" reviewer must be "not-author"`);
-  for (const c of asList(stage.checks)) {
+// The workflow's own rules (personas, skills, reads and writes, an independent
+// reviewer) belong to decision 0014 and are checked by check-workflows.mjs.
+// This adds only the fields the harness puts on a stage.
+function checkStageExtras(f, stage, checkNames, problems) {
+  const id = stage?.id;
+  if (typeof id !== 'string' || !ID.test(id)) problems.push(`${f.name}: a stage needs a lower-case id`);
+  if (stage?.reviewer && stage.reviewer !== 'not-author') problems.push(`${f.name}: stage "${id}" reviewer must be "not-author"`);
+  for (const c of asList(stage?.checks)) {
     if (!checkNames.has(c)) problems.push(`${f.name}: stage "${id}" names check "${c}", which has no file in checks/`);
   }
-  for (const gate of asList(stage.baseline)) {
+  for (const gate of asList(stage?.baseline)) {
     if (!BASELINE_GATES.includes(gate)) problems.push(`${f.name}: stage "${id}" names unknown baseline gate "${gate}"`);
   }
 }
 
-function checkWorkflow(f, checkNames, problems) {
-  required(problems, f.name, f.data, ['name', 'description', 'stages']);
-  const stages = asList(f.data.stages);
-  if (f.data.stages !== undefined && stages.length === 0) problems.push(`${f.name}: stages must be a list`);
-  const seen = new Set();
-  for (const stage of stages) {
-    const id = stage?.id;
-    if (typeof id !== 'string' || !ID.test(id)) { problems.push(`${f.name}: a stage needs a lower-case id`); continue; }
-    if (seen.has(id)) problems.push(`${f.name}: stage "${id}" appears twice`);
-    seen.add(id);
-    checkStage(f, stage, id, checkNames, problems);
-  }
+function checkWorkflow(f, checkNames, problems, root) {
+  if (f.error) { problems.push(`${f.name}: ${f.error}`); return; }
+  if (f.data?.name !== f.stem) problems.push(`${f.name}: name "${f.data?.name}" must match the file name "${f.stem}"`);
+  const dirs = [path.join(root, 'docs', 'personas'), path.join(root, 'skills')];
+  for (const why of validateWorkflow(f.data, ...dirs)) problems.push(`${f.name}: ${why}`);
+  for (const stage of asList(f.data?.stages)) checkStageExtras(f, stage, checkNames, problems);
+}
+
+function loadWorkflows(root) {
+  return listWorkflows(root).map(w => ({ ...w, name: path.relative(root, w.file) }));
 }
 
 function recordField(text, label) {
@@ -160,13 +162,11 @@ function checkTrack(f, workflows, problems, root, today) {
   required(problems, f.name, f.data, ['name', 'description', 'workflow']);
   const workflow = workflows.find(w => w.stem === f.data.workflow);
   if (f.data.workflow && !workflow) { problems.push(`${f.name}: workflow "${f.data.workflow}" has no file in workflows/`); return; }
-  const stages = new Map(asList(workflow?.data.stages).map(s => [s?.id, s]));
+  const stages = new Map(asList(workflow?.data?.stages).map(s => [s?.id, s]));
+  if (f.data.gates !== undefined) problems.push(`${f.name}: "gates" are set by the workflow's stages; remove it`);
   checkSkips(f, stages, relaxedGates(f, root, today, problems), problems);
   for (const id of asList(f.data.require)) {
     if (!stages.has(id)) problems.push(`${f.name}: requires "${id}", which is not a stage of ${f.data.workflow}`);
-  }
-  for (const id of asList(f.data.gates)) {
-    if (!stages.has(id)) problems.push(`${f.name}: names gate stage "${id}", which is not a stage of ${f.data.workflow}`);
   }
   checkRounds(f.name, f.data.loops, problems);
 }
@@ -183,17 +183,17 @@ export function check({ root = process.cwd(), harness = path.join(root, 'harness
   const problems = [];
   if (!fs.existsSync(harness)) return [`${path.relative(root, harness) || harness}: no harness folder`];
   const checks = load(path.join(harness, 'checks'), problems, root);
-  const workflows = load(path.join(harness, 'workflows'), problems, root);
+  const workflows = loadWorkflows(root);
   const tracks = load(path.join(harness, 'tracks'), problems, root);
   const loops = load(path.join(harness, 'loops'), problems, root);
   const checkNames = checkChecks(checks, problems, root);
-  workflows.forEach(w => checkWorkflow(w, checkNames, problems));
+  workflows.forEach(w => checkWorkflow(w, checkNames, problems, root));
   tracks.forEach(t => checkTrack(t, workflows, problems, root, today));
   for (const l of loops) {
     if (!LOOPS.includes(l.data.name)) problems.push(`${l.name}: unknown loop "${l.data.name}"`);
     checkRounds(l.name, { [l.data.name]: { rounds: l.data.rounds } }, problems);
   }
-  if (workflows.length === 0) problems.push('harness/workflows: no workflow files');
+  if (workflows.length === 0) problems.push('docs/workflows: no workflow files');
   return problems;
 }
 

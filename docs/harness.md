@@ -8,6 +8,13 @@ which is still Proposed. The full design is in the
 
 Every skill still works alone. The harness only joins them.
 
+The harness extends [decision 0014](decisions/0014-portable-personas-and-workflows.md).
+There is one workflow format: the JSON files in `docs/workflows/`, checked by
+`scripts/check-workflows.mjs`. A stage may also carry `checks` (names of files in
+`harness/checks/`), `baseline` (the security gates it satisfies) and a `reviewer`
+of `not-author`. `scripts/check-harness.mjs` runs main's workflow checker first and
+then these extra rules. Tracks no longer list gates; the stages set them.
+
 ## What is in `harness/`
 
 | Folder | Holds |
