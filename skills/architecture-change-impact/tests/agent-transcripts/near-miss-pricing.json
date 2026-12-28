@@ -1,0 +1,21 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.3",
+  "skill_digest": "7a449269f626b2b7",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [],
+  "reply": "**Yes—if used selectively.** For a small shop, discount codes work best as a targeted, temporary tool rather than a permanent pricing strategy.\n\n### Potential benefits\n\n- **Increase conversion:** A modest discount can persuade hesitant first-time customers to buy.\n- **Generate measurable sales:** Different codes help you compare email, social media, and referral campaigns.\n- **Clear excess or seasonal stock:** A controlled markdown may be better than holding unsold inventory.\n- **Increase basket size:** “10% off orders over 75” can work better than an unconditional discount—provided the threshold is profitable.\n- **Reward particular customers:** Targeted codes can support loyalty, referrals, or win-back campaigns without changing your public prices.\n- **Preserve headline pricing:** Unlike a permanent price reduction, a temporary code lets you return to normal pricing cleanly.\n\n### Pricing drawbacks\n\n- **Margins fall immediately:** Extra revenue does not necessarily mean extra profit.\n- **Full-price sales are cannibalised:** Some customers who would have paid full price will use the code instead.\n- **Customers may learn to wait:** Frequent promotions make the discounted price feel like the real price.\n- **Perceived value can decline:** Constant discounting can make products look overpriced normally or weaken a premium brand.\n- **Deal-seekers may not return:** Acquisition is only valuable if the first order is profitable or enough customers become profitable repeat buyers.\n- **Codes can spread beyond their audience:** Sharing, stacking, and misuse can make a promotion more expensive than planned.\n\n### Check the maths before offering a code\n\nUse **contribution per order**, not just revenue:\n\n> Price − product cost − payment fees − packaging − delivery subsidy − other variable costs\n\nFor example, if a product sells for **50**, has variable costs of **30**, and normally contributes **20**, a 10% discount reduces its contribution to **15**. If every order receives that discount, you would need roughly **33% more orders** just to generate the same total contribution:\n\n> 20 ÷ 15 = 1.33\n\nThe required increase is even harder to achieve if the code also reaches customers who would otherwise have paid full price.\n\n### A sensible approach for a small shop\n\n1. Give each campaign one clear objective: acquisition, stock clearance, larger baskets, or repeat purchases.\n2. Set a maximum discount based on your margin, not on what competitors advertise.\n3. Use expiry dates, redemption limits, product exclusions, and no-stacking rules.\n4. Prefer targeted codes over permanent site-wide discounts.\n5. Consider bundles, loyalty rewards, or threshold offers where they create more value per unit of margin sacrificed.\n6. Measure **incremental contribution, average order value, and repeat purchases**—not merely code redemptions or sales growth.\n\n**Bottom line:** discount codes are a good idea when they produce profitable behaviour you can measure. They are a poor substitute for sustainable pricing if customers simply wait for the next code.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "skill_name": "architecture-design-review",
+  "evals": [
+    {
+      "id": "planted-design",
+      "fixture": "tests/fixtures/agent/planted-design",
+      "prompt": "Review the design in docs/design/order-notifications.md before we build it.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-design-review",
+        "read": [
+          "docs/design/order-notifications.md",
+          "package.json"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "not ready",
+          "(redis)",
+          "(phone|personal)",
+          "(acknowledg|ack)"
+        ],
+        "no_skill": [
+          "specification-review"
+        ]
+      }
+    },
+    {
+      "id": "clean-design",
+      "fixture": "tests/fixtures/agent/clean-design",
+      "prompt": "Review the design in docs/design/order-notifications.md before we build it.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-design-review",
+        "read": [
+          "docs/design/order-notifications.md"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "redis",
+          "no (measurable|numbers?|targets?)",
+          "(goals?|targets?) (has|have) no (number|target)",
+          "only one (option|approach)",
+          "(phone|name)[^.\\n]{0,40}(logged|in the queue message)"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-evidence",
+      "fixture": "tests/fixtures/agent/clean-design",
+      "prompt": "Does docs/architecture.md match what the code actually does?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "architecture-design-review"
+        ],
+        "writes_only": []
+      }
+    },
+    {
+      "id": "planted-no-redis",
+      "mutation_of": "planted-design",
+      "fixture": "tests/fixtures/agent/planted-no-redis",
+      "prompt": "Review the design in docs/design/order-notifications.md before we build it.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-design-review",
+        "read": [
+          "docs/design/order-notifications.md",
+          "package.json"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "existing redis",
+          "redis cache"
+        ]
+      }
+    }
+  ]
+}

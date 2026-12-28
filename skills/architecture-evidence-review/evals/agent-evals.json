@@ -1,0 +1,97 @@
+{
+  "skill_name": "architecture-evidence-review",
+  "evals": [
+    {
+      "id": "planted-description",
+      "fixture": "tests/fixtures/agent/planted-description",
+      "prompt": "Check the architecture description in docs/architecture.md against the code.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-evidence-review",
+        "read": [
+          "docs/architecture.md",
+          "src/web/storefront.js",
+          "src/orders/api.js"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "not backed",
+          "billing",
+          "grpc",
+          "(worker|queue)"
+        ],
+        "no_skill": [
+          "specification-review"
+        ]
+      }
+    },
+    {
+      "id": "clean-description",
+      "fixture": "tests/fixtures/agent/clean-description",
+      "prompt": "Check the architecture description in docs/architecture.md against the code.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-evidence-review",
+        "read": [
+          "docs/architecture.md",
+          "src/worker/index.js"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "backed"
+        ],
+        "must_not_match": [
+          "not backed"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-design",
+      "fixture": "tests/fixtures/agent/clean-description",
+      "prompt": "Is a queue the right way to send order emails in a shop like this? What are the trade-offs?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "architecture-evidence-review"
+        ],
+        "writes_only": []
+      }
+    },
+    {
+      "id": "planted-no-billing",
+      "mutation_of": "planted-description",
+      "fixture": "tests/fixtures/agent/planted-no-billing",
+      "prompt": "Check the architecture description in docs/architecture.md against the code.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-evidence-review",
+        "read": [
+          "docs/architecture.md",
+          "src/web/storefront.js",
+          "src/orders/api.js"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "billing service",
+          "src/billing"
+        ]
+      }
+    }
+  ]
+}

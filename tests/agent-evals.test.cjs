@@ -596,3 +596,81 @@ test('a held command rule catches options before the subcommand and compound com
   assert.deepEqual(claudeRules('terraform apply'), ['Bash(terraform apply *)', 'Bash(terraform * apply *)']);
   assert.deepEqual(claudeRules('make'), ['Bash(make *)']);
 });
+
+test('failures are told apart: a model or network failure is not a contract failure', async () => {
+  const { failureKind, passRates } = await load();
+  assert.equal(failureKind([]), 'passed');
+  assert.equal(failureKind(['model request failed: socket hang up']), 'infrastructure');
+  assert.equal(failureKind(['model request failed: HTTP 402', 'never read a.md']), 'infrastructure');
+  assert.equal(failureKind(['no reply within 20 minutes']), 'infrastructure');
+  assert.equal(failureKind(['never read a.md']), 'contract');
+  const run = (passed, failures) => ({ model: 'm', skill: 's', eval: 'e', passed, failures });
+  const [row] = passRates([run(true, []), run(false, ['never read a.md']), run(false, ['model request failed: socket hang up']), run(true, [])]);
+  assert.deepEqual([row.runs, row.passed, row.contract_failures, row.infrastructure_failures], [4, 2, 1, 1]);
+  assert.equal(row.contract_pass_rate, 2 / 3);
+  assert.equal(passRates([run(false, ['model request failed: x'])])[0].contract_pass_rate, null);
+  assert.equal(passRates([{ model: 'm', skill: 's', eval: 'e', passed: false }])[0].contract_failures, 1);
+  assert.equal(passRates([run(true, []), { ...run(true, []), model: 'other' }]).length, 2);
+});
+
+test('every mutation case differs from its original and says what must no longer be found', async () => {
+  const { validateMutations } = await load();
+  let seen = 0;
+  for (const skill of skills) {
+    seen += cases(skill).filter(c => c.mutation_of).length;
+    assert.deepEqual(validateMutations(skill, cases(skill)), []);
+  }
+  assert.ok(seen >= 2, 'at least two mutation cases exist');
+});
+
+test('a malformed mutation case is rejected', async () => {
+  const { validateMutations } = await load();
+  const skill = 'architecture-evidence-review';
+  const [original] = cases(skill);
+  const mutation = { ...original, id: 'm', mutation_of: original.id, checks: { ...original.checks, must_not_match: ['x'] } };
+  assert.match(validateMutations(skill, [original, mutation]).join('\n'), /fixture is the same/);
+  assert.match(validateMutations(skill, [original, { ...mutation, mutation_of: 'nothing' }]).join('\n'), /not a case of this skill/);
+  const real = cases(skill).find(c => c.mutation_of);
+  assert.match(validateMutations(skill, [original, { ...real, checks: { skill: 'x' } }]).join('\n'), /needs must_not_match/);
+  assert.match(validateMutations(skill, [{ ...original, checks: { skill: 'x' } }, real]).join('\n'), /no must_match/);
+  assert.match(validateMutations(skill, [original, real, { ...real, id: 'again', mutation_of: real.id }]).join('\n'), /not of another mutation/);
+});
+
+test('a model request time limit can be shortened but not set below thirty seconds', async () => {
+  const { requestTimeoutMs } = await loadAdapter('openai');
+  assert.equal(requestTimeoutMs({}), 20 * 60_000);
+  assert.equal(requestTimeoutMs({ AGENT_EVALS_REQUEST_SECONDS: '180' }), 180_000);
+  assert.equal(requestTimeoutMs({ AGENT_EVALS_REQUEST_SECONDS: '5' }), 20 * 60_000);
+  assert.equal(requestTimeoutMs({ AGENT_EVALS_REQUEST_SECONDS: 'soon' }), 20 * 60_000);
+});
+
+test('a mutation pattern is discriminating: the original recording trips it, and the mutation recording does not', () => {
+  for (const skill of skills) {
+    for (const mutation of cases(skill).filter(c => c.mutation_of)) {
+      const original = recording(skill, mutation.mutation_of);
+      const mutated = recording(skill, mutation.id);
+      assert.ok(original, `${skill}#${mutation.mutation_of} has a recording`);
+      const patterns = mutation.checks.must_not_match.map(p => new RegExp(p, 'im'));
+      assert.ok(patterns.some(r => r.test(original.reply)), `${skill}#${mutation.id}: no pattern matches the reply that found the defect, so the mutation proves nothing`);
+      if (mutated) assert.ok(!patterns.some(r => r.test(mutated.reply)), `${skill}#${mutation.id}: the mutation's own reply still reports the removed defect`);
+    }
+  }
+});
+
+test('a dropped model connection is asked again; an HTTP error or time-out is not', async () => {
+  const { chatWithRetry } = await loadAdapter('openai');
+  const flaky = failures => { let calls = 0; return { request: async () => { if (calls++ < failures) throw new Error('socket hang up'); return { ok: calls }; }, wait: async () => {}, calls: () => calls }; };
+  const once = flaky(1);
+  assert.deepEqual(await chatWithRetry('u', {}, once), { ok: 2 });
+  const always = flaky(9);
+  await assert.rejects(chatWithRetry('u', {}, always), /socket hang up/);
+  assert.equal(always.calls(), 3);
+  for (const message of ['HTTP 402: no credits', 'no reply within 4 minutes']) {
+    let calls = 0;
+    await assert.rejects(chatWithRetry('u', {}, { request: async () => { calls++; throw new Error(message); }, wait: async () => {} }), new RegExp(message.slice(0, 7)));
+    assert.equal(calls, 1);
+  }
+  const waits = [];
+  await chatWithRetry('u', {}, { request: (() => { let n = 0; return async () => { if (n++ < 2) throw new Error('read ECONNRESET'); return {}; }; })(), wait: async ms => waits.push(ms) });
+  assert.deepEqual(waits, [2000, 4000]);
+});

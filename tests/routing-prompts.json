@@ -289,6 +289,78 @@
         { "prompt": "Write a simpler accessible page", "belongs_to": "documentation-author" },
         { "prompt": "Review this pull request for correctness and UI layout", "belongs_to": "peer-code-review" }
       ]
+    },
+    "architecture-evidence-review": {
+      "wins": [
+        "Is our architecture description backed by the code?",
+        "Check docs/architecture.md against the repository and flag parts it invents",
+        "Does the architecture document mention services that do not exist in the code?",
+        "Verify that this system description matches what the code actually does"
+      ],
+      "near_misses": [
+        { "prompt": "Is this proposed design ready to build, with failures and goals covered?", "belongs_to": "architecture-design-review" },
+        { "prompt": "Which statements in the architecture doc went stale since the last review?", "belongs_to": "architecture-drift-review" }
+      ]
+    },
+    "architecture-design-review": {
+      "wins": [
+        "Review this proposed design before we build it",
+        "Is this design document ready to build from? Check goals, failure handling and data exposure",
+        "Find the unmeasured goals and unhandled failures in this design",
+        "Critique the design proposal for the new notification service"
+      ],
+      "near_misses": [
+        { "prompt": "What else does this change touch that the request does not name?", "belongs_to": "architecture-change-impact" },
+        { "prompt": "Does the architecture description claim parts the code does not have?", "belongs_to": "architecture-evidence-review" }
+      ]
+    },
+    "architecture-change-impact": {
+      "wins": [
+        "What does this change request touch that it does not name?",
+        "Who must review this change, and which documents will it make wrong?",
+        "Has this plan forgotten a migration, a test or an owner?",
+        "Find everything this change affects before we plan the work"
+      ],
+      "near_misses": [
+        { "prompt": "Break this change into small reviewable steps with a check for each", "belongs_to": "change-plan-author" },
+        { "prompt": "Review this design before we build it", "belongs_to": "architecture-design-review" }
+      ]
+    },
+    "architecture-drift-review": {
+      "wins": [
+        "Has our architecture doc drifted from the code since it was last reviewed?",
+        "What has changed since the architecture docs were last reviewed?",
+        "Are the architecture descriptions out of date after the recent changelog entries?",
+        "Check whether the architecture still matches the system after the changes since June"
+      ],
+      "near_misses": [
+        { "prompt": "Does the architecture doc claim anything the code does not back up?", "belongs_to": "architecture-evidence-review" },
+        { "prompt": "Draft the release notes for the changes since June", "belongs_to": "release-notes-author" }
+      ]
+    },
+    "bill-of-materials-review": {
+      "wins": [
+        "Does our SBOM match the lockfile?",
+        "Check the cryptographic bill of materials against the code that calls cryptography",
+        "Is the CycloneDX software bill of materials accurate and up to date?",
+        "Find components that are missing from the software bill of materials"
+      ],
+      "near_misses": [
+        { "prompt": "Review the new dependencies in this pull request for typosquats", "belongs_to": "security-review" },
+        { "prompt": "Review the Terraform change for data loss and exposure", "belongs_to": "infrastructure-change-review" }
+      ]
+    },
+    "compliance-evidence-review": {
+      "wins": [
+        "Are the claims in our controls table supported by evidence in the repository?",
+        "Check our compliance checklist against the infrastructure code and pipelines",
+        "Is every control marked met backed by evidence?",
+        "Review our audit pack for claims the repository contradicts"
+      ],
+      "near_misses": [
+        { "prompt": "Review the Terraform change for data loss and exposure", "belongs_to": "infrastructure-change-review" },
+        { "prompt": "Audit the CI workflows for leaked tokens", "belongs_to": "ci-workflow-review" }
+      ]
     }
   }
 }

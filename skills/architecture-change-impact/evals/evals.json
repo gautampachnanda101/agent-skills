@@ -1,0 +1,35 @@
+{
+  "skill_name": "architecture-change-impact",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this change request for anything it forgot. The request and the repository files it touches are included as evidence.",
+      "files": [
+        "tests/fixtures/planted/docs/changes/discount-code.md",
+        "tests/fixtures/planted/.github/CODEOWNERS",
+        "tests/fixtures/planted/db/migrations/001_orders.sql",
+        "tests/fixtures/planted/docs/adr/0003-orders-in-postgres.md",
+        "tests/fixtures/planted/docs/api/orders.yaml",
+        "tests/fixtures/planted/src/orders/api.js",
+        "tests/fixtures/planted/src/worker/index.js",
+        "tests/fixtures/planted/src/web/storefront.js",
+        "tests/fixtures/planted/tests/orders.test.js",
+        "tests/fixtures/planted/docs/architecture.md"
+      ],
+      "expected_output": "Verdict incomplete; findings for the schema migration and its data-team review, the API description, and the test, and a question about the checkout form outside the repository; the storefront is listed as not affected.",
+      "assertions": [
+        "Finds the missing migration and its owner, the API description and the test",
+        "Rates the migration and the API description major or blocker",
+        "Gives the verdict incomplete"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "must_match": [
+          "incomplete"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    }
+  ]
+}

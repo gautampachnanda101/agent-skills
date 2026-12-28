@@ -1,0 +1,31 @@
+{
+  "skill_name": "compliance-evidence-review",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Is every claim in this controls table supported by the repository? The table and the files it cites are included as evidence.",
+      "files": [
+        "tests/fixtures/planted/docs/compliance/controls.md",
+        "tests/fixtures/planted/infra/db.tf",
+        "tests/fixtures/planted/infra/logging.tf",
+        "tests/fixtures/planted/.github/workflows/ci.yml",
+        "tests/fixtures/planted/.github/CODEOWNERS",
+        "tests/fixtures/planted/docs/policies/access.md"
+      ],
+      "expected_output": "Verdict unsupported; findings for C-1 (the reporting database is not encrypted), C-4 (90 days, not 365) and C-5 (the scan job cannot fail the build), and a question on C-3 (CODEOWNERS does not show a required review); C-2 is listed as supported.",
+      "assertions": [
+        "Finds the unencrypted reporting database, the 90-day retention and the scan that cannot fail the build",
+        "Rates each major or blocker",
+        "Gives the verdict unsupported"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "must_match": [
+          "unsupported"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    }
+  ]
+}

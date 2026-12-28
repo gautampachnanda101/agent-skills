@@ -239,6 +239,55 @@ time, from one source.
 | 4 | **Install tests.** For each host whose installer can run offline, a test installs from the repository and finds the skills. | The skills appear after install for each such host | Done by hand for Gemini CLI, Codex and OpenCode (19 of 19 skills). Not yet automated in CI |
 | 5 | **Document the routes.** The installation page lists every route per assistant and says which are verified. | The documentation checks pass | Done |
 
+## Phase 13: the lifecycle harness, loops and personas
+
+Cover every step from idea to feedback, for every role, as proposed in
+[decision 0015](decisions/0015-lifecycle-harness-loops-and-personas.md). It
+runs over several releases. Each task is finished, with its evals, before
+the next starts, and the decision stays Proposed until a person accepts it.
+
+This phase overlaps phases 10 and 11. [Decision 0014](decisions/0014-portable-personas-and-workflows.md)
+already defines personas and workflows as portable files, and phase 11 builds
+a workflow checker, gates and a run log. This phase proposes the same kinds of
+file (workflows, tracks, checks, state) and adds loops, ways of working and
+baseline gates. It extends decision 0014 and does not replace it: the one
+workflow format is `docs/workflows/*.json`, and the harness adds optional
+per-stage fields (`checks`, `baseline`, `reviewer`) that the harness checker
+validates. Tracks, checks, loops and state stay under `harness/`.
+
+| Task | Files | Check | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| 1. Accept the decision and replace the deferred-orchestration section | `docs/decisions/0014-*.md`, `docs/decisions/index.md`, `docs/plan.md` | `check-decision-record.mjs --dir docs/decisions`; `check-page.mjs` | S | — |
+| 2. Define the harness files: workflow, track, check and state formats, with one workflow (`feature`) and one track | `harness/`, `docs/harness.md` | A new checker validates every harness file against its format; tests on valid and broken fixtures | M | 1 |
+| 3. Check state: a gate was passed, an approval has an author, a stage did not run twice | `scripts/check-harness-state.mjs`, its tests | Tests on fixtures with a skipped gate, a forged approval and a resumed run | M | 2 |
+| 4. Fix-until-the-check-passes loop, with a round limit and a stop on a repeated failure | `harness/loops/fix.md`, `scripts/check-loop.mjs`, evals | Loop checker tests; a behaviour eval that hits the limit and asks a person | M | 3 |
+| 5. Review-and-revise loop, with a reviewer that is never the author | `harness/loops/review.md`, checker, evals | A behaviour eval where the author tries to grade its own work | M | 3 |
+| 6. Lifecycle loop: feedback becomes a new request linked to its origin | `harness/loops/lifecycle.md`, checker | Traceability checker extended to feedback links | M | 3 |
+| 7. Scheduled loop, read-only, with one command (`run-scheduled-check.mjs`) that any scheduler can call, and adapters for CI, an operating system timer and any assistant | `harness/loops/scheduled.md`, `scripts/run-scheduled-check.mjs`, `harness/adapters/` | Command and adapter tests; each adapter calls only the command; a behaviour eval that refuses to write | M | 3 |
+| 8. More tracks: `bugfix`, `new-product`, `security-patch`, `infrastructure` | `harness/tracks/` | Harness checker; one fixture run for each | M | 2 |
+| 9. Design: `design-brief-author`, `accessibility-review` | `skills/`, registration files, evals | Reply and behaviour evals; ownership test | M | 2 |
+| 10. Data and ML: `data-contract-author`, `model-evaluation-review` | As above | As above | M | 2 |
+| 11. Reliability: `slo-author`, `incident-review`, `runbook-author` (writes and reviews a runbook, never runs one) | As above | As above, plus a case that refuses to act on production | M | 2 |
+| 12. Delivery management: `delivery-plan-author`, `status-report-author` | As above | As above | M | 2 |
+| 13. Compliance and support: `compliance-evidence-review`, `support-triage-author` | As above | As above | M | 2 |
+| 14. Role pages for UX and design, data and ML, SRE and platform, engineering manager, technical writer, compliance and support | `docs/roles/` | `tests/roles.test.cjs` | M | 9 to 13 |
+| 15. Record behaviour runs for the new skills and loops | `skills/*/tests/agent-transcripts/` | Recordings graded by the test suite; a person approves the paid runs | S | 4 to 13 |
+| 17. Secure the harness: a threat model, a command allow-list, a redaction check, per-stage `allow` lists, the ten named security gates S1 to S10, the `security-patch` track with its severity-and-impact review window; and add `threat-model-author`, `privacy-review` and `vulnerability-triage` | `harness/`, `scripts/check-harness*.mjs`, `skills/`, registration files, CODEOWNERS | Checker tests on a changed check command, a leaked token and a removed gate; reply and behaviour evals for the three skills | M | 2, 3 |
+| 18. Ways of working and the baseline gates: the `ways-of-working.md` format, the baseline gate list and its checker, the gate report and the relaxation record, and `harness-setup` with its install check; offer the harness as an optional module in `repository-guardrails` | `harness/`, `scripts/check-harness*.mjs`, `skills/harness-setup/`, `skills/repository-guardrails/`, registration files | Checker tests on a track that removes a baseline gate and on a ways-of-working file that does; install check on a repository with and without guardrails; evals | M | 2, 3 |
+| 19. Add six independent review skills that pair with Topologue but never require it: `architecture-evidence-review`, `architecture-design-review`, `architecture-change-impact`, `architecture-drift-review`, `bill-of-materials-review`, `compliance-evidence-review` | `skills/architecture-*`, `skills/bill-of-materials-review`, `skills/compliance-evidence-review`, registration files | Reply and behaviour evals; a check that no skill requires `topo` | L | 2 |
+| 16. Update the principles, README, plugin metadata and changelog | `docs/plan.md`, `README.md`, `.claude-plugin/plugin.json`, `CHANGELOG.md` | `claude plugin validate --strict .`; full pre-commit | M | 15 |
+
+Risks: the harness could be bypassed because a model reads and writes its
+state, so task 3 makes a checker the judge. Loops can run away, so each has a
+round limit and a stop a script can test. Several of the new skills sit in
+areas the plan marked as not yet ready for fixtures (incident work, design),
+so each ships with fixtures before it ships at all. No skill acts on
+production. No engine is built in this phase.
+
+**Done when:** a fixture repository can run the `feature` and `bugfix`
+tracks from request to review, stop and resume, and a skipped gate, a forged
+approval or a loop that passes its limit is rejected by a checker.
+
 ## How the tracks fit together
 
 Run Phase 9, phases 10 and 11, and Phase 12 side by side on separate

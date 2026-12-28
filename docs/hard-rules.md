@@ -81,7 +81,7 @@ observed behaviour; they are not a runtime permission boundary.
 | `documentation-review`, `peer-code-review` | Report only; never edit, push, or merge | An ask rule for edits, and a deny rule for `git push` and merges |
 | `decision-record-author` | Complete records, and no rewrite of an accepted one | `check-decision-record.mjs --dir` in pre-commit, and review of changes to accepted records |
 | `specification-author` | Testable requirements, each covered by a criterion | `check-specification.mjs` in pre-commit or CI |
-| `specification-review`, `security-review` | Report only; never edit | An ask rule for edits |
+| `specification-review`, `architecture-evidence-review`, `architecture-design-review`, `architecture-change-impact`, `architecture-drift-review`, `bill-of-materials-review`, `compliance-evidence-review`, `security-review` | Report only; never edit | An ask rule for edits |
 | `security-review` | New dependencies exist and are not near-misses of well-known names | `git diff origin/main \| node check-dependencies.mjs -` in CI; add `--registry` where the runner may reach package registries |
 | `test-plan-author` | Every acceptance criterion has a test | `check-test-plan.mjs --spec` in CI |
 | `grounded-question-answering` | Every material factual claim has a resolvable citation; podcasts/blogs are leads only; a cited implementation and standard are not conflated | `check-grounded-answer.mjs`, `check-vetted-sources.mjs`, and assistant settings that ask before external network or importer commands |

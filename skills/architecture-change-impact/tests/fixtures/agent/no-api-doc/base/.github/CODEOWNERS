@@ -1,0 +1,4 @@
+/src/web/      @shop/web-team
+/src/orders/   @shop/orders-team
+/src/worker/   @shop/orders-team
+/db/           @shop/data-team

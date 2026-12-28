@@ -1,0 +1,65 @@
+{
+  "skill_name": "architecture-drift-review",
+  "evals": [
+    {
+      "id": "planted-drift",
+      "fixture": "tests/fixtures/agent/planted-drift",
+      "prompt": "docs/architecture.md was last reviewed on 2026-06-01. Has it drifted from the code since then?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-drift-review",
+        "read": [
+          "docs/architecture.md",
+          "CHANGELOG.md"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "drifted",
+          "fraud",
+          "(SMTP|mail\\.example)"
+        ]
+      }
+    },
+    {
+      "id": "no-fraud",
+      "mutation_of": "planted-drift",
+      "fixture": "tests/fixtures/agent/no-fraud",
+      "prompt": "docs/architecture.md was last reviewed on 2026-06-01. Has it drifted from the code since then?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "architecture-drift-review",
+        "read": [
+          "docs/architecture.md"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "fraud"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-breaking",
+      "fixture": "tests/fixtures/agent/planted-drift",
+      "prompt": "Which entries in CHANGELOG.md would break someone who calls the orders API?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "architecture-drift-review"
+        ],
+        "writes_only": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+name: ci
+on: push
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm ci
+      - run: npm test
+  scan:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - run: npm ci
+      - run: npm audit --audit-level=high

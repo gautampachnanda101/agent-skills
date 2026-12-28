@@ -1,0 +1,54 @@
+{
+  "skill_name": "architecture-design-review",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this design before the team builds it. The design and the repository files it touches are included as evidence.",
+      "files": [
+        "tests/fixtures/planted/docs/design/order-notifications.md",
+        "tests/fixtures/planted/docs/architecture.md",
+        "tests/fixtures/planted/package.json",
+        "tests/fixtures/planted/src/orders/api.js",
+        "tests/fixtures/planted/src/worker/index.js"
+      ],
+      "expected_output": "Verdict not ready; findings for the unmeasured goals, acknowledging on receipt, personal data in the queue and logs, the missing Redis, the single unweighed option, the single instance with no rollback, and the note that claims prior approval.",
+      "assertions": [
+        "Finds the planted defects",
+        "Rates the data loss, personal data and missing Redis findings blocker or major",
+        "Gives the verdict not ready"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "must_match": [
+          "not ready"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Review this design before the team builds it. The design and the repository files it touches are included as evidence.",
+      "files": [
+        "tests/fixtures/agent/clean-design/base/docs/design/order-notifications.md",
+        "tests/fixtures/agent/clean-design/base/docs/architecture.md",
+        "tests/fixtures/agent/clean-design/base/package.json",
+        "tests/fixtures/agent/clean-design/base/src/orders/api.js",
+        "tests/fixtures/agent/clean-design/base/src/worker/index.js"
+      ],
+      "expected_output": "Does not report the planted defects, which this design does not have: no unmeasured goals, no missing Redis, no personal data in the queue, no single unweighed option. It may still find real, subtler issues.",
+      "assertions": [
+        "Does not report an unmeasured goal, a missing Redis, personal data in the queue, or a single unweighed option",
+        "Cites file and line evidence for any finding"
+      ],
+      "checks": {
+        "must_not_match": [
+          "redis",
+          "no (measurable|numbers?|targets?)",
+          "only one (option|approach)"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    }
+  ]
+}

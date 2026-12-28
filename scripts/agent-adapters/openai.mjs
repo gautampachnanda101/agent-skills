@@ -183,7 +183,13 @@ export function textToolCalls(content) {
 
 // node:http rather than fetch: fetch gives up when a server takes more than
 // five minutes to send headers, and a local model can take that long.
-export function chat(baseUrl, body, timeoutMs = 20 * 60_000) {
+/** How long one model request may take. A hosted endpoint that stalls should cost minutes, not twenty; set AGENT_EVALS_REQUEST_SECONDS to shorten it. */
+export function requestTimeoutMs(env = process.env) {
+  const seconds = Number(env.AGENT_EVALS_REQUEST_SECONDS);
+  return Number.isFinite(seconds) && seconds >= 30 ? seconds * 1000 : 20 * 60_000;
+}
+
+export function chat(baseUrl, body, timeoutMs = requestTimeoutMs()) {
   const url = new URL(`${baseUrl.replace(/\/$/, '')}/chat/completions`);
   const payload = JSON.stringify(body);
   const headers = { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) };
@@ -213,6 +219,19 @@ export function chat(baseUrl, body, timeoutMs = 20 * 60_000) {
   });
 }
 
+/** A dropped connection says nothing about the model, and the conversation so far is unchanged, so ask again. HTTP errors and time-outs are not retried: they would cost again for the same answer. */
+export const DROPPED = /socket hang up|ECONNRESET|EPIPE/;
+export async function chatWithRetry(baseUrl, body, { attempts = 3, request = chat, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await request(baseUrl, body);
+    } catch (error) {
+      if (attempt >= attempts || !DROPPED.test(error.message)) throw error;
+      await wait(attempt * 2000);
+    }
+  }
+}
+
 export default {
   name: 'openai',
   skillsDir: '.agents/skills',
@@ -232,7 +251,7 @@ export default {
       for (let turn = 0; turn < MAX_TURNS; turn++) {
         // Sampling is left to the server's defaults, which follow the model's
         // own recommendations; greedy decoding degrades thinking models.
-        const response = await chat(baseUrl, { model, messages, tools });
+        const response = await chatWithRetry(baseUrl, { model, messages, tools });
         const message = response.choices?.[0]?.message ?? {};
         log.push(JSON.stringify(message));
         let calls = message.tool_calls ?? [];

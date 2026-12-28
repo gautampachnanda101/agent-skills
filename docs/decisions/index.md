@@ -20,3 +20,5 @@ message, and copy [the template](template.md).
 | [0011](0011-versioned-npm-distribution.md) | Deliver install and update wizards through a versioned npm package | Publication approval superseded by 0012 |
 | [0012](0012-automatic-npm-publication.md) | Publish npm version increases after successful verification | Accepted |
 | [0013](0013-enforceable-delivery-workflow.md) | Make the delivery workflow enforceable in any repository | Accepted |
+| [0014](0014-portable-personas-and-workflows.md) | Define personas and workflows as portable files outside `skills/` | Accepted |
+| [0015](0015-lifecycle-harness-loops-and-personas.md) | Cover the whole lifecycle with a harness, loops and more personas | Proposed |

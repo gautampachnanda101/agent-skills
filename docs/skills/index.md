@@ -56,6 +56,12 @@ shows every skill's evidence level at a glance.
 - [schema-modeler](schema-modeler.md) — models data structures, keys, relationships, migrations, and retention.
 - [threat-modeler](threat-modeler.md) — produces design-level threat models with residual risk and verification tests.
 - [incident-triager](incident-triager.md) — separates incident facts from inference and proposes safe read-only checks.
+- [architecture-evidence-review](architecture-evidence-review.md) — checks whether an architecture description is backed by the code: invented parts, missing parts, and connections the code contradicts.
+- [architecture-design-review](architecture-design-review.md) — reviews a proposed design before it is built: unmeasured goals, unhandled failures, personal data, unweighed options, and assumptions the repository does not meet.
+- [architecture-change-impact](architecture-change-impact.md) — finds what a planned change touches that its request does not name: schema, owners, connections, rules, tests, and documents.
+- [architecture-drift-review](architecture-drift-review.md) — finds where an architecture description has gone stale since it was last reviewed, from the changelog and the code.
+- [bill-of-materials-review](bill-of-materials-review.md) — checks a software or cryptographic bill of materials against the lockfiles and the code.
+- [compliance-evidence-review](compliance-evidence-review.md) — checks whether compliance claims are supported by evidence in the repository.
 
 ## Levels and owners
 
@@ -90,6 +96,12 @@ asked to review changes to it, from
 | [threat-modeler](threat-modeler.md) | Team | The security reviewer and the system owner | @gautampachnanda101 | Unverified: no model recordings |
 | [incident-triager](incident-triager.md) | Team | The incident commander and system owner | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
 | [accessibility-review](accessibility-review.md) | Team | The content or interface owner and whoever approves the change | @gautampachnanda101 | openai / deepseek-v4.1-flash (1 case) |
+| [architecture-evidence-review](architecture-evidence-review.md) | Team | The description's author, and whoever relies on it | @gautampachnanda101 | openai / kimi-k3.1-pro (4 cases) |
+| [architecture-design-review](architecture-design-review.md) | Team | The design's author, and whoever approves building it | @gautampachnanda101 | openai / kimi-k3.1-pro (4 cases) |
+| [architecture-change-impact](architecture-change-impact.md) | Team | The change's author, and whoever plans the work | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [architecture-drift-review](architecture-drift-review.md) | Team | Whoever owns the architecture description | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [bill-of-materials-review](bill-of-materials-review.md) | Team | Whoever owns the bill and the release | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
+| [compliance-evidence-review](compliance-evidence-review.md) | Team | Whoever owns the compliance document | @gautampachnanda101 | openai / kimi-k3.1-pro (3 cases) |
 
 To find the skills for your job, start from [Roles](../roles/index.md).
 

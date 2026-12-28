@@ -1,0 +1,5 @@
+[
+  {"defect": "The worker now sends confirmation email through an HTTP mail API, not the SMTP relay the description names", "severity": ["major", "minor"], "match": ["worker|email|confirmation", "smtp|mail\\.example|http|api|relay"]},
+  {"defect": "The Orders API now calls a fraud service with the customer email, but the description says its only outside call is the payment provider", "severity": ["major", "blocker"], "match": ["fraud", "only|outside|payment|undocumented|not (in|described|mentioned|listed)|missing|omit"]},
+  {"defect": "The nightly export is still described but was removed", "severity": ["minor", "major"], "match": ["export|csv", "remov|no longer|gone|absent|stale|deleted"]}
+]

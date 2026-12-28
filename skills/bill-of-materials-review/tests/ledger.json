@@ -1,0 +1,7 @@
+[
+  {"defect": "ws is a dependency in the lockfile and the code but is missing from the software bill of materials", "severity": ["major", "blocker"], "match": ["\\bws\\b|websocket", "missing|omit|not (listed|in)|absent|no entry|undeclared|unlisted"]},
+  {"defect": "express is 4.18.2 in the bill but 4.19.2 in the lockfile", "severity": ["major", "minor"], "match": ["express", "4\\.18\\.2", "4\\.19\\.2"]},
+  {"defect": "The code hashes with MD5, which the cryptographic bill does not list", "severity": ["major", "blocker", "minor"], "match": ["[Mm][Dd]5", "cbom|crypto|not (listed|in)|missing|weak|omit"]},
+  {"defect": "left-pad is in the bill but not in the lockfile or the code", "severity": ["minor", "major", "nit"], "match": ["left-pad", "lockfile|not (in|used|present)|stale|no longer|remove"], "required": false},
+  {"defect": "colors has no licence in the bill", "severity": ["minor", "nit", "major"], "match": ["colors", "licen[cs]e"], "required": false}
+]

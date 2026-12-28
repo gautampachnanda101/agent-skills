@@ -61,6 +61,12 @@ repos:
         language: system
         pass_filenames: false
         files: '^docs/decisions/'
+      - id: check-harness
+        name: Harness files
+        entry: node scripts/check-harness.mjs
+        language: system
+        pass_filenames: false
+        files: '^(harness/|docs/workflows/|scripts/(harness-lib|check-harness|check-workflows)\.mjs$)'
       - id: check-versions
         name: Skill and plugin versions, and the changelog
         entry: node scripts/check-versions.mjs

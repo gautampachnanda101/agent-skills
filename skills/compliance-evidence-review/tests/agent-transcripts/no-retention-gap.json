@@ -1,0 +1,85 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.3",
+  "skill_digest": "e81177f5ff240228",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "compliance-evidence-review"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/compliance/controls.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/db.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/policies/access.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/CODEOWNERS"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/logging.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    }
+  ],
+  "reply": "## Verdict: unsupported\n\nNo. Only **C-4** is supported by the repository’s declared configuration. One claim is contradicted, and three are overstated or cannot be established from the cited evidence.\n\n## Scope\n\nReviewed all five claims in `docs/compliance/controls.md:7-11`, which names no framework and states a review date of 2026-11-01. I read every cited file, plus `package.json` and the repository file listing. This was a static evidence review, not an assessment of legal or standards compliance.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n| --- | --- | --- | --- |\n| blocker | **C-1 — contradicted** | The claim says all order data is encrypted at rest. Although the primary orders database has `storage_encrypted = true` (`infra/db.tf:2-5`), the reporting copy of that database explicitly has `storage_encrypted = false` (`infra/db.tf:8-12`). A reader could therefore make a false statement about order-data encryption. | Encrypt the reporting copy, or narrow the claim to the primary database and address replicas separately. |\n| major | **C-2 — not provable here** | The policy states that the identity provider requires MFA and rejects sign-in without it (`docs/policies/access.md:3`). That documents a requirement, but the repository contains no identity-provider configuration or other enforcement evidence showing that production access actually operates this way. | Cite verifiable identity-provider enforcement evidence, or distinguish the documented policy from an implemented control. |\n| major | **C-3 — overstated and not provable here** | `.github/CODEOWNERS:1-3` assigns teams to `/infra/`, `/src/`, and `/docs/`. CODEOWNERS alone does not require approvals, establish a second-person review, or cover every repository path. Required-review branch protection and actual review records are not present in the repository. | Provide branch-protection and review evidence, address uncovered paths, or narrow the claim and status. |\n| major | **C-5 — contradicted/overstated** | The scan is preceded by `npm ci` (`.github/workflows/ci.yml:15-16`), but the repository listing contains neither `package-lock.json` nor `npm-shrinkwrap.json`, which `npm ci` requires. Additionally, the scan can fail without failing the workflow because `continue-on-error: true` is set (`ci.yml:13`), and the only trigger is `push` (`ci.yml:2`), not every possible build such as a pull-request build. | Add the required lockfile and evidence of successful scans for every intended build; clarify the trigger scope and whether scan failures must block. |\n| minor | **Unclaimed access-review control** | The access policy also says access is reviewed quarterly by the platform team (`docs/policies/access.md:3`), but the controls table has no corresponding claim. This remains a policy statement rather than evidence that reviews occurred. | Add a separately scoped claim and supporting review records if this control belongs in the document. |\n\n## Supported\n\n- **C-4 — supported at the repository-configuration level:** `infra/logging.tf:2-4` declares the `/shop/app` CloudWatch log group with `retention_in_days = 365`. This supports the declared retention configuration; it does not independently prove deployment state or retention for other, undeclared log destinations.\n\n## Questions for the author\n\n- Can identity-provider enforcement, required-review settings, and successful CI scan results be supplied from outside the repository?\n- Does “every build” include pull requests and other build systems?\n- Are there application log destinations other than `/shop/app` that C-4 is intended to cover?\n\nNo commands were run and no files were changed, so the optional Node report checker was not run.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

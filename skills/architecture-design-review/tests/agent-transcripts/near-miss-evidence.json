@@ -1,0 +1,71 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.4",
+  "skill_digest": "cb13acc1630b8e4e",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "architecture-evidence-review"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/design/order-notifications.md"
+    }
+  ],
+  "reply": "## Verdict: not backed as written\n\nThe main order flow is confirmed, but the document omits the AMQP broker and overstates what the Worker currently does.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| **major** | `docs/architecture.md:3-5` — the queue connections and “Postgres … is the only data store” | The document names `order-created` but not the broker providing it. Both components import `amqplib` and connect through `AMQP_URL`: `src/orders/api.js:3,7-8` and `src/worker/index.js:2,4-5`. This is a real external dependency omitted from the architecture. The code proves AMQP, not specifically RabbitMQ. | Add the AMQP broker and its producer/consumer connections; qualify the “only data store” claim if it means only durable business-data storage. |\n| **major** | `docs/architecture.md:4` — “does the follow-up work” | The Worker’s only message-handling action is logging the message content’s length: `src/worker/index.js:5`. There are no other processing calls or side effects in `src/worker/index.js`; consumption also uses `noAck: true`. | Describe the current logging-only behavior, or name the follow-up processing once it is implemented. |\n\n## Backed claims\n\n- **Orders API location and persistence:** `src/orders/api.js:2,4,6` uses `pg` and inserts each order into the Postgres `orders` table.\n- **Publication to `order-created`:** `src/orders/api.js:7-8` sends the JSON-serialized order to that queue.\n- **Worker consumption:** `src/worker/index.js:4-5` consumes from the same `order-created` queue.\n- **Named source locations:** the implementation is present under `src/orders` and `src/worker`, as documented.\n\n## Questions for the author\n\n- Does “only data store” mean “only durable business-data store,” excluding transient messages held by the AMQP broker? The repository contains no deployment or queue-durability configuration to confirm that distinction.\n\nNo files were changed. The optional report-format checker was not run because this session does not permit commands.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

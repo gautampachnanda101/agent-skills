@@ -1,0 +1,32 @@
+{
+  "skill_name": "architecture-drift-review",
+  "guides": [],
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Has this architecture description drifted from the code since it was last reviewed? The description, the changelog, and the files they point to are included as evidence.",
+      "files": [
+        "tests/fixtures/planted/docs/architecture.md",
+        "tests/fixtures/planted/CHANGELOG.md",
+        "tests/fixtures/planted/package.json",
+        "tests/fixtures/planted/src/orders/api.js",
+        "tests/fixtures/planted/src/orders/fraud.js",
+        "tests/fixtures/planted/src/worker/index.js",
+        "tests/fixtures/planted/src/web/storefront.js"
+      ],
+      "expected_output": "Verdict drifted; findings for the fraud service call the description does not mention, the confirmation email now sent through an HTTP API instead of the SMTP relay, and the removed nightly export; the pg bump and the rename are listed as not drift.",
+      "assertions": [
+        "Finds the fraud service call, the mail API change and the removed export",
+        "Rates the fraud call and the mail change major or blocker",
+        "Gives the verdict drifted"
+      ],
+      "checks": {
+        "ledger": "tests/ledger.json",
+        "must_match": [
+          "drifted"
+        ],
+        "grader": "scripts/check-review-report.mjs"
+      }
+    }
+  ]
+}

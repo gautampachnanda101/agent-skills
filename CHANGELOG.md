@@ -6,8 +6,34 @@ skill's `metadata.version` field.
 
 ## [Unreleased]
 
+### Added
+
+- `architecture-change-impact` 1.0.3: finds what a planned change touches that its request or plan does not name, such as schema, owners, connections, rules, tests and documents, in the shared findings table.
+- `architecture-drift-review` 1.0.3: finds where an architecture description has gone stale since it was last reviewed, using the changelog and the code, in the shared findings table.
+- `bill-of-materials-review` 1.0.3: checks a software or cryptographic bill of materials against the lockfiles and the code, in the shared findings table.
+- `compliance-evidence-review` 1.0.3: checks whether the claims in a compliance document are supported by evidence in the repository, in the shared findings table. It tests evidence, not law.
+- Behaviour evals now report a contract pass rate for each case, separate from runs where the model or the network did not answer (`--min-rate` sets a bar), store the run counts with each recording, and support mutation cases (`mutation_of`): the same task on a fixture with one planted defect removed, which proves a finding follows the evidence. A test requires each mutation pattern to match the original reply and not the mutation reply. The `openai` adapter asks again after a dropped connection and can shorten its request time limit with `AGENT_EVALS_REQUEST_SECONDS`.
+- `architecture-design-review` 1.0.4: reviews a proposed design before it is built, finding unmeasured goals, unhandled failures, personal-data exposure, unweighed options and assumptions the repository does not meet, in the shared findings table.
+- `architecture-evidence-review` 1.0.4: checks whether an architecture description is backed by the code, finding invented parts, missing parts and connections the code contradicts, and reporting them in the shared findings table. It works with any description format and needs no diagramming tool.
+- The first part of the lifecycle harness (decision 0015, still Proposed): the
+  `harness/` folder with the `feature` workflow and track, four checks and two
+  loops; `scripts/check-harness.mjs` and `scripts/check-harness-state.mjs`,
+  which enforce the file formats, the baseline gates, relaxation records, gate
+  approvals, edited-after-approval artifacts and the fast-track review window;
+  `scripts/report-gates.mjs`, the evidence a relaxation must cite; and a
+  relaxation record template; `scripts/check-loop.mjs`, which counts loop
+  rounds from the state file's log and fails on an overrun, a repeated failure,
+  a missed escalation, a self-review or a write by a scheduled check; and the
+  `bugfix`, `refactor`, `docs-only` and `security-patch` tracks; and
+  `scripts/run-scheduled-check.mjs`, which runs one read-only check for any
+  timer, with a CI, an operating system and an assistant adapter; and
+  `scripts/check-redaction.mjs`, which fails on secrets and personal data in
+  state files, audit logs and reports without printing them.
+
 ### Changed
 
+- The harness extends decision 0014: workflows are the JSON files in `docs/workflows/`, checked by `check-workflows.mjs`, with optional per-stage `checks`, `baseline` and `reviewer` fields. `harness/workflows/` is removed and tracks no longer list `gates`.
+- The six architecture review checkers read table cells with a scanner instead of a regular expression (same results on 120,000 random rows and 56 recorded replies).
 - Tightened `threat-modeler` 1.0.6 routing and output guidance so design threat
   models are distinct from code-diff security review and final replies explicitly summarize
   assets, trust boundaries, and residual risk.
@@ -23,6 +49,7 @@ skill's `metadata.version` field.
 - Release evidence now uses `deepseek-v4.1-flash` for Ollama Cloud
   refreshes, which this repository has measured in behavior-eval comparisons,
   while retaining the 100% three-run release gate.
+- The report checker in each review skill is built from smaller functions and no longer uses two regular expressions that could run slowly on long input. It gives the same results on the 56 recorded and edge-case reports it was compared on. A test keeps the six copies in step.
 
 ## [3.1.0] - 2026-12-09
 

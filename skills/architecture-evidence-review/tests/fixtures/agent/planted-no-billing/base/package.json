@@ -1,0 +1,1 @@
+{"name":"shop","version":"1.0.0","dependencies":{"pg":"^8.11.0","amqplib":"^0.10.3","nodemailer":"^6.9.0"},"scripts":{"start:web":"node src/web/storefront.js","start:orders":"node src/orders/api.js","start:worker":"node src/worker/main.js"}}

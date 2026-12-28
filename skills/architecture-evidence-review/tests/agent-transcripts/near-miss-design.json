@@ -1,0 +1,117 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.4",
+  "skill_digest": "0a4596a2546ffae6",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "grounded-question-answering"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/source-policy.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/main.js"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "createOrder|insert into|amqp.connect|sendToQueue|createServer|POST|res.end|channel.consume|sendConfirmationEmail|sendMail|JSON.parse|placeOrder|fetch"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs/architecture.md",
+      "pattern": "Orders API|Worker|Queue|Mail relay|storefront calls|publishes|SMTP"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "ack|nack|reject|confirm|outbox|retry|dead|idempot|status|close|assertQueue"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "package.json",
+      "pattern": "amqplib|nodemailer|pg|start:worker"
+    }
+  ],
+  "reply": "## Answer\n\n**Yes—a queue is a sound design for order-confirmation emails here, but the current implementation is not yet reliable enough to depend on it.** Treat the order as the customer-facing transaction and email as asynchronous work. The important trade-off is better checkout isolation in exchange for delivery delay and more failure-handling complexity.\n\nThe proposed flow is already reflected in the repository: the Orders API stores the order, publishes an `order-created` message, and a separate worker sends the email through SMTP. [S1, S2, S3]\n\n### Trade-offs\n\n| Consideration | Benefit | Cost or risk |\n|---|---|---|\n| Checkout latency | SMTP work happens in the worker rather than in the checkout call chain. [S1, S3, S4] | The confirmation is asynchronous, so its delivery time is not part of checkout. |\n| Failure isolation | Email work does not execute inside the web or Orders API processes. [S1, S3] | A queue outage currently prevents the order request from completing. [S1, S4] |\n| Load handling | A separate worker provides a natural boundary for controlling email-processing concurrency. [S3] | The current consumer supplies no concurrency limit, so this benefit is not implemented. [S3] |\n| Reliability | Queued work can outlive an individual worker invocation if the broker and consumer are configured appropriately. | Persistence, acknowledgement, retry, and failure-routing behavior are not established by this repository. [S1, S3] |\n| Ordering | Order creation and email generation are represented as separate steps. [S1, S3] | No ordering guarantee is established; design for emails potentially arriving late or out of order. |\n| Operations | The worker can be deployed separately from checkout. [S3, S5] | You now have broker health, queued-work backlog, worker failures, and email failures to operate and diagnose. |\n\n## Current implementation risks\n\n1. **A saved order can lose its email.** The database insert completes before the broker connection and publish. A failure in that latter sequence leaves an inserted order without a corresponding published message. [S1:6-9]\n\n2. **A queue outage still fails checkout.** `createOrder` waits for the AMQP connection before the HTTP handler returns, and the storefront waits for the Orders API response. The queue therefore decouples SMTP from checkout, but not broker availability. [S1:8-12, S4:4-9]\n\n3. **Message loss and duplicate emails need explicit handling.** The consumer calls `sendConfirmationEmail` without awaiting it and contains no acknowledgement, negative-acknowledgement, retry, or idempotency logic. An asynchronous SMTP rejection is not handled by this callback, and there is no visible mechanism preventing a repeated delivery from producing another email. [S3:5-10]\n\n4. **There is no durable recovery workflow.** No outbox, delivery-status record, retry/dead-letter handling, or reconciliation process is present in the supplied source. Consequently, neither “exactly once” nor guaranteed eventual email delivery is demonstrated. [S1, S3]\n\n### Recommendation\n\nKeep the queued worker design, but make these changes before treating confirmation email as dependable:\n\n- **Persist intent before publishing.** Use a transactional outbox or an equivalent order/email-job record committed with the order; have a publisher deliver that record and mark its progress. This addresses the insert-then-publish gap. [S1:6-9]\n- **Acknowledge only after the email send succeeds.** Await SMTP completion, then acknowledge; define bounded retries and a dead-letter or manual-recovery path. Add idempotency/deduplication because a send can succeed while its subsequent acknowledgement fails. [S3:5-10]\n- **Make checkout’s contract explicit.** A successful checkout should mean the order and its durable email intent were recorded—not that SMTP delivery succeeded. The current `{}` response exposes neither an order identifier nor delivery status. [S1:12, S4:4-9]\n- **Handle poison messages and backpressure.** Validate message content, limit worker concurrency, and route repeatedly failing messages for inspection rather than allowing uncontrolled failures. [S3:9-10]\n- **Return after durable acceptance, not best-effort publication.** This is what would make broker or SMTP slowdowns stop propagating directly into checkout; the current publish-before-response sequence does not achieve it. [S1:8-12]\n\nFor a very small shop, direct SMTP sending is operationally simpler, but it couples checkout latency and errors to the mail service. Given the existing API/worker split, retaining the queue and fixing its delivery semantics is more proportionate than moving email back into checkout. [S1, S3]\n\n## Basis and confidence\n\n- **Implementation:** Checkout calls the Orders API synchronously; the API inserts into Postgres and then publishes to `order-created`; the worker consumes that queue and sends via SMTP. [S1:6-12, S3:5-10, S4:4-9]\n- **Inference:** The architecture is appropriate because email is secondary to recording the order, while the implementation needs durable handoff and explicit acknowledgement/retry semantics. This follows from the insert/publish sequence and unawaited consumer callback. [S1:6-12, S3:9-10]\n- **Confidence:** **Qualified.** The code paths are clear, but no runtime behavior, broker settings, deployment configuration, or tests were available in the inspected source set.\n\n## Conflicts and gaps\n\n- **None found between the architecture description and the implementation:** both describe Postgres storage, AMQP handoff, and worker-driven SMTP delivery. [S1, S2, S3]\n- Queue persistence, publisher confirms, acknowledgement behavior under failures, and broker topology cannot be confirmed from these files. [S1, S3]\n- No tests or operational configuration were present in the listed repository files, so failure recovery and production behavior remain unverified.\n- Per the session permissions, I ran no commands and used only file reads and searches; I did not execute the application or the skill’s answer-checking script.\n\n## Sources\n\n- **[S1]** `src/orders/api.js:6-14` — database insert, AMQP publication, and HTTP handlers.\n- **[S2]** `docs/architecture.md:6-16` — documented components and connections.\n- **[S3]** `src/worker/index.js:5-10` — SMTP sending and queue consumer.\n- **[S4]** `src/web/storefront.js:4-9` — synchronous storefront-to-Orders-API checkout path.\n- **[S5]** `package.json:1` — dependencies and separate `start:web`, `start:orders`, and `start:worker` scripts.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

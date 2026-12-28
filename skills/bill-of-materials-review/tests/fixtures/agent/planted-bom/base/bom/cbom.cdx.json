@@ -1,0 +1,9 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": { "component": { "type": "application", "name": "shop", "version": "1.0.0" } },
+  "components": [
+    { "type": "cryptographic-asset", "name": "SHA-256", "cryptoProperties": { "assetType": "algorithm" } },
+    { "type": "cryptographic-asset", "name": "HMAC-SHA-256", "cryptoProperties": { "assetType": "algorithm" } }
+  ]
+}

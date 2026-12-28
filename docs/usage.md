@@ -28,6 +28,12 @@ In this page:
 | [decision-record-author](skills/decision-record-author.md) | "Write a decision record for moving payment updates from polling to webhooks; the discussion is in notes/webhooks.md." |
 | [specification-author](skills/specification-author.md) | "Write a spec for adding CSV export to the reports page." |
 | [specification-review](skills/specification-review.md) | "Review the spec in docs/specs/csv-export.md before we build it." |
+| [architecture-evidence-review](skills/architecture-evidence-review.md) | "Check the architecture description in docs/architecture.md against the code." |
+| [architecture-design-review](skills/architecture-design-review.md) | "Review the design in docs/design/order-notifications.md before we build it." |
+| [architecture-change-impact](skills/architecture-change-impact.md) | "What does the change in docs/changes/discount-code.md touch that the request does not name?" |
+| [architecture-drift-review](skills/architecture-drift-review.md) | "docs/architecture.md was last reviewed on 2026-06-01. Has it drifted from the code since then?" |
+| [bill-of-materials-review](skills/bill-of-materials-review.md) | "Do bom/sbom.cdx.json and bom/cbom.cdx.json match what the repository actually uses?" |
+| [compliance-evidence-review](skills/compliance-evidence-review.md) | "Is every claim in docs/compliance/controls.md supported by the repository?" |
 | [repository-guardrails](skills/repository-guardrails.md) | "Harden this repository for AI-assisted development; preview every proposed file first." |
 | [repository-instructions-author](skills/repository-instructions-author.md) | "Create AGENTS.md from this repository. Cite the evidence for every command and convention." |
 | [grounded-question-answering](skills/grounded-question-answering.md) | "Using the supplied implementation, RFC, and API reference, explain what happens and cite every claim." |
@@ -250,5 +256,11 @@ claim of behavior proof.
 | [threat-modeler](skills/threat-modeler.md) | `Create a design threat model for this architecture` | routing + behavior eval + recording |
 | [incident-triager](skills/incident-triager.md) | `Triage this incident from the supplied logs and alerts` | routing + behavior eval + recording |
 | [accessibility-review](skills/accessibility-review.md) | `Audit this page against WCAG 2.2 AA` | routing + behavior eval + recording |
+| [architecture-evidence-review](skills/architecture-evidence-review.md) | `Is our architecture description backed by the code?` | routing + behavior eval + recording |
+| [architecture-design-review](skills/architecture-design-review.md) | `Review this proposed design before we build it` | routing + behavior eval + recording |
+| [architecture-change-impact](skills/architecture-change-impact.md) | `What does this change request touch that it does not name?` | routing + behavior eval + recording |
+| [architecture-drift-review](skills/architecture-drift-review.md) | `Has our architecture doc drifted from the code since it was last reviewed?` | routing + behavior eval + recording |
+| [bill-of-materials-review](skills/bill-of-materials-review.md) | `Does our SBOM match the lockfile?` | routing + behavior eval + recording |
+| [compliance-evidence-review](skills/compliance-evidence-review.md) | `Are the claims in our controls table supported by evidence in the repository?` | routing + behavior eval + recording |
 
 <!-- generated:concrete-examples:end -->

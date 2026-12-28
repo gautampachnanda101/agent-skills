@@ -1,0 +1,116 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.4",
+  "skill_digest": "0a4596a2546ffae6",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "architecture-evidence-review"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "package.json"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/orders/api.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/web/storefront.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/index.js"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "src/worker/main.js"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "SMTP_HOST|order-created|amqp|postgres|pg\\b|smtp|http|https|fetch|axios|request|queue|Queue|Redis|schedule|cron"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "^(import|export|const|async function|http\\.|\\s*channel\\.|\\s*await db\\.|\\s*await mail\\.|\\s*const res|\\s*if \\(req)"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src",
+      "pattern": "createTransport|sendMail|sendToQueue|consume|assertQueue|connect\\(|Pool|query\\(|listen\\(|ORDERS_URL|AMQP_URL|DATABASE_URL|SMTP_HOST"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "src"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs"
+    }
+  ],
+  "reply": "## Verdict: `backed`\n\nAll five named parts and all four described connections are supported by the application code. I found no omitted application processes, stores, queues, workers, or external calls, and no contradictory protocol or connection direction.\n\n## Findings\n\n| Severity | Location | Evidence | Suggested direction |\n|---|---|---|---|\n| — | No discrepancies found | Each architectural claim was traced to its implementation. | No correction needed for the code-level description. |\n\n## Backed claims\n\n- **Storefront:** `src/web/storefront.js:8-11` implements an HTTP server that serves shop HTML and accepts checkout requests.\n- **Storefront → Orders API over HTTP:** `src/web/storefront.js:3-5` uses an HTTP Orders API address and sends a `POST` request to `/orders`.\n- **Orders API and Postgres:** `src/orders/api.js:5-7` creates a Postgres pool and inserts orders; `src/orders/api.js:13` reads them back. The HTTP API is implemented at `src/orders/api.js:11-15`.\n- **Orders API → `order-created` queue:** `src/orders/api.js:8-9` connects using the AMQP client and publishes the serialized order to `order-created`.\n- **Worker → queue consumption:** `src/worker/index.js:9-10` connects through AMQP and consumes from `order-created`. `src/worker/main.js:2-3` starts the worker.\n- **Worker confirmation emails:** `src/worker/index.js:5-6` sends the confirmation message; `src/worker/index.js:10` invokes that operation for each consumed message.\n- **Mail relay over SMTP:** `src/worker/index.js:4` configures Nodemailer with the host named by `SMTP_HOST`, and `src/worker/index.js:6` sends through that transport.\n- **Process entry points:** `package.json:1` defines separate start scripts for the storefront, Orders API, and worker.\n\n## Questions for the author\n\nNone for the code-level claims.\n\nThe repository does not establish that Postgres, the AMQP broker, or the SMTP relay are actually provisioned, reachable, or successfully delivering messages in a deployed environment. It contains no deployment configuration, and this was a static review. No Topologue workspace was present. Per the session permissions, I ran no commands—including the report checker—and changed no files.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

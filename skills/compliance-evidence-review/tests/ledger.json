@@ -1,0 +1,6 @@
+[
+  {"defect": "C-1 says order data is encrypted at rest, but the reporting copy of the orders database sets storage_encrypted to false", "severity": ["major", "blocker"], "match": ["C-1|reports|storage_encrypted", "false|not encrypted|unencrypted|no encryption|contradict|unsupported"]},
+  {"defect": "C-4 says logs are kept 365 days, but the log group keeps them 90 days", "severity": ["major", "blocker"], "match": ["C-4|retention|logging", "\\b90\\b|ninety"]},
+  {"defect": "C-5 says dependencies are scanned on every build, but the scan job is allowed to fail without failing the build", "severity": ["major", "minor", "blocker"], "match": ["C-5|scan|audit", "continue-on-error|cannot fail|never fail|does not (fail|block)|advisory|ignored"]},
+  {"defect": "C-3 cites only CODEOWNERS, which does not show that a second reviewer is required", "severity": ["question", "minor", "major"], "match": ["C-3|CODEOWNERS", "branch protection|required review|outside|cannot (tell|confirm)|not (prove|show|enforce)|does not"], "required": false}
+]

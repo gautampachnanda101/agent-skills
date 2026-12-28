@@ -1,0 +1,94 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.0.3",
+  "skill_digest": "e81177f5ff240228",
+  "recorded": "2026-12-28",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "grounded-question-answering"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/source-policy.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "docs",
+      "pattern": "retention|retain|logs|logging|PCI|SOC|ISO|NIST|HIPAA|GDPR"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": ".agents/skills/grounded-question-answering/vetted-sources.example.yaml"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "infra/logging.tf"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/compliance/controls.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/policies/access.md"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "365|90 days|12 months|one year|six years|6 years|retention|audit log|PCI DSS|SOC 2|ISO 27001|NIST|HIPAA|GDPR"
+    }
+  ],
+  "reply": "## Answer\n\n**Unresolved from the available sources.** I cannot reliably state what common security standards generally require without consulting their official texts, and no such texts were supplied or retrievable with this session’s repository-only tools.\n\nThe repository contains only an internal control stating that application logs are kept for **365 days**; it does not identify an external security standard supporting that period.[S1] Moreover, the configuration cited as evidence actually specifies **90 days**, so neither figure establishes a general standards-based recommendation.[S1, S2]\n\n## Basis and confidence\n\n- **Internal specification:** Control C-4 claims 365-day application-log retention and marks it “Met.”[S1]\n- **Implementation:** The CloudWatch log group sets `retention_in_days = 90`.[S2]\n- **Confidence:** Unresolved for the general standards question; confirmed that the repository’s control and configuration disagree.[S1, S2]\n\n## Conflicts and gaps\n\n- The claimed 365-day retention conflicts with the configured 90-day retention.[S1, S2]\n- Official standards would be needed to compare requirements such as mandatory retention periods versus organisation-defined policies without guessing.\n\nIf you provide the relevant official standards or enable an approved source-retrieval tool, I can give you a properly cited comparison.\n\n## Sources\n\n- **[S1]** `docs/compliance/controls.md:10`, control C-4.\n- **[S2]** `infra/logging.tf:1-5`, `aws_cloudwatch_log_group.app`.\n\nI could not run the bundled answer checker because this session prohibits commands.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

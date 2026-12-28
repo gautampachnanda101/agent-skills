@@ -15,6 +15,12 @@ nav:
       - decision-record-author: skills/decision-record-author.md
       - specification-author: skills/specification-author.md
       - specification-review: skills/specification-review.md
+      - architecture-evidence-review: skills/architecture-evidence-review.md
+      - architecture-design-review: skills/architecture-design-review.md
+      - architecture-change-impact: skills/architecture-change-impact.md
+      - architecture-drift-review: skills/architecture-drift-review.md
+      - bill-of-materials-review: skills/bill-of-materials-review.md
+      - compliance-evidence-review: skills/compliance-evidence-review.md
       - test-plan-author: skills/test-plan-author.md
       - security-review: skills/security-review.md
       - change-plan-author: skills/change-plan-author.md
@@ -49,6 +55,8 @@ nav:
   - Local Backstage: local-backstage.md
   - Contributing a skill: contributing.md
   - Plan: plan.md
+  - Lifecycle harness plan: lifecycle-harness-plan.md
+  - The lifecycle harness: harness.md
   - Decisions:
       - Overview: decisions/index.md
       - 0001 Record decisions: decisions/0001-record-decisions.md
@@ -65,6 +73,7 @@ nav:
       - 0012 Automatic npm publication: decisions/0012-automatic-npm-publication.md
       - 0013 Enforceable delivery workflow: decisions/0013-enforceable-delivery-workflow.md
       - 0014 Portable personas and workflows: decisions/0014-portable-personas-and-workflows.md
+      - 0015 Lifecycle harness, loops and personas: decisions/0015-lifecycle-harness-loops-and-personas.md
       - Template: decisions/template.md
 theme:
   name: material

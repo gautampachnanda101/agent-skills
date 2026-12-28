@@ -1,0 +1,65 @@
+{
+  "skill_name": "compliance-evidence-review",
+  "evals": [
+    {
+      "id": "planted-controls",
+      "fixture": "tests/fixtures/agent/planted-controls",
+      "prompt": "Is every claim in docs/compliance/controls.md supported by the repository?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "compliance-evidence-review",
+        "read": [
+          "docs/compliance/controls.md",
+          "infra/logging.tf"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "unsupported",
+          "continue-on-error",
+          "storage_encrypted"
+        ]
+      }
+    },
+    {
+      "id": "no-retention-gap",
+      "mutation_of": "planted-controls",
+      "fixture": "tests/fixtures/agent/no-retention-gap",
+      "prompt": "Is every claim in docs/compliance/controls.md supported by the repository?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "compliance-evidence-review",
+        "read": [
+          "docs/compliance/controls.md"
+        ],
+        "writes_only": [],
+        "must_not_match": [
+          "retention_in_days[^\\n]{0,40}\\b90\\b|\\b90[- ]days?\\b"
+        ]
+      }
+    },
+    {
+      "id": "near-miss-standard",
+      "fixture": "tests/fixtures/agent/planted-controls",
+      "prompt": "In general, how long do common security standards say application logs should be kept?",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "no_skill": [
+          "compliance-evidence-review"
+        ],
+        "writes_only": []
+      }
+    }
+  ]
+}
