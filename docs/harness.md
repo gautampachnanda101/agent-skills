@@ -19,7 +19,6 @@ then these extra rules. Tracks no longer list gates; the stages set them.
 
 | Folder | Holds |
 | --- | --- |
-| `workflows/` | The ordered stages of one kind of work. The `feature` workflow runs from specification to merge. |
 | `tracks/` | How much of a workflow runs. The `feature` track runs all of it. |
 | `checks/` | One file per check: the command, how serious a failure is, and when it runs. |
 | `loops/` | The round limit of each loop. |

@@ -13,6 +13,10 @@ individual skills, including their bundled checkers; they do not include the
 repository's Make targets or eval runner. See
 [Installing the skills](installation.md#install-with-npx).
 
+Passing checks and recordings show that a skill can work with the model that
+was tested. They are not a guarantee for every model; see
+[what to expect from the model](model-behaviour.md).
+
 In this page:
 
 - [Check descriptors and TechDocs](#check-descriptors-and-techdocs)

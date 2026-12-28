@@ -50,6 +50,7 @@ nav:
       - Installing the skills: installation.md
       - Using the skills: usage.md
   - Verification: verification.md
+  - What to expect from the model: model-behaviour.md
   - Make rules hard: hard-rules.md
   - Steering: steering.md
   - Local Backstage: local-backstage.md
