@@ -40,7 +40,7 @@ every commit.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/decision-record-author/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: near-miss-spec](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/decision-record-author/tests/agent-transcripts/near-miss-spec.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/decision-record-author/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: near-miss-spec](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/decision-record-author/tests/agent-transcripts/near-miss-spec.json).
 
 ### Prompt
 

@@ -43,6 +43,9 @@ cannot express, so inline HTML is allowed for this block only. -->
   </article>
 </div>
 
+Results depend on the model and the assistant you use. Read
+[what to expect from the model](model-behaviour.md) before you rely on a skill.
+
 <!-- markdownlint-enable MD033 -->
 
 ## About

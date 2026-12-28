@@ -5,7 +5,18 @@ This page is the full plan behind
 [phase 9 of the plan](plan.md#phase-9-the-lifecycle-harness-loops-and-personas).
 It says what will be built, in what order, how each part is proved to work,
 and what the owner must provide. It is for the person who accepts the
-decision and for whoever builds it. Nothing here is built yet.
+decision and for whoever builds it. Part of it is built; decision 0015 is
+still Proposed.
+
+**Status.** Built: milestone 1 (harness core), milestone 2 (the four loops and
+the other tracks), milestone 5a (the six review skills that pair with
+Topologue, which includes `compliance-evidence-review` from milestone 4), and
+part of milestone 2a (the redaction check, scheduled-check adapters and the
+allow-list rules in `check-harness`). Not built: milestones 3, 4 (apart from
+`compliance-evidence-review`), 5 and 6, so none of the new lifecycle skills
+(`slo-author`, `runbook-author`, `incident-review`, `threat-model-author` and
+the rest), the SRE, UX, data, technical writer and other new role pages, or
+`ways-of-working.md`.
 
 Contents:
 
@@ -339,14 +350,16 @@ the harness updates it.
 
 ## The harness files
 
-All of it lives in a `harness/` folder at the root of the bank and is copied
+Workflows are not part of this folder. They are the JSON files in
+`docs/workflows/` from [decision 0014](decisions/0014-portable-personas-and-workflows.md),
+with optional `checks`, `baseline` and `reviewer` fields on a stage; the example
+below shows those fields. Everything else lives in a `harness/` folder at the root of the bank and is copied
 into a repository by `repository-guardrails` (after its usual preview and
 confirmation). Each format below is plain Markdown with front matter, so a
 person can read and edit it, and a script can validate it.
 
 ```text
 harness/
-├── workflows/        # the ordered stages, one file per workflow
 ├── tracks/           # how much of a workflow runs, one file per track
 ├── checks/           # one file per checker: command, severity, when it runs
 ├── loops/            # the four loops, each with its limits

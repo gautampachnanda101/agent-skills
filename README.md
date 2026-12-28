@@ -27,7 +27,9 @@ before selecting checks, and report unsupported tools and versions explicitly.
 | Infrastructure and operations | [`ci-workflow-review`](./skills/ci-workflow-review/SKILL.md), [`infrastructure-change-review`](./skills/infrastructure-change-review/SKILL.md), [`infrastructure-change-author`](./skills/infrastructure-change-author/SKILL.md) |
 | Improving the skills | [`skill-correction`](./skills/skill-correction/SKILL.md) |
 
-Each skill works on its own. The [Roles](https://gautampachnanda101.github.io/agent-skills/roles/)
+Each skill works on its own. A model decides how to follow a skill, so results
+vary; read [what to expect from the model](https://gautampachnanda101.github.io/agent-skills/model-behaviour/).
+The [Roles](https://gautampachnanda101.github.io/agent-skills/roles/)
 pages show which skills each role uses, and the
 [Skills section](https://gautampachnanda101.github.io/agent-skills/skills/)
 describes each one.
@@ -37,6 +39,17 @@ This README is the landing page; the complete documentation lives in
 built from [docs/](./docs/) and attached to the
 `component:default/agent-skills` entity
 ([catalog-info.yaml](./catalog-info.yaml)).
+
+## The lifecycle harness
+
+The skills can also run as one piece of work from request to merge. A
+[workflow](./docs/workflows/feature.json) lists the stages and the skill for each,
+a track sets how much of it runs, and checks decide whether a stage passed, so a
+stage never passes on the model's word alone. A person approves each gate, and
+the writer never grades its own work. Every skill still works alone. See
+[the lifecycle harness](https://gautampachnanda101.github.io/agent-skills/harness/)
+and [decision 0015](./docs/decisions/0015-lifecycle-harness-loops-and-personas.md),
+which is still Proposed.
 
 ## How Agent Skills work
 
