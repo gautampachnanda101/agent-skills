@@ -3,7 +3,7 @@
 Each directory under [`skills/`](https://github.com/gautampachnanda101/agent-skills/tree/main/skills)
 ships one independent skill: a `SKILL.md` entry point plus the guides,
 scripts, eval cases, and tests it needs. Results depend on the model and the
-assistant you use; see [what to expect from the model](model-behaviour.md).
+assistant you use; see [what to expect from the model](../model-behaviour.md).
 
 ## Install them all
 

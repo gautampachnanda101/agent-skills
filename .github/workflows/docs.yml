@@ -3,13 +3,21 @@ name: Docs
 on:
   push:
     branches: [main]
+  # Build the site on pull requests too, so a broken link fails before merge.
+  # Only a push to main uploads and deploys it.
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: docs-pages
+  # A pull request's build must not cancel the deploy from main.
+  group: docs-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -40,6 +48,7 @@ jobs:
         run: mkdocs build --strict --site-dir site
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
@@ -47,6 +56,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # Only the deploy job publishes to Pages.
     permissions:

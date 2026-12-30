@@ -2,7 +2,7 @@
 
 This page is the full plan behind
 [decision 0015](decisions/0015-lifecycle-harness-loops-and-personas.md) and
-[phase 9 of the plan](plan.md#phase-9-the-lifecycle-harness-loops-and-personas).
+[phase 13 of the plan](plan.md#phase-13-the-lifecycle-harness-loops-and-personas).
 It says what will be built, in what order, how each part is proved to work,
 and what the owner must provide. It is for the person who accepts the
 decision and for whoever builds it. Part of it is built; decision 0015 is
@@ -624,7 +624,7 @@ under `docs/` exists, and the end-to-end fixture run below still passes.
 ## Milestones and releases
 
 Each milestone is releasable on its own and follows the release routine.
-Task numbers refer to [phase 9 of the plan](plan.md#phase-9-the-lifecycle-harness-loops-and-personas).
+Task numbers refer to [phase 13 of the plan](plan.md#phase-13-the-lifecycle-harness-loops-and-personas).
 
 | Milestone | Delivers | Tasks | Release |
 | --- | --- | --- | --- |

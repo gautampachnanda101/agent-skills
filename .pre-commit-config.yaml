@@ -55,6 +55,14 @@ repos:
         entry: node skills/documentation-author/scripts/check-page.mjs
         language: system
         files: '^(README|CHANGELOG|AGENTS)\.md$|^docs/.*\.md$|^skills/[^/]+/[^/]+\.md$'
+      # MkDocs strict mode fails the site build on a broken link; this
+      # finds broken targets and #heading links before the commit.
+      - id: check-doc-links
+        name: Links in the documentation site
+        entry: node scripts/check-doc-links.mjs docs
+        language: system
+        pass_filenames: false
+        files: '^docs/'
       - id: check-decision-records
         name: Decision records
         entry: node skills/decision-record-author/scripts/check-decision-record.mjs --dir docs/decisions
