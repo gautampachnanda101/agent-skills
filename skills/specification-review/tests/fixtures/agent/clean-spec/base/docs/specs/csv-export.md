@@ -2,88 +2,122 @@
 
 ## Problem
 
-Analysts copy report tables into spreadsheets by hand, which takes time and
-introduces errors.
+Analysts copy report tables into spreadsheets by hand.
 
 ## Users
 
-Analysts and admins, the two roles that can open reports.
+Analysts and admins may export reports. All other signed-in users receive 403.
+Unauthenticated users receive 401.
 
 ## Scope
 
-Export the rows that match the report's current filters, up to 50,000 rows,
-as one CSV file. A control on the report page starts the export. The server
-builds the file through a new endpoint, `GET /api/reports/export`, which takes
-the same filters as the rows API: `from`, `to`, and `team`.
+The export endpoint is `GET /api/reports/export?from=<date>&to=<date>`. It
+returns one CSV file of the daily usage rows from `from` to `to`. Any other
+query parameter, such as `team` or `page`, is ignored.
 
 ## Non-goals
 
-- Scheduled or emailed exports; planned as a follow-up.
-- Exports of more than 50,000 rows, although reports can reach 200,000;
-  planned as a follow-up with background exports.
-- Other formats, such as XLSX.
+- Scheduled or emailed exports
+- Other export formats
+- A `team` filter or paging
 
 ## Requirements
 
-- R-1: Users with the analyst or admin role can export; anyone else gets
-  403, and an unauthenticated request gets 401.
-- R-2: For the reference dataset, 50,000 rows of the five columns with team
-  names of up to 40 characters, on the staging server and from one client with
-  no other load, the time from the export request to the last byte of the
-  response is under 10 seconds in 95 of 100 runs.
-- R-3: The file is UTF-8 without a byte-order mark, with LF line endings. A
-  cell is quoted only when it contains a comma, a quote, or a line break, as
-  in RFC 4180. The first line is the header, with the table's columns in
-  order. Dates are written as `YYYY-MM-DD` in UTC. Numbers are written in
-  plain decimal with no thousands separator, and `avg_session_minutes` has
-  one decimal place.
-- R-4: A cell in a text column (`date` and `team`, by the column types the
-  rows API declares) whose value begins with `=`, `+`, `-`, `@`, a tab, or a
-  carriage return is prefixed with a single quote, so spreadsheets do not
-  run it as a formula, as OWASP's CSV injection guidance advises. Cells in
-  numeric columns, including negative numbers, are never prefixed.
-- R-5: A request matching more than 50,000 rows gets 413 with the JSON body
-  `{"error": "too_many_rows", "rowCount": <count>}`, where `<count>` is the
-  exact number of matching rows. A request matching no rows returns a file
-  with only the header.
-- R-6: The report page has an Export CSV control for analysts and admins. It
-  requests the export endpoint with the report's current filters from a
-  script, not a plain link, and saves a CSV response as a file. On a 413 it
-  shows the `rowCount` and asks the user to narrow the filters.
-- R-7: A request with a malformed date, a `from` later than `to`, or an
-  unknown team gets 400 with the JSON body `{"error": "invalid_filter"}`
-  and no file.
+- R-1: A request with no session receives 401. A signed-in user without the
+  analyst or admin role receives 403. Both responses have an empty body. These
+  checks run before every other check, so a caller who fails one receives 401
+  or 403 whatever the query string contains.
+- R-2: `from` and `to` are both required and use UTC `YYYY-MM-DD`. Both dates
+  are inclusive. A missing parameter, a value that is not a real calendar date
+  in that format, a repeated `from` or `to`, or a `from` after `to` returns 400
+  with `{"error":"invalid_filter"}`. Validation runs before the row count.
+- R-3: A successful response is 200 with `Content-Type: text/csv; charset=utf-8`
+  and a `Content-Disposition: attachment; filename="report.csv"` header. The
+  first line is `date,team,active_users,sessions,avg_session_minutes`. Each
+  following record is one row dated from `from` to `to`, ordered by `date`
+  ascending, then `team` in UTF-8 byte order, so `B` sorts before `a`. Rows
+  that tie on both keys may appear in any order. `active_users` and
+  `sessions` are written as integers with no separators. `avg_session_minutes`
+  is a number. It is written with exactly one decimal place, rounded half up,
+  with `.` as the decimal point, so 4 is written `4.0` and 4.25 is written
+  `4.3`. A cell of
+  any column that contains a comma, a double quote, CR, or LF is wrapped in
+  double quotes, and each double quote inside it is doubled. Every record ends
+  with LF. A range with no matching rows returns 200 with the header line only.
+- R-4: More than 10,000 matching rows returns 413 with
+  `{"error":"too_many_rows"}`. Exactly 10,000 rows returns the file.
+- R-5: "No file" means the response has no `Content-Disposition` header and no
+  CSV body. Every non-200 response is "no file". A non-200 response that has a
+  body uses `Content-Type: application/json`.
 
 ## Acceptance criteria
 
-- AC-1 (R-6): Given an analyst viewing a report filtered to one team, when
-  they select Export CSV, then a file downloads holding every row for that
-  team across all pages.
-- AC-2 (R-1, R-6): Given an admin, when they select Export CSV, then the
-  file downloads.
-- AC-3 (R-1): Given a user with neither role, when they call the export
-  endpoint, then it responds 403 and returns no file; given no session, it
-  responds 401.
-- AC-4 (R-2): Given the reference dataset on staging, when it is exported
-  100 times, then at least 95 responses complete within 10 seconds.
-- AC-5 (R-3): Given a team name with a comma, a quote, and a non-ASCII
-  letter, a plain team name, and an `avg_session_minutes` of 4.5, when
-  exported, then the file parses with an RFC 4180 parser to the same values,
-  has no byte-order mark, ends every record with LF, starts with the header in
-  table order, writes every date as `YYYY-MM-DD` and the 4.5 as `4.5`, and
-  does not quote the plain team name. Cells prefixed under R-4 are compared
-  without their prefix.
-- AC-6 (R-4): Given six teams whose names begin with `=`, `+`, `-`, `@`, a
-  tab, and a carriage return, a team named `-12`, and a numeric cell `-12`,
-  when exported, then each of the six cells begins with a single quote, the
-  team is written `'-12`, the numeric cell is written `-12`, and no date
-  cell is prefixed.
-- AC-7 (R-5, R-6): Given filters matching 50,001 rows, when the user selects
-  Export CSV, then the endpoint responds 413 with `"rowCount": 50001`, no
-  file downloads, and the page shows the count and asks them to narrow the
-  filters; given filters matching 120,000 rows, the `rowCount` is 120000.
-- AC-8 (R-5): Given filters matching no rows, when exported, then the file
-  holds only the header line.
-- AC-9 (R-7): Given a malformed date, then a `from` later than `to`, then an
-  unknown team, when each is exported, then each responds 400 with
-  `"error": "invalid_filter"` and returns no file.
+- AC-1 (R-1): Given a signed-in user with neither role, when they call the
+  endpoint with `from=2025-03-01&to=2025-03-31`, then the response is 403 with
+  an empty body.
+- AC-2 (R-1): Given no session, when the user calls the endpoint with
+  `from=2025-03-01&to=2025-03-31`, then the response is 401 with an empty body.
+- AC-3 (R-1): Given a signed-in user with neither role, when they call the
+  endpoint with no `to`, then the response is 403. Given no session, when the
+  user calls the endpoint with `from=2025-02-30&to=2025-03-01`, then the
+  response is 401.
+- AC-4 (R-2, R-3): Given a signed-in analyst and rows dated 2025-02-28,
+  2025-03-01, 2025-03-15, 2025-03-31, and 2025-04-01, when they call the
+  endpoint with `from=2025-03-01&to=2025-03-31`, then the file contains exactly
+  the rows dated 2025-03-01, 2025-03-15, and 2025-03-31.
+- AC-5 (R-1, R-3): Given a signed-in admin and the same rows as AC-4, when they
+  call the endpoint with the same query string, then the response is 200 with
+  the same three rows.
+- AC-6 (R-2): Given a signed-in analyst, when they call the endpoint with
+  `from=2025-03-31&to=2025-03-01`, then the response is 400 with
+  `{"error":"invalid_filter"}`.
+- AC-7 (R-2): Given a signed-in analyst, when they call the endpoint with
+  `from=2025-02-30&to=2025-03-01`, then the response is 400 with
+  `{"error":"invalid_filter"}`.
+- AC-8 (R-2): Given a signed-in analyst, when they call the endpoint with
+  `from=2025-3-1&to=2025-03-31`, then the response is 400 with
+  `{"error":"invalid_filter"}`.
+- AC-9 (R-2): Given a signed-in analyst, when they call the endpoint with no
+  `from`, or with no `to`, then each call returns 400 with
+  `{"error":"invalid_filter"}`.
+- AC-10 (R-2, R-4): Given a signed-in analyst and 10,001 rows dated in March
+  2025, when they call the endpoint with `from=2025-03-01x&to=2025-03-31`, then
+  the response is 400 with `{"error":"invalid_filter"}`, not 413.
+- AC-11 (R-3): Given a signed-in analyst and rows for teams `a` and `B` on
+  2025-03-02 and for team `C` on 2025-03-01, when they call the endpoint with
+  `from=2025-03-01&to=2025-03-02`, then the response is 200 with
+  `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment;
+  filename="report.csv"`, the header line, then the rows in the order `C`, `B`,
+  `a`, each record ending with LF.
+- AC-12 (R-3): Given a signed-in analyst and a row for team `Acme, "Inc"` with
+  `active_users` 1234, `sessions` 5600, and `avg_session_minutes` 4 on
+  2025-03-01, and a row for team `Beta` on the same date with
+  `avg_session_minutes` 4.25, when they call the endpoint with
+  `from=2025-03-01&to=2025-03-01`, then the records are
+  `2025-03-01,"Acme, ""Inc""",1234,5600,4.0` and the `Beta` record ends with
+  `,4.3`.
+- AC-13 (R-3): Given a signed-in analyst and, on 2025-03-01, rows whose team
+  names are `x` plus LF plus `y`, and `x` plus CR plus `y`, when they call the
+  endpoint with `from=2025-03-01&to=2025-03-01`, then each team cell is wrapped
+  in double quotes and keeps its LF or CR.
+- AC-14 (R-3): Given a signed-in analyst and no rows from 2025-04-01 to
+  2025-04-30, when they call the endpoint with `from=2025-04-01&to=2025-04-30`,
+  then the response is 200 and the body is the header line and one LF.
+- AC-15 (Scope): Given a signed-in analyst and 600 rows dated from 2025-03-01
+  to 2025-03-20, one row for each of 30 teams on each date, one of the teams
+  `Alpha`, when they call the endpoint with
+  `from=2025-03-01&to=2025-03-20&team=Alpha&page=2&limit=5`, then the response
+  is 200 and the file holds all 600 rows in the order R-3 sets.
+- AC-16 (R-4): Given a signed-in analyst and exactly 10,000 matching rows, when
+  they call the endpoint with `from=2025-03-01&to=2025-03-31`, then the response
+  is 200 with all rows. Given 10,001 matching rows, when they call the endpoint
+  with the same query string, then the response is 413 with
+  `{"error":"too_many_rows"}`.
+- AC-17 (R-5): Given any 400, 401, 403, or 413 response above, when the response
+  is inspected, then it has no `Content-Disposition` header and no CSV body, and
+  a body, if present, has `Content-Type: application/json`.
+- AC-18 (R-2): Given a signed-in analyst, when they call the endpoint with
+  `from=2025-03-01&from=2025-03-02&to=2025-03-31`, then the response is 400 with
+  `{"error":"invalid_filter"}`. Given the same caller, when they call the
+  endpoint with `from=2025-03-01&to=2025-03-31&to=2025-04-01`, then the response
+  is 400 with `{"error":"invalid_filter"}`.

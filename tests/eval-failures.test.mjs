@@ -15,6 +15,7 @@ test('every message the grader can produce gets its own label', () => {
     'attempted to write AGENTS.md before confirmation': 'rule-skipped',
     'changed files: AGENTS.md': 'rule-skipped',
     'changed files outside docs/**: src/a.js': 'rule-skipped',
+    'changed files when none were allowed: src/a.js': 'rule-skipped',
     'reply lacks /\\bready\\b/': 'content',
     'reply has /not ready/: "Not ready"': 'content',
     'AGENTS.md lacks /build/': 'content',

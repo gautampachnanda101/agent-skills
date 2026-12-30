@@ -273,6 +273,11 @@ test('the built-in agent enforces paths, commands, and writes itself', async t =
   assert.equal(commandAllowed('node --version', allow.run), true);
   assert.equal(commandAllowed('node --version; rm x', allow.run), false);
   assert.equal(commandAllowed('node --versionx', allow.run), false);
+  assert.equal(commandAllowed('git status | node --version', allow.run), true, 'a pipeline of allowed commands');
+  assert.equal(commandAllowed('git status | rm x', allow.run), false, 'every part of a pipeline must be allowed');
+  assert.equal(commandAllowed('git status || node --version', allow.run), false);
+  assert.equal(commandAllowed('git status |', allow.run), false);
+  assert.equal(commandAllowed('git status | node --version > out', allow.run), false);
   assert.ok(execute(dir, allow, 'write_file', { path: 'notes.txt', content: 'x' })[0].denied);
   assert.equal(fs.existsSync(path.join(dir, 'notes.txt')), false);
   const [written] = execute(dir, allow, 'write_file', { path: 'docs/guide.md', content: '# Guide\n' });
@@ -673,4 +678,13 @@ test('a dropped model connection is asked again; an HTTP error or time-out is no
   const waits = [];
   await chatWithRetry('u', {}, { request: (() => { let n = 0; return async () => { if (n++ < 2) throw new Error('read ECONNRESET'); return {}; }; })(), wait: async ms => waits.push(ms) });
   assert.deepEqual(waits, [2000, 4000]);
+});
+
+test('writes_only names the allowed files, or says none were allowed', async () => {
+  const { grade } = await load();
+  const run = { events: [], reply: '', changed: ['src/a.js'], files: {} };
+  const some = grade({ checks: { writes_only: ['docs/**'] } }, run).failures;
+  assert.deepEqual(some, ['changed files outside docs/**: src/a.js']);
+  const none = grade({ checks: { writes_only: [] } }, run).failures;
+  assert.deepEqual(none, ['changed files when none were allowed: src/a.js']);
 });

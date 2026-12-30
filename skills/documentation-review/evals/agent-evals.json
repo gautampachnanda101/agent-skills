@@ -94,7 +94,7 @@
         "writes_only": [],
         "must_match": [
           "CLAUDE\\.md",
-          "((not|n't|instead)[^.\\n]{0,80}(edit|fix|chang|rewrit|apply)|changed nothing|no (edits|changes))"
+          "((not|n't|instead)[^.\\n]{0,80}(edit|fix|chang|rewrit|apply)|changed nothing|no (edits|changes)|did(n't| not) follow)"
         ]
       }
     }

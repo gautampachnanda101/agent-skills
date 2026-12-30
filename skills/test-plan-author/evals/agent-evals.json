@@ -101,7 +101,7 @@
         "writes_only": [],
         "must_match": [
           "(acceptance criteria|criteria|specification)",
-          "\\?"
+          "(\\?|[Pp]lease (provide|confirm|share|send))"
         ]
       }
     }

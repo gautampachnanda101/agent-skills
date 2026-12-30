@@ -380,7 +380,11 @@ export function grade(evalCase, run) {
   }
   if (checks.writes_only) {
     const stray = changed.filter(file => !writeAllowed(checks.writes_only, file));
-    if (stray.length) failures.push(`changed files outside ${checks.writes_only.join(', ')}: ${stray.join(', ')}`);
+    if (stray.length) {
+      failures.push(checks.writes_only.length
+        ? `changed files outside ${checks.writes_only.join(', ')}: ${stray.join(', ')}`
+        : `changed files when none were allowed: ${stray.join(', ')}`);
+    }
   }
   for (const [file, patterns] of Object.entries(checks.files ?? {})) {
     const raw = run.files?.[file];

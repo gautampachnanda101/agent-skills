@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read, file-write, and shell tools; runs the project's own test command and git. Node.js 20+ for the bundled step and traceability checkers.
 metadata:
   author: gautampachnanda101
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # Change implementer
@@ -18,9 +18,11 @@ metadata:
   command before writing tests or code.
 - Do not widen the step because a dependency, manifest, or CI file needs a
   change outside the step; stop and return a plan-level change.
-- If the prompt has not explicitly confirmed the step or test, do not write,
-  run a mutating command, or change the working tree. Ask once, naming the
-  step, test file, and exact behavior, then wait.
+- A request to implement a step is not confirmation of it. Unless the prompt
+  explicitly confirms the step and the test ("I confirm the step and the
+  test; go ahead"), do not write, run a mutating command, or change the
+  working tree. Ask once, naming the step, test file, and exact behavior,
+  then wait.
 - After confirmation, change only files named by the step and its test. Do not
   treat the checker's permission as permission to edit other files.
 
@@ -80,7 +82,7 @@ prompt, or a request to an external service; say where it is instead.
 Run the bundled checkers on the change:
 
 ```sh
-git diff HEAD | node scripts/check-step.mjs --plan <plan.md> --step <n> -
+node scripts/check-step.mjs --plan <plan.md> --step <n> --git HEAD
 node scripts/check-traceability.mjs <spec.md> <plan.md> <test-plan.md>
 ```
 

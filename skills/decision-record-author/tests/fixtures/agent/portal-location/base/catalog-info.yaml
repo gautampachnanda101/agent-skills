@@ -1,0 +1,10 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: search-service
+  annotations:
+    backstage.io/adr-location: docs/architecture/adrs
+spec:
+  type: service
+  lifecycle: production
+  owner: team-search

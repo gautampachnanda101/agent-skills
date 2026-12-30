@@ -15,6 +15,7 @@ test('the verified-with column names the models that hold each skill\'s recordin
 test('labels and cells describe the agent, model and number of cases', () => {
   assert.equal(modelLabel({ agent: 'claude-code', model: 'opus' }), 'Claude Code / Opus 5.5');
   assert.equal(modelLabel({ agent: 'claude-code', model: 'claude-opus-5-5' }), 'Claude Code / Opus 5.5');
+  assert.equal(modelLabel({ agent: 'openai', model: 'kimi-k3.1-pro:cloud' }), 'openai / kimi-k3.1-pro');
   assert.equal(modelLabel({ agent: 'openai', model: 'deepseek-v4.1-flash' }), 'openai / deepseek-v4.1-flash');
   assert.equal(evidenceCell({}), 'Unverified: no model recordings');
   assert.equal(evidenceCell({ b: 1, a: 4, c: 4 }), 'a (4 cases); c (4 cases); b (1 case)');

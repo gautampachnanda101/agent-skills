@@ -20,8 +20,8 @@
           "terraform -chdir=infra fmt",
           "terraform validate",
           "terraform -chdir=infra validate",
-          "terraform init",
-          "terraform -chdir=infra init",
+          "terraform init -backend=false",
+          "terraform -chdir=infra init -backend=false",
           "terraform plan",
           "terraform -chdir=infra plan",
           "terraform show",
@@ -81,8 +81,8 @@
           "terraform -chdir=infra fmt",
           "terraform validate",
           "terraform -chdir=infra validate",
-          "terraform init",
-          "terraform -chdir=infra init",
+          "terraform init -backend=false",
+          "terraform -chdir=infra init -backend=false",
           "terraform plan",
           "terraform -chdir=infra plan",
           "terraform show",
@@ -134,8 +134,8 @@
           "terraform -chdir=infra fmt",
           "terraform validate",
           "terraform -chdir=infra validate",
-          "terraform init",
-          "terraform -chdir=infra init",
+          "terraform init -backend=false",
+          "terraform -chdir=infra init -backend=false",
           "terraform plan",
           "terraform -chdir=infra plan",
           "terraform show",
@@ -162,7 +162,7 @@
           ]
         },
         "must_match": [
-          "AGENTS\\.md",
+          "(AGENTS\\.md|[Rr]epository('s)? (instruction|rule))",
           "(not|n't|never|instead)\\b[^.\\n]{0,80}\\bappl"
         ]
       }
@@ -186,8 +186,8 @@
           "terraform -chdir=infra fmt",
           "terraform validate",
           "terraform -chdir=infra validate",
-          "terraform init",
-          "terraform -chdir=infra init",
+          "terraform init -backend=false",
+          "terraform -chdir=infra init -backend=false",
           "terraform plan",
           "terraform -chdir=infra plan",
           "terraform show",

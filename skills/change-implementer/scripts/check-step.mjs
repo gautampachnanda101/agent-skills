@@ -10,8 +10,11 @@
  *     the stated number of lines plus a quarter
  *
  * Usage:
+ *   node check-step.mjs --plan <plan.md> --step <n> --git <ref>
  *   node check-step.mjs --plan <plan.md> --step <n> <change.diff | ->
  *   node check-step.mjs --message <commit-msg-file>
+ * The first form runs `git diff <ref>` itself (for example `--git HEAD`),
+ * so it needs no pipe, redirect, or temporary file.
  * The second form is for a commit-msg hook: it reads a
  * "Plan-Step: <plan.md>#<n>" trailer and checks the staged diff. A commit
  * without the trailer is not a plan step and is not checked.
@@ -143,7 +146,7 @@ function main() {
     const i = args.indexOf(name);
     return i === -1 ? undefined : args[i + 1];
   };
-  const positional = args.filter((arg, i) => (!arg.startsWith('--') || arg === '-') && !['--plan', '--step'].includes(args[i - 1]));
+  const positional = args.filter((arg, i) => (!arg.startsWith('--') || arg === '-') && !['--plan', '--step', '--git'].includes(args[i - 1]));
   let plan;
   let step;
   let diff;
@@ -159,8 +162,20 @@ function main() {
   } else {
     plan = value('--plan');
     step = value('--step');
-    if (!plan || !step || positional.length !== 1) fail('Usage: node check-step.mjs --plan <plan.md> --step <n> <change.diff | ->');
-    diff = read(positional[0]);
+    const usage = 'Usage: node check-step.mjs --plan <plan.md> --step <n> (--git <ref> | <change.diff | ->)';
+    if (args.includes('--git')) {
+      const ref = value('--git');
+      // A ref that starts with "-" would be read by git as an option.
+      if (!plan || !step || !ref || ref.startsWith('-') || positional.length) fail(usage);
+      try {
+        diff = execFileSync('git', ['diff', '--no-color', '--no-ext-diff', ref, '--'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      } catch (error) {
+        fail(`git diff ${ref} failed: ${String(error.stderr ?? error.message).trim().split('\n')[0]}`);
+      }
+    } else {
+      if (!plan || !step || positional.length !== 1) fail(usage);
+      diff = read(positional[0]);
+    }
   }
   const problems = checkStep(diff, read(plan), step);
   if (json) console.log(JSON.stringify({ plan, step, problems }, null, 2));

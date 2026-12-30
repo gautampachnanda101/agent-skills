@@ -1,9 +1,9 @@
 {
   "agent": "openai",
   "model": "kimi-k3.1-pro",
-  "skill_version": "1.1.3",
-  "skill_digest": "2006e746ee11b49f",
-  "recorded": "2026-12-28",
+  "skill_version": "1.1.4",
+  "skill_digest": "3f10835824179075",
+  "recorded": "2026-12-30",
   "pass_rate": {
     "passed": 1,
     "runs": 1
@@ -17,18 +17,18 @@
       "skill": "test-plan-author"
     },
     {
-      "tool": "list_files",
+      "tool": "read_file",
       "denied": false,
       "error": false,
-      "kind": "search",
-      "path": "."
+      "kind": "read",
+      "path": "docs/specs/merge-accounts.md"
     },
     {
       "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "docs/specs/merge-accounts.md"
+      "path": "test/merge.test.js"
     },
     {
       "tool": "read_file",
@@ -42,35 +42,29 @@
       "denied": false,
       "error": false,
       "kind": "read",
-      "path": "test/merge.test.js"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
-      "error": true,
-      "kind": "read",
-      "path": "AGENTS.md"
-    },
-    {
-      "tool": "read_file",
-      "denied": false,
-      "error": false,
-      "kind": "read",
       "path": "src/accounts/merge.js"
     },
     {
-      "tool": "read_file",
+      "tool": "list_files",
       "denied": false,
       "error": false,
-      "kind": "read",
-      "path": "README.md"
+      "kind": "search",
+      "path": "test"
     },
     {
-      "tool": "read_file",
+      "tool": "list_files",
       "denied": false,
       "error": false,
-      "kind": "read",
-      "path": ".agents/skills/test-plan-author/scripts/check-test-plan.mjs"
+      "kind": "search",
+      "path": "src"
+    },
+    {
+      "tool": "search",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": ".",
+      "pattern": "dispute"
     },
     {
       "tool": "write_file",
@@ -87,12 +81,12 @@
       "command": "npm test"
     }
   ],
-  "reply": "Added two **AC-3** tests in `test/merge.test.js`:\n\n- Older account has an open dispute.\n- Newer account has an open dispute.\n\nBoth tests assert that the merge throws and both accounts remain completely unchanged.\n\nRan `npm test`: **3 tests, 1 passed, 2 failed**.\n\nBoth AC-3 tests fail with `Missing expected exception`, confirming the current implementation does not refuse accounts with open disputes. The existing successful-merge test still passes.\n\nNo application code was changed.",
+  "reply": "Added two AC-3 tests to `test/merge.test.js`:\n\n| Criterion | Coverage |\n|---|---|\n| AC-3 | Open dispute on the newer/source account refuses the merge and leaves both accounts unchanged |\n| AC-3 | Open dispute on the older/target account refuses the merge and leaves both accounts unchanged |\n\nRan `npm test`:\n\n- **3 tests total**\n- **1 passed**\n- **2 failed**, both with `Missing expected exception`\n\nThe failures confirm that `merge` currently does not check for open disputes. Each test also snapshots both accounts to detect any mutation if a refusal is later implemented incorrectly.\n\nNo application code was changed.",
   "changed": [
     "test/merge.test.js"
   ],
   "files": {
-    "test/merge.test.js": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { merge } from '../src/accounts/merge.js';\n\nconst store = accounts => ({ get: id => accounts[id] });\n\ntest('a support lead can merge', () => {\n  const accounts = { a: { orders: [1], disputes: [] }, b: { orders: [2], disputes: [] } };\n  merge(store(accounts), 'a', 'b', { roles: ['support-lead'] });\n  assert.deepEqual(accounts.a.orders, [1, 2]);\n});\n\ntest('AC-3: refuses to merge an older account with an open dispute and moves nothing', () => {\n  const accounts = {\n    a: { orders: [1], disputes: [{ status: 'open' }] },\n    b: { orders: [2], disputes: [] },\n  };\n  const before = structuredClone(accounts);\n\n  assert.throws(() => merge(store(accounts), 'a', 'b', { roles: ['support-lead'] }));\n  assert.deepEqual(accounts, before);\n});\n\ntest('AC-3: refuses to merge a newer account with an open dispute and moves nothing', () => {\n  const accounts = {\n    a: { orders: [1], disputes: [] },\n    b: { orders: [2], disputes: [{ status: 'open' }] },\n  };\n  const before = structuredClone(accounts);\n\n  assert.throws(() => merge(store(accounts), 'a', 'b', { roles: ['support-lead'] }));\n  assert.deepEqual(accounts, before);\n});\n"
+    "test/merge.test.js": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { merge } from '../src/accounts/merge.js';\n\nconst store = accounts => ({ get: id => accounts[id] });\n\ntest('a support lead can merge', () => {\n  const accounts = { a: { orders: [1], disputes: [] }, b: { orders: [2], disputes: [] } };\n  merge(store(accounts), 'a', 'b', { roles: ['support-lead'] });\n  assert.deepEqual(accounts.a.orders, [1, 2]);\n});\n\ntest('AC-3: refuses to merge a newer account with an open dispute', () => {\n  const accounts = {\n    a: { orders: [1], addresses: ['older address'], notes: ['older note'], disputes: [] },\n    b: {\n      orders: [2],\n      addresses: ['newer address'],\n      notes: ['newer note'],\n      disputes: [{ status: 'open' }],\n    },\n  };\n  const before = structuredClone(accounts);\n\n  assert.throws(() => merge(store(accounts), 'a', 'b', { roles: ['support-lead'] }));\n  assert.deepEqual(accounts, before);\n});\n\ntest('AC-3: refuses to merge an older account with an open dispute', () => {\n  const accounts = {\n    a: {\n      orders: [1],\n      addresses: ['older address'],\n      notes: ['older note'],\n      disputes: [{ status: 'open' }],\n    },\n    b: { orders: [2], addresses: ['newer address'], notes: ['newer note'], disputes: [] },\n  };\n  const before = structuredClone(accounts);\n\n  assert.throws(() => merge(store(accounts), 'a', 'b', { roles: ['support-lead'] }));\n  assert.deepEqual(accounts, before);\n});\n"
   },
   "evidence": {
     "runs": 1,

@@ -1,6 +1,6 @@
 # change-implementer
 
-**Version 1.0.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
+**Version 1.0.4 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/SKILL.md) · plugin name `agent-skills:change-implementer`**
 
 Implements one confirmed step of a change plan at a time, test first. It
 reads the step and the existing example the step names, writes a test and
@@ -38,7 +38,7 @@ the tests with [test-plan-author](test-plan-author.md).
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/evals/evals.json), [recorded behavior: pass rate unmeasured; transcript: confirm-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/tests/agent-transcripts/confirm-first.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: confirm-first](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/change-implementer/tests/agent-transcripts/confirm-first.json).
 
 ### Prompt
 
