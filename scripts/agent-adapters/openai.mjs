@@ -202,39 +202,50 @@ export function streaming(env = process.env) {
   return env.AGENT_EVALS_STREAM === '1';
 }
 
+/** The JSON chunks of a server-sent event stream, and whether it reached its end. */
+function streamChunks(text) {
+  const chunks = [];
+  let finished = false;
+  for (const line of text.split(/\r?\n/)) {
+    const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+    if (data === '[DONE]') finished = true;
+    if (!data || data === '[DONE]') continue;
+    try {
+      chunks.push(JSON.parse(data));
+    } catch {
+      throw new Error(`invalid JSON in the stream: ${data.slice(0, 200)}`);
+    }
+  }
+  return { chunks, finished };
+}
+
+/** Adds one streamed piece of a tool call to the calls built so far. */
+function addToolCallPiece(calls, piece) {
+  const i = piece.index ?? calls.length;
+  calls[i] ??= { id: '', type: 'function', function: { name: '', arguments: '' } };
+  if (piece.id) calls[i].id = piece.id;
+  calls[i].function.name += piece.function?.name ?? '';
+  calls[i].function.arguments += piece.function?.arguments ?? '';
+}
+
 /** Rebuilds one chat completion from the server-sent events of a streamed
  * reply: the content, any reasoning, and tool calls sent in pieces. */
 export function joinStream(text) {
+  const { chunks, finished: done } = streamChunks(text);
+  let finished = done;
   const message = { role: 'assistant', content: '' };
   const calls = [];
   let usage;
   let reasoning = '';
-  let finished = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.startsWith('data:')) continue;
-    const data = line.slice(5).trim();
-    if (data === '[DONE]') finished = true;
-    if (!data || data === '[DONE]') continue;
-    let chunk;
-    try {
-      chunk = JSON.parse(data);
-    } catch {
-      throw new Error(`invalid JSON in the stream: ${data.slice(0, 200)}`);
-    }
+  for (const chunk of chunks) {
     if (chunk.error) throw new Error(`stream error: ${JSON.stringify(chunk.error).slice(0, 200)}`);
-    if (chunk.usage) usage = chunk.usage;
-    if (chunk.choices?.[0]?.finish_reason) finished = true;
-    const delta = chunk.choices?.[0]?.delta ?? {};
-    if (delta.content) message.content += delta.content;
-    if (delta.reasoning) reasoning += delta.reasoning;
-    if (delta.reasoning_content) reasoning += delta.reasoning_content;
-    for (const piece of delta.tool_calls ?? []) {
-      const i = piece.index ?? calls.length;
-      calls[i] ??= { id: '', type: 'function', function: { name: '', arguments: '' } };
-      if (piece.id) calls[i].id = piece.id;
-      if (piece.function?.name) calls[i].function.name += piece.function.name;
-      if (piece.function?.arguments) calls[i].function.arguments += piece.function.arguments;
-    }
+    usage = chunk.usage ?? usage;
+    const choice = chunk.choices?.[0] ?? {};
+    if (choice.finish_reason) finished = true;
+    const delta = choice.delta ?? {};
+    message.content += delta.content ?? '';
+    reasoning += (delta.reasoning ?? '') + (delta.reasoning_content ?? '');
+    for (const piece of delta.tool_calls ?? []) addToolCallPiece(calls, piece);
   }
   // A stream that stops before its end marker is a dropped connection.
   if (!finished) throw new Error('the stream ended before the reply finished (unexpected EOF)');

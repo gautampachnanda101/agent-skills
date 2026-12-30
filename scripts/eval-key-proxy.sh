@@ -19,7 +19,13 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 proxy="$root/scripts/eval-key-proxy.mjs"
 
-case "${1:-}" in -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+case "${1:-}" in
+-h | --help)
+	sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+	exit 0
+	;;
+*) ;;
+esac
 command -v vaultx >/dev/null 2>&1 || {
 	echo "Install vaultx and store the key as ollama/key." >&2
 	exit 2

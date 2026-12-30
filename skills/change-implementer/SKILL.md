@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read, file-write, and shell tools; runs the project's own test command and git. Node.js 20+ for the bundled step and traceability checkers.
 metadata:
   author: gautampachnanda101
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 
 # Change implementer
