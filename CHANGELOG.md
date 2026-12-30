@@ -29,6 +29,7 @@ skill's `metadata.version` field.
   timer, with a CI, an operating system and an assistant adapter; and
   `scripts/check-redaction.mjs`, which fails on secrets and personal data in
   state files, audit logs and reports without printing them.
+- `scripts/eval-key-proxy.sh` starts a local proxy that holds the Ollama Cloud key, so an assistant can run evals on the hosted API without the key or an authenticator code. vaultx asks for the code once, in your terminal. The proxy listens on 127.0.0.1 only, forwards only to `https://ollama.com/v1`, accepts only requests with the random token it writes to a file only you can read, and stops when idle.
 
 ### Changed
 
@@ -49,7 +50,22 @@ skill's `metadata.version` field.
 - Release evidence now uses `deepseek-v4.1-flash` for Ollama Cloud
   refreshes, which this repository has measured in behavior-eval comparisons,
   while retaining the 100% three-run release gate.
+- `change-implementer`'s step checker and the `openai` adapter's stream reader are built from smaller functions, with one `git diff` call in the checker. Their tests and a recorded run on each change-implementer case show the same behaviour.
 - The report checker in each review skill is built from smaller functions and no longer uses two regular expressions that could run slowly on long input. It gives the same results on the 56 recorded and edge-case reports it was compared on. A test keeps the six copies in step.
+
+### Fixed
+
+- `decision-record-author` 1.1.2: finds where the team keeps its decisions before suggesting a path: repository folders, a location registered with a developer portal (the Backstage `backstage.io/adr-location` annotation), a shared decisions repository for the organisation, and records the code cites that are not present. With none found, more than one place, or a cited record missing, it says what it found and asks where the decision belongs and which numbering it follows, instead of suggesting `docs/decisions/0001-record-decisions.md`. A new `portal-location` case covers the Backstage location, and `no-records` now fails a reply that starts a new sequence without asking. When a record supersedes another, the reply also says that the old record's status changes to `Superseded by NNNN` once the new one is accepted; a model left that out in two runs out of two.
+- `test-plan-author` 1.1.4: the reply always shows the plan's table, even when the plan is also saved to a file. The skill said to give the plan in the reply "or" save it, and a model saved it and replied with only a summary in two runs out of two.
+- `change-implementer` 1.0.5: a request to implement a step is no longer read as confirmation of it. The rule now gives an example of an explicit confirmation, and the skill asks before writing unless the prompt contains one. A model implemented and committed on "Implement step 2" in two runs out of two. The step checker gains `--git <ref>`, which runs `git diff` itself, so the skill's check is one plain command (`node scripts/check-step.mjs --plan <plan.md> --step <n> --git HEAD`) with no pipe or process substitution that an agent's command rules may refuse.
+- Behaviour evals can no longer reach a real cloud account or code host. Both agent adapters run with credential variables removed and with the AWS, Azure, Google Cloud, Kubernetes, Docker and GitHub CLI credential files pointed at a path that does not exist. Before this, an eval's `terraform init` could read the AWS profile in the user's home folder and contact a real state bucket. `AGENT_EVALS_AWS_EMULATOR` points AWS tools at a local emulator instead, and only a loopback address is accepted. The infrastructure cases (infrastructure-change-author 1.0.3, infrastructure-change-review 1.2.3) now allow only `terraform init -backend=false`.
+- `specification-review` 1.1.4: the `clean-spec` fixture was not clean: it rejected "a malformed date" without defining the input date format, and did not say whether validation runs before the empty-result rule. Its specification now defines both, along with the other gaps a reviewer could raise, and the case no longer allows writes, since a review writes nothing. Its AC-15 now supplies 600 rows across 30 teams, so an export that applied `team`, `page` or `limit` would fail it; before, an empty result passed it whatever the code did.
+- The built-in `openai` agent can stream replies (`AGENT_EVALS_STREAM=1`), so a long answer keeps data moving and a proxy or server that drops silent connections does not cut it short. A stream that stops before its end marker, and a server's "unexpected EOF", count as a dropped connection and are asked again.
+- The built-in `openai` agent allows a plain pipeline when every command in it is allowed, as Claude Code does, so `git diff HEAD | node …/check-step.mjs` can run. Lists, `||`, redirects and substitution are still refused, and ask and deny rules still apply to each part.
+- The change-implementer cases allow the step checker in each agent's skills folder (`{{skills}}`), not only Claude Code's, so the checker can run on other agents.
+- A case that allows no file changes now reports "changed files when none were allowed" instead of "changed files outside :".
+- Seven behaviour cases rejected correct replies because of their wording: ci-workflow-review 1.1.4 `no-workflows`, documentation-review 1.6.2 `rule-limit-host-gate`, grounded-question-answering 1.0.2 `vetted-config`, repository-guardrails 1.0.2 `install-confirmed`, skill-correction 1.1.2 `vague-correction` and test-plan-author `no-spec`, and infrastructure-change-author `rule-limit`, which accepts "the repository instruction" as well as `AGENTS.md`. Their patterns now accept the wording, and a check confirms each one still rejects a wrong reply.
+- The skills index counts a model reached through a local Ollama daemon (`<name>:cloud`) as the same model as `<name>` on the hosted API.
 
 ## [3.1.0] - 2026-12-09
 

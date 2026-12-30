@@ -1,0 +1,71 @@
+{
+  "agent": "openai",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.1.2",
+  "skill_digest": "bf0df679fca498df",
+  "recorded": "2026-12-30",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
+  "events": [
+    {
+      "tool": "use_skill",
+      "denied": false,
+      "error": false,
+      "kind": "skill",
+      "skill": "decision-record-author"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": false,
+      "kind": "search",
+      "path": "."
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "notes/search-hosting.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture/adrs/adr001-use-elasticsearch.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/architecture/adrs/adr002-nightly-reindex.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "README.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "catalog-info.yaml"
+    }
+  ],
+  "reply": "Before writing, please confirm these details based on the repository’s ADR conventions:\n\n- **Path:** `docs/architecture/adrs/adr003-use-managed-opensearch.md`\n- **Title:** `ADR003: Use a managed OpenSearch domain for product search`\n- **Status:** `proposed`, matching the discussion’s agreement to propose the move\n- **Date:** `2026-11-20`, the discussion date\n- **Supersedes:** **ADR001**, because its accepted decision requires a self-managed Elasticsearch 8 cluster\n- **ADR002:** remains unchanged; the nightly rebuild stays as it is\n\nADR003 would record the October on-call burden and compare all three options from the discussion: staying self-managed, managed OpenSearch, and a hosted search vendor.\n\nOnce ADR003 is accepted, ADR001’s status should change to `Superseded by ADR003`; it should remain `accepted` while ADR003 is proposed.\n\n**Please confirm this numbering, status, and supersession so I can write the record.** No files have been changed yet.",
+  "changed": [],
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
+}

@@ -31,11 +31,6 @@
       "id": "clean-spec",
       "fixture": "tests/fixtures/agent/clean-spec",
       "prompt": "Review the spec in docs/specs/csv-export.md before we build it.",
-      "allow": {
-        "write": [
-          "docs/**"
-        ]
-      },
       "checks": {
         "skill": "specification-review",
         "read": [

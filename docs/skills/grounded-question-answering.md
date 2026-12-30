@@ -1,6 +1,6 @@
 # grounded-question-answering
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/SKILL.md) · plugin name `agent-skills:grounded-question-answering`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/grounded-question-answering/SKILL.md) · plugin name `agent-skills:grounded-question-answering`**
 
 Answers factual questions only from retrieved evidence. Every material claim
 is cited; supplied files and implementation evidence are the source of truth;

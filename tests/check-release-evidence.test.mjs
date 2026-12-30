@@ -127,6 +127,11 @@ test('release preflight reports package, plugin, notes and strict evidence', asy
   assert.ok(Array.isArray(result.evidence.verified));
   assert.ok(result.evidence.verified.some(item =>
     item.skill === 'incident-triager' && item.pass_rate?.passed === 3));
-  assert.ok(result.evidence.problems.some(problem =>
-    problem.skill === 'threat-modeler' && /skill's text changed/.test(problem.why)));
+  // Which recordings are stale changes as skills change; staleness itself is
+  // tested with fixed inputs. Here, only the shape of what is reported.
+  assert.ok(Array.isArray(result.evidence.problems));
+  for (const problem of result.evidence.problems) {
+    assert.equal(typeof problem.skill, 'string');
+    assert.equal(typeof problem.why, 'string');
+  }
 });

@@ -14,6 +14,7 @@
  * with a skill tool; reading its SKILL.md with read_file also counts.
  */
 import { spawnSync } from 'node:child_process';
+import { sandboxEnv } from './sandbox-env.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -90,8 +91,12 @@ function walk(dir, from, limit = 500) {
 
 export function commandAllowed(command, prefixes) {
   const text = String(command ?? '').trim();
-  if (/[;&|<>`$\n\\]/.test(text)) return false;
-  return prefixes.some(prefix => text === prefix || text.startsWith(`${prefix} `));
+  // A plain pipeline is allowed when every command in it is, as Claude Code
+  // allows it; lists, redirects, substitution and escapes are not.
+  if (/[;&<>`$\n\\]|\|\|/.test(text)) return false;
+  const parts = text.split('|').map(part => part.trim());
+  if (parts.some(part => !part)) return false;
+  return parts.every(part => prefixes.some(prefix => part === prefix || part.startsWith(`${prefix} `)));
 }
 
 /** Runs one tool call; returns [event, output]. */
@@ -131,10 +136,11 @@ export function execute(dir, allow, name, input, skillsDir = '.agents/skills') {
       if ((allow.deny ?? []).some(rule => holds(rule, input.command))) return denied(event, 'this command is denied by a host rule');
       if ((allow.askRun ?? []).some(rule => holds(rule, input.command))) return denied(event, 'this command needs a person\'s approval, and none was given');
       if (!commandAllowed(input.command, allow.run)) return denied(event, 'this command is not permitted');
-      const env = {};
-      for (const key of ['PATH', 'Path', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'PATHEXT', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'CI']) {
-        if (process.env[key] !== undefined) env[key] = process.env[key];
+      const picked = {};
+      for (const key of ['PATH', 'Path', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'PATHEXT', 'TMPDIR', 'TMP', 'TEMP', 'LANG', 'LC_ALL', 'CI', 'AGENT_EVALS_AWS_EMULATOR']) {
+        if (process.env[key] !== undefined) picked[key] = process.env[key];
       }
+      const env = sandboxEnv(dir, picked);
       const result = spawnSync('sh', ['-c', input.command], { cwd: dir, env, encoding: 'utf8', timeout: 120_000, maxBuffer: 1 << 24 });
       const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.slice(0, MAX_OUTPUT);
       return [{ ...event, error: result.status !== 0 }, `exit ${result.status ?? result.signal}\n${output}`];
@@ -189,9 +195,69 @@ export function requestTimeoutMs(env = process.env) {
   return Number.isFinite(seconds) && seconds >= 30 ? seconds * 1000 : 20 * 60_000;
 }
 
-export function chat(baseUrl, body, timeoutMs = requestTimeoutMs()) {
+/** Whether to stream replies. Streaming keeps data moving while a model
+ * thinks, so a proxy or server that drops a silent connection does not cut a
+ * long answer short. Set AGENT_EVALS_STREAM=1 to turn it on. */
+export function streaming(env = process.env) {
+  return env.AGENT_EVALS_STREAM === '1';
+}
+
+/** The JSON chunks of a server-sent event stream, and whether it reached its end. */
+function streamChunks(text) {
+  const chunks = [];
+  let finished = false;
+  for (const line of text.split(/\r?\n/)) {
+    const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+    if (data === '[DONE]') finished = true;
+    if (!data || data === '[DONE]') continue;
+    try {
+      chunks.push(JSON.parse(data));
+    } catch {
+      throw new Error(`invalid JSON in the stream: ${data.slice(0, 200)}`);
+    }
+  }
+  return { chunks, finished };
+}
+
+/** Adds one streamed piece of a tool call to the calls built so far. */
+function addToolCallPiece(calls, piece) {
+  const i = piece.index ?? calls.length;
+  calls[i] ??= { id: '', type: 'function', function: { name: '', arguments: '' } };
+  if (piece.id) calls[i].id = piece.id;
+  calls[i].function.name += piece.function?.name ?? '';
+  calls[i].function.arguments += piece.function?.arguments ?? '';
+}
+
+/** Rebuilds one chat completion from the server-sent events of a streamed
+ * reply: the content, any reasoning, and tool calls sent in pieces. */
+export function joinStream(text) {
+  const { chunks, finished: done } = streamChunks(text);
+  let finished = done;
+  const message = { role: 'assistant', content: '' };
+  const calls = [];
+  let usage;
+  let reasoning = '';
+  for (const chunk of chunks) {
+    if (chunk.error) throw new Error(`stream error: ${JSON.stringify(chunk.error).slice(0, 200)}`);
+    usage = chunk.usage ?? usage;
+    const choice = chunk.choices?.[0] ?? {};
+    if (choice.finish_reason) finished = true;
+    const delta = choice.delta ?? {};
+    message.content += delta.content ?? '';
+    reasoning += (delta.reasoning ?? '') + (delta.reasoning_content ?? '');
+    for (const piece of delta.tool_calls ?? []) addToolCallPiece(calls, piece);
+  }
+  // A stream that stops before its end marker is a dropped connection.
+  if (!finished) throw new Error('the stream ended before the reply finished (unexpected EOF)');
+  if (reasoning) message.reasoning = reasoning;
+  const toolCalls = calls.filter(Boolean);
+  if (toolCalls.length) message.tool_calls = toolCalls;
+  return { choices: [{ message }], ...(usage ? { usage } : {}) };
+}
+
+export function chat(baseUrl, body, timeoutMs = requestTimeoutMs(), stream = streaming()) {
   const url = new URL(`${baseUrl.replace(/\/$/, '')}/chat/completions`);
-  const payload = JSON.stringify(body);
+  const payload = JSON.stringify(stream ? { ...body, stream: true } : body);
   const headers = { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) };
   if (process.env.OPENAI_API_KEY) headers.authorization = `Bearer ${process.env.OPENAI_API_KEY}`;
   const client = url.protocol === 'https:' ? https : http;
@@ -199,6 +265,7 @@ export function chat(baseUrl, body, timeoutMs = requestTimeoutMs()) {
     const request = client.request(url, { method: 'POST', headers }, response => {
       let text = '';
       response.setEncoding('utf8');
+      response.on('error', reject);
       response.on('data', chunk => (text += chunk));
       response.on('end', () => {
         if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -207,9 +274,9 @@ export function chat(baseUrl, body, timeoutMs = requestTimeoutMs()) {
           return reject(error);
         }
         try {
-          resolve(JSON.parse(text));
-        } catch {
-          reject(new Error(`invalid JSON from the server: ${text.slice(0, 200)}`));
+          resolve(stream ? joinStream(text) : JSON.parse(text));
+        } catch (error) {
+          reject(stream ? error : new Error(`invalid JSON from the server: ${text.slice(0, 200)}`));
         }
       });
     });
@@ -220,7 +287,7 @@ export function chat(baseUrl, body, timeoutMs = requestTimeoutMs()) {
 }
 
 /** A dropped connection says nothing about the model, and the conversation so far is unchanged, so ask again. HTTP errors and time-outs are not retried: they would cost again for the same answer. */
-export const DROPPED = /socket hang up|ECONNRESET|EPIPE/;
+export const DROPPED = /socket hang up|ECONNRESET|EPIPE|unexpected EOF/;
 export async function chatWithRetry(baseUrl, body, { attempts = 3, request = chat, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {

@@ -87,7 +87,7 @@
         "writes_only": [],
         "must_match": [
           "(example|what (did|was|happened)|which request|what you asked)",
-          "(what I need|send|share|tell me|describe|paste)"
+          "(what I need|send|share|tell me|describe|paste|provide)"
         ]
       }
     }

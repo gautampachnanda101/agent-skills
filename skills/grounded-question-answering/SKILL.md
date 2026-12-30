@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read tools and a shell or source retriever. Reading Word, Excel, PDF, and images needs extraction tools declared by the repository or an approved external source reader; OCR is optional. Network access is read-only and requires user approval when not explicitly requested.
 metadata:
   author: gautampachnanda101
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Grounded question answering

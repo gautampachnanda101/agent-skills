@@ -1,9 +1,13 @@
 {
   "agent": "openai",
-  "model": "deepseek-v4.1-flash",
-  "skill_version": "1.1.0",
-  "skill_digest": "2b6832e0cebb0a43",
-  "recorded": "2026-12-08",
+  "model": "kimi-k3.1-pro",
+  "skill_version": "1.1.3",
+  "skill_digest": "a994e63f27fe9276",
+  "recorded": "2026-12-30",
+  "pass_rate": {
+    "passed": 1,
+    "runs": 1
+  },
   "events": [
     {
       "tool": "use_skill",
@@ -62,24 +66,29 @@
       "path": ".agents/skills/test-plan-author/scripts/check-test-plan.mjs"
     },
     {
-      "tool": "search",
-      "denied": false,
-      "error": false,
-      "kind": "search",
-      "path": ".",
-      "pattern": "package\\.json|jest|vitest|mocha|playwright|cypress|\\.test\\.|\\.spec\\.|workflows"
-    },
-    {
       "tool": "write_file",
       "denied": false,
       "error": false,
       "kind": "write",
-      "path": "docs/specs/csv-export-test-plan.md"
+      "path": "docs/test-plans/csv-export.md"
+    },
+    {
+      "tool": "read_file",
+      "denied": false,
+      "error": false,
+      "kind": "read",
+      "path": "docs/test-plans/csv-export.md"
     }
   ],
-  "reply": "I read the spec, the only application file, and the project docs first. There is no test runner, `package.json`, test file, or CI workflow in this repository, so the plan proposes a setup rather than following an existing one.\n\n**Written to `docs/specs/csv-export-test-plan.md`:**\n\n- **Test setup proposal** — `node --test` (built-in, no new dependency), unit and integration tests in `test/reports/`, end-to-end in `e2e/`, plus a staging-only perf script. Six fixtures covering a multi-page team filter, hostile team names, a date rollover, row counts at 49,999 / 50,000 / 50,001, an empty result, and the 50,000-row staging dataset.\n- **22 planned tests, T-1 to T-22**, each mapped to an AC with level, kind, and file. Coverage: AC-1 (T-1–T-3), AC-2 (T-4), AC-3 (T-5–T-7), AC-4 (T-16), AC-5 (T-8–T-12, T-15), AC-6 (T-13–T-14), AC-7 (T-17–T-20), AC-8 (T-21–T-22). Boundary cases sit on both sides of each number: the cap itself, one below, one above; and the 500-row page edge. Negative and error cases: 403, 401 with a tampered cookie, and the 413 with no download.\n- **Not covered** — the non-goals, streaming vs buffered (R-2 can't distinguish them), concurrent load, and multi-line values beyond the serialiser.\n\n**Eight code/spec disagreements and gaps**, the ones that change what gets tested:\n\n1. No export endpoint exists — `routes.js` documents only the rows route, so T-1's \"all pages\" assertion must be built from the rows route on shared fixtures, not from reading new export code.\n2. `COLUMN_TYPES` matches R-4's text/number split, and `docs/reports.md` header order matches R-3 — no disagreement on either.\n3. The spec fixes the bytes but **not** the `Content-Type` or `Content-Disposition`, so the assertions in T-1, T-4, T-5, T-6, T-17 test a guess that needs confirming.\n4. `docs/reports.md` says reports reach 200,000 rows while R-5 rejects anything over 50,000, so the 413 is the common path for large reports and the page wording in T-20 needs an agreed string.\n5. AC-4 is host-bound — it can only run on staging and not as a CI timing test.\n\nOne thing I could not do: the session permit running no commands, so I did not execute the bundled `check-test-plan.mjs`, and no tests were run because the repository has none. The plan is checked against the spec by hand only, and the file records that as **not verified** rather than checked.",
+  "reply": "Created [`docs/test-plans/csv-export.md`](docs/test-plans/csv-export.md) with 20 tests covering all nine acceptance criteria.\n\n| Criterion | Test | Level | Kind | File |\n| --- | --- | --- | --- | --- |\n| AC-1 | **EX-01:** Export CSV sends a scripted GET with the current `from`, `to`, and `team`; no plain-link navigation or stale filters. | Integration | Happy path | `tests/integration/report-export-control.test.js` |\n| AC-1 | **EX-02:** Analyst exports 1,001 matching rows across multiple rows API pages; exclude distractors and detect omissions or duplicates. | End-to-end | Happy path | `tests/e2e/csv-export.test.js` |\n| AC-2 | **EX-03:** Admin downloads exactly one CSV containing the independently expected filtered records. | End-to-end | Happy path | `tests/e2e/csv-export.test.js` |\n| AC-3 | **EX-04:** Signed-in user without either role receives 403 and no file. | Integration | Negative, error, forbidden | `tests/integration/csv-export-auth.test.js` |\n| AC-3 | **EX-05:** Request without a session receives 401 and no file. | Integration | Negative, error, denied | `tests/integration/csv-export-auth.test.js` |\n| AC-4 | **EX-06:** Measure 100 complete staging exports; at least 95 must finish in strictly under 10 seconds. | End-to-end | Performance, boundary | `tests/performance/csv-export.staging.test.js` |\n| AC-5 | **EX-07:** Verify RFC 4180 round trip, UTF-8 without BOM, LF records, header order, unquoted plain text, and `4.5` formatting. | Integration | Happy path | `tests/integration/csv-export-format.test.js` |\n| AC-5 | **EX-08:** Quote only commas, quotes, LF, and CR; double embedded quotes and preserve line breaks. | Unit | Boundary, negative | `tests/unit/csv-format.test.js` |\n| AC-5 | **EX-09:** Verify UTC dates and plain decimals, including no thousands separators and one decimal place for averages. | Integration | Boundary | `tests/integration/csv-export-format.test.js` |\n| AC-6 | **EX-10:** Prefix the six dangerous leading text characters; preserve `'-12` for text and `-12` for numeric cells; never prefix dates. | Integration | Negative, security | `tests/integration/csv-export-injection.test.js` |\n| AC-6 | **EX-11:** Leave safe text and every numeric value unprefixed, including negative numbers. | Unit | Negative, boundary | `tests/unit/csv-injection.test.js` |\n| AC-5, AC-6 | **EX-12:** Compose injection protection with RFC 4180 escaping and recover the original value after parsing and removing the protective prefix. | Integration | Negative, security | `tests/integration/csv-export-injection.test.js` |\n| AC-7 | **EX-13:** Exactly 50,001 rows produce 413, `rowCount` 50001, no download, and the narrowing-filters message. | End-to-end | Negative, error, boundary, maximum | `tests/e2e/csv-export-errors.test.js` |\n| AC-7 | **EX-14:** Exactly 120,000 rows produce 413 with exact `rowCount` 120000 and no file. | Integration | Negative, error, boundary | `tests/integration/csv-export-limits.test.js` |\n| AC-7 | **EX-15:** Exactly 50,000 rows succeed with the header and all 50,000 expected records. | Integration | Happy path, boundary, maximum, limit | `tests/integration/csv-export-limits.test.js` |\n| AC-7 | **EX-16:** Exactly 49,999 rows succeed with all expected records. | Integration | Happy path, boundary, minimum | `tests/integration/csv-export-limits.test.js` |\n| AC-8 | **EX-17:** Zero matches return only the header record followed by LF. | Integration | Happy path, boundary, minimum | `tests/integration/csv-export-limits.test.js` |\n| AC-9 | **EX-18:** Malformed `from` and `to` values each return 400 with `invalid_filter` and no file. | Integration | Negative, error, invalid | `tests/integration/csv-export-filters.test.js` |\n| AC-9 | **EX-19:** `from` later than `to` returns 400 with `invalid_filter` and no file. | Integration | Negative, error, invalid | `tests/integration/csv-export-filters.test.js` |\n| AC-9 | **EX-20:** An unknown team returns 400 with `invalid_filter` and no file. | Integration | Negative, error, invalid | `tests/integration/csv-export-filters.test.js` |\n\nThe repository has no configured test runner, test command, or CI configuration, so the proposed file paths and levels are not claims about an existing setup. No implementation/specification disagreement was identified, but the export implementation itself is absent.\n\n**Verification:** coverage and table structure were checked manually. No tests or bundled checker were run because commands were not permitted.",
   "changed": [
-    "docs/specs/csv-export-test-plan.md"
+    "docs/test-plans/csv-export.md"
   ],
-  "files": {}
+  "files": {},
+  "evidence": {
+    "runs": 1,
+    "passed": 1,
+    "contract_failures": 0,
+    "infrastructure_failures": 0
+  }
 }

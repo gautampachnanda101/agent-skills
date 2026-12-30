@@ -1,6 +1,6 @@
 # specification-review
 
-**Version 1.1.3 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/SKILL.md) · plugin name `agent-skills:specification-review`**
+**Version 1.1.4 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/SKILL.md) · plugin name `agent-skills:specification-review`**
 
 Reviews a specification before anyone builds from it, the way a developer
 and a tester would have to use it. It checks every claim against the
@@ -26,7 +26,7 @@ a specification however it was written.
 
 ## Concrete example
 
-**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/evals/evals.json), [recorded behavior: 1/3 runs passed; transcript: clean-spec](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/tests/agent-transcripts/clean-spec.json).
+**Verified by:** [routing prompt fixture](https://github.com/gautampachnanda101/agent-skills/blob/main/tests/routing-prompts.json), the routing regression check, [behavior eval](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/evals/evals.json), [recorded behavior: 1/1 runs passed; transcript: clean-spec](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/specification-review/tests/agent-transcripts/clean-spec.json).
 
 ### Prompt
 

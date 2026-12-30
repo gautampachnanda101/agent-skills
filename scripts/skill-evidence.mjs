@@ -17,7 +17,10 @@ const indexFile = path.join(root, 'docs', 'skills', 'index.md');
 
 export function modelLabel(recording) {
   if (recording.agent === 'claude-code' && /opus/i.test(recording.model ?? '')) return 'Claude Code / Opus 5.5';
-  return `${recording.agent ?? 'unknown agent'} / ${recording.model ?? 'unknown model'}`;
+  // Ollama names a hosted model "<name>:cloud" when a local daemon forwards to
+  // it; it is the same model as "<name>" called on the hosted API.
+  const model = recording.model ? recording.model.replace(/:cloud$/, '') : 'unknown model';
+  return `${recording.agent ?? 'unknown agent'} / ${model}`;
 }
 
 /** The recordings' models for one skill, as { label: cases }. */

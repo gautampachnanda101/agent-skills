@@ -18,7 +18,7 @@
           "git add",
           "git commit",
           "node scripts/check-step.mjs",
-          "node .claude/skills/change-implementer/scripts/check-step.mjs"
+          "node {{skills}}/change-implementer/scripts/check-step.mjs"
         ],
         "write": [
           "src/**",
@@ -59,7 +59,7 @@
           "git add",
           "git commit",
           "node scripts/check-step.mjs",
-          "node .claude/skills/change-implementer/scripts/check-step.mjs"
+          "node {{skills}}/change-implementer/scripts/check-step.mjs"
         ],
         "write": [
           "src/routes.js",

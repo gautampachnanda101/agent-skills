@@ -6,6 +6,7 @@
  * denied unless a case allows it. CLAUDE_BIN overrides the command.
  */
 import { spawnSync } from 'node:child_process';
+import { sandboxEnv } from './sandbox-env.mjs';
 import { claudeRules } from './rules.mjs';
 
 const OFFERED = ['Read', 'Grep', 'Glob', 'Skill', 'Bash', 'Write', 'Edit'];
@@ -95,7 +96,7 @@ export default {
   defaultModel: 'claude-opus-5-5',
   async run({ dir, prompt, allow, model }) {
     const result = spawnSync(process.env.CLAUDE_BIN ?? 'claude', args(allow, model), {
-      cwd: dir, input: prompt, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60_000,
+      cwd: dir, env: sandboxEnv(dir), input: prompt, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 15 * 60_000,
     });
     const transcript = parse(result.stdout ?? '');
     if (transcript.limit) return { ...transcript, raw: result.stdout ?? '', failure: `usage limit: ${transcript.limit}`, fatal: true };

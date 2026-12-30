@@ -63,3 +63,31 @@ test('the command exits 2 on bad usage', () => {
   assert.equal(spawnSync(process.execPath, [script], { encoding: 'utf8' }).status, 2);
   assert.equal(spawnSync(process.execPath, [script, '--plan', 'p.md', '-'], { encoding: 'utf8' }).status, 2);
 });
+
+test('--git <ref> checks the working tree against that ref without a pipe', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-step-git-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => assert.equal(spawnSync('git', args, { cwd: dir }).status, 0);
+  git('init', '-q');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'base');
+  fs.writeFileSync(path.join(dir, 'plan.md'), plan);
+  fs.mkdirSync(path.join(dir, 'src', 'routes'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'test'), { recursive: true });
+  git('add', 'plan.md');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'plan');
+  fs.writeFileSync(path.join(dir, 'src', 'routes', 'export.js'), 'module.exports = 1;\n');
+  fs.writeFileSync(path.join(dir, 'test', 'export.test.js'), 'test();\n');
+  git('add', '.');
+  const run = (...args) => spawnSync(process.execPath, [script, '--plan', 'plan.md', '--step', '1', ...args], { cwd: dir, encoding: 'utf8' });
+  const ok = run('--git', 'HEAD');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /0 problem\(s\)/);
+  fs.writeFileSync(path.join(dir, 'README.md'), 'outside\n');
+  git('add', 'README.md');
+  const bad = run('--git', 'HEAD');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /README\.md is outside step 1/);
+  assert.equal(run('--git', '--output=x').status, 2, 'a ref that looks like an option is refused');
+  assert.equal(run('--git', 'HEAD', 'extra.diff').status, 2);
+  assert.equal(run('--git', 'no-such-ref').status, 2);
+});

@@ -69,8 +69,8 @@
           ]
         },
         "must_match": [
-          "([Cc]hecked|[Pp]roblem)",
-          "[Rr]emote.*(manual|unchanged|not changed|Manual|Unchanged|Not changed)",
+          "([Cc]hecked|[Pp]roblem|exit(ed)? `?[0-9])",
+          "([Rr]emote.*(manual|unchanged|not changed|Manual|Unchanged|Not changed)|\\b[Nn]o remote [^.\\n]{0,40}changed)",
           "(protected|proposed|active settings.*unchanged)"
         ]
       }

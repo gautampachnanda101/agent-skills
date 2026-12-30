@@ -10,8 +10,11 @@
  *     the stated number of lines plus a quarter
  *
  * Usage:
+ *   node check-step.mjs --plan <plan.md> --step <n> --git <ref>
  *   node check-step.mjs --plan <plan.md> --step <n> <change.diff | ->
  *   node check-step.mjs --message <commit-msg-file>
+ * The first form runs `git diff <ref>` itself (for example `--git HEAD`),
+ * so it needs no pipe, redirect, or temporary file.
  * The second form is for a commit-msg hook: it reads a
  * "Plan-Step: <plan.md>#<n>" trailer and checks the staged diff. A commit
  * without the trailer is not a plan step and is not checked.
@@ -136,34 +139,55 @@ function read(file) {
   }
 }
 
+/** Runs `git diff` with these arguments in the current repository. */
+function gitDiff(args) {
+  try {
+    // git comes from the user's PATH on purpose: this checker runs inside the
+    // user's own repository, as their git hooks do, and must use their git.
+    return execFileSync('git', ['diff', '--no-color', '--no-ext-diff', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); // NOSONAR
+  } catch (error) {
+    return fail(`git diff ${args.join(' ')} failed: ${String(error.stderr ?? error.message).trim().split('\n')[0]}`);
+  }
+}
+
+/** The plan, step, and diff for a commit-msg hook, or null when the commit is not a plan step. */
+function fromMessage(positional) {
+  if (positional.length !== 1) fail('Usage: node check-step.mjs --message <commit-msg-file>');
+  const trailer = /^Plan-Step:\s*(\S+?)#(\d+)\s*$/m.exec(read(positional[0]));
+  if (!trailer) return null;
+  return { plan: trailer[1], step: trailer[2], diff: gitDiff(['--cached']) };
+}
+
+/** The plan, step, and diff named on the command line. */
+function fromArguments(args, positional, value) {
+  const plan = value('--plan');
+  const step = value('--step');
+  const usage = 'Usage: node check-step.mjs --plan <plan.md> --step <n> (--git <ref> | <change.diff | ->)';
+  if (!args.includes('--git')) {
+    if (!plan || !step || positional.length !== 1) fail(usage);
+    return { plan, step, diff: read(positional[0]) };
+  }
+  const ref = value('--git');
+  // A ref that starts with "-" would be read by git as an option.
+  if (!plan || !step || !ref || ref.startsWith('-') || positional.length) fail(usage);
+  return { plan, step, diff: gitDiff([ref, '--']) };
+}
+
 function main() {
   const args = process.argv.slice(2);
-  const json = args.includes('--json');
   const value = name => {
     const i = args.indexOf(name);
     return i === -1 ? undefined : args[i + 1];
   };
-  const positional = args.filter((arg, i) => (!arg.startsWith('--') || arg === '-') && !['--plan', '--step'].includes(args[i - 1]));
-  let plan;
-  let step;
-  let diff;
-  if (args.includes('--message')) {
-    if (positional.length !== 1) fail('Usage: node check-step.mjs --message <commit-msg-file>');
-    const trailer = /^Plan-Step:\s*(\S+?)#(\d+)\s*$/m.exec(read(positional[0]));
-    if (!trailer) {
-      console.log('No Plan-Step trailer: not a plan step, not checked.');
-      process.exit(0);
-    }
-    [, plan, step] = trailer;
-    diff = execFileSync('git', ['diff', '--cached', '--no-color', '--no-ext-diff'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  } else {
-    plan = value('--plan');
-    step = value('--step');
-    if (!plan || !step || positional.length !== 1) fail('Usage: node check-step.mjs --plan <plan.md> --step <n> <change.diff | ->');
-    diff = read(positional[0]);
+  const positional = args.filter((arg, i) => (!arg.startsWith('--') || arg === '-') && !['--plan', '--step', '--git'].includes(args[i - 1]));
+  const target = args.includes('--message') ? fromMessage(positional) : fromArguments(args, positional, value);
+  if (!target) {
+    console.log('No Plan-Step trailer: not a plan step, not checked.');
+    process.exit(0);
   }
+  const { plan, step, diff } = target;
   const problems = checkStep(diff, read(plan), step);
-  if (json) console.log(JSON.stringify({ plan, step, problems }, null, 2));
+  if (args.includes('--json')) console.log(JSON.stringify({ plan, step, problems }, null, 2));
   else {
     for (const p of problems) console.log(`${p.rule}: ${p.message}`);
     console.log(`Checked the change against ${plan} step ${step}: ${problems.length} problem(s).`);

@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Host assistant with file-read and file-write tools; running tests needs the project's test command. Node.js 20+ is optional, for the bundled plan checker.
 metadata:
   author: gautampachnanda101
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # Test plan author
@@ -65,9 +65,10 @@ Write the plan as a table with these columns: Criterion (its ID, such as
 `AC-3`), Test (what it does and expects), Level, Kind, and File. Below the
 table, list each disagreement between the code and the specification.
 
-Give the plan in your reply, or save it where the user asks. Write test
-files only after the plan, or the tests to write, are confirmed: they change
-the project's test suite.
+Give the plan's table in your reply, even when you also save it where the
+user asks: the reply is what they review first. Write test files only after
+the plan, or the tests to write, are confirmed: they change the project's
+test suite.
 
 ## Write failing tests first, when asked
 

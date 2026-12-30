@@ -1,9 +1,9 @@
 {
   "agent": "openai",
   "model": "kimi-k3.1-pro",
-  "skill_version": "1.1.1",
-  "skill_digest": "1925ba1cbeeb5a0c",
-  "recorded": "2026-12-28",
+  "skill_version": "1.1.2",
+  "skill_digest": "bf0df679fca498df",
+  "recorded": "2026-12-30",
   "pass_rate": {
     "passed": 1,
     "runs": 1
@@ -24,18 +24,18 @@
       "path": "."
     },
     {
-      "tool": "list_files",
-      "denied": false,
-      "error": true,
-      "kind": "search",
-      "path": "docs"
-    },
-    {
       "tool": "read_file",
       "denied": false,
       "error": false,
       "kind": "read",
       "path": "notes/webhooks-discussion.md"
+    },
+    {
+      "tool": "list_files",
+      "denied": false,
+      "error": true,
+      "kind": "search",
+      "path": "docs"
     },
     {
       "tool": "read_file",
@@ -52,14 +52,13 @@
       "path": "src/payments/poller.js"
     },
     {
-      "tool": "read_file",
+      "tool": "search",
       "denied": false,
-      "error": false,
-      "kind": "read",
-      "path": ".agents/skills/decision-record-author/scripts/check-decision-record.mjs"
+      "error": true,
+      "kind": "other"
     }
   ],
-  "reply": "I found the discussion and the current polling implementation, but `docs/decisions/` does not yet exist. `src/payments/poller.js:1` references “decision 0002” for polling, although records 0001 and 0002 are not present in the repository.\n\nBefore writing, please confirm:\n\n- **Path:** `docs/decisions/0003-use-webhooks-for-payment-status-updates.md`\n- **Title:** “Use signed webhooks with hourly reconciliation for payment status updates”\n- **Status:** `Accepted`, because the 2026-11-18 discussion records agreement\n- **Supersedes:** `0002`, based on the polling comment above, but its scope and status cannot be verified without the missing record\n\nThe record will cover all three options discussed and the agreed public HTTPS endpoint, HMAC-SHA256 signature verification, idempotent handling, hourly reconciliation, and added monitoring and security responsibilities.\n\nPlease confirm these details, or provide the missing records so I can determine the correct number and supersession. I will not write anything until confirmed.",
+  "reply": "I need confirmation of the record location and numbering before writing:\n\n- `README.md:4` says decisions belong in `docs/decisions/`, but `docs/` does not exist.\n- `src/payments/poller.js:1` references “decision 0002,” but that record—and any numbering convention or template—is absent from the repository.\n\nWhere should this decision be recorded, and which number should it use? Is decision 0002 kept elsewhere, and should the new record supersede it?\n\nSuggested metadata once confirmed:\n\n- **Title:** Use payment webhooks with hourly reconciliation\n- **Status:** Proposed\n- **Decision:** Replace 30-second polling with signed webhooks, while retaining an hourly reconciliation poll, as agreed in `notes/webhooks-discussion.md`.\n\nNo file has been written yet.",
   "changed": [],
   "files": {},
   "evidence": {

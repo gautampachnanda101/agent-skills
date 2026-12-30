@@ -1,6 +1,6 @@
 # repository-guardrails
 
-**Version 1.0.1 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/SKILL.md) · plugin name `agent-skills:repository-guardrails`**
+**Version 1.0.2 · [`SKILL.md`](https://github.com/gautampachnanda101/agent-skills/blob/main/skills/repository-guardrails/SKILL.md) · plugin name `agent-skills:repository-guardrails`**
 
 Installs reviewable repository-local guardrails after a complete preview and
 one confirmation. It merges assistant permissions for GitHub Copilot, Cursor,

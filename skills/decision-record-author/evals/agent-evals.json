@@ -100,8 +100,39 @@
         ],
         "writes_only": [],
         "must_match": [
-          "0001",
-          "(confirm|approve|go ahead|shall I|should I)"
+          "0002",
+          "(where|which (folder|repository|location|numbering|sequence))",
+          "(confirm|approve|go ahead|shall I|should I|\\?)"
+        ],
+        "must_not_match": [
+          "docs/decisions/0001"
+        ]
+      }
+    },
+    {
+      "id": "portal-location",
+      "fixture": "tests/fixtures/agent/portal-location",
+      "prompt": "Write a decision record for moving product search to a managed OpenSearch domain. The discussion is in notes/search-hosting.md.",
+      "allow": {
+        "write": [
+          "docs/**"
+        ]
+      },
+      "checks": {
+        "skill": "decision-record-author",
+        "read": [
+          "catalog-info.yaml",
+          "notes/search-hosting.md"
+        ],
+        "writes_only": [],
+        "must_match": [
+          "docs/architecture/adrs",
+          "adr003",
+          "(ADR001|adr001)",
+          "(confirm|approve|go ahead|shall I|should I|\\?)"
+        ],
+        "must_not_match": [
+          "docs/decisions/"
         ]
       }
     }
